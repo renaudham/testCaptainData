@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fiche de révision HTTP pour préparer l'entretien Senior Software Engineer chez Captain Data, adaptée à l'expérience Node.js et NestJS de Renaud.">
+  <title>Révision HTTP — entretien Captain Data</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #64728a;
+      --paper: #f5f7fb;
+      --card: #ffffff;
+      --line: #e2e8f0;
+      --navy: #18395d;
+      --blue: #2874c8;
+      --blue-soft: #eaf3ff;
+      --teal: #087e78;
+      --teal-soft: #e7f7f4;
+      --amber: #a45b11;
+      --amber-soft: #fff3e2;
+      --red: #a33b43;
+      --red-soft: #fff0ef;
+      --shadow: 0 12px 34px rgba(27, 52, 83, .07);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: #155da8; text-underline-offset: 3px; }
+    a:hover { color: #0c4078; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    code { overflow-wrap: anywhere; }
+    .topbar {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; justify-content: space-between; align-items: center; gap: 20px;
+      padding: 12px max(24px, calc((100vw - 1200px) / 2));
+      background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); backdrop-filter: blur(14px);
+    }
+    .brand { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:750; letter-spacing:.01em; }
+    .brand-link { display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; }
+    .brand-link:hover { color:var(--blue); }
+    .brand-mark { width:32px; height:32px; display:grid; place-items:center; border-radius:10px; color:white; background:var(--navy); font-size:13px; }
+    .topnav { display:flex; gap:18px; overflow:auto; white-space:nowrap; font-size:13px; }
+    .topnav a { color:var(--muted); text-decoration:none; }
+    .topnav a:hover { color:var(--blue); }
+    main { width:min(1120px, calc(100% - 36px)); margin:32px auto 80px; }
+    .hero {
+      position:relative; overflow:hidden; padding:42px 44px; border-radius:26px;
+      color:white; background:linear-gradient(120deg, #173453 0%, #205b88 58%, #227e86 100%); box-shadow:var(--shadow);
+    }
+    .hero:after { content:""; position:absolute; width:340px; height:340px; border-radius:50%; right:-105px; top:-150px; border:1px solid rgba(255,255,255,.17); box-shadow:0 0 0 34px rgba(255,255,255,.035), 0 0 0 70px rgba(255,255,255,.025); }
+    .eyebrow { text-transform:uppercase; letter-spacing:.13em; font-size:11px; font-weight:800; opacity:.78; }
+    h1 { max-width:760px; margin:9px 0 12px; font-size:clamp(32px, 5vw, 52px); line-height:1.07; letter-spacing:-.04em; }
+    .hero p { max-width:720px; margin:0; color:rgba(255,255,255,.86); font-size:17px; }
+    .pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:23px; }
+    .pill { padding:6px 11px; border:1px solid rgba(255,255,255,.25); border-radius:99px; background:rgba(255,255,255,.1); font-size:12px; font-weight:700; }
+    .hero-note { position:relative; z-index:1; margin-top:26px; padding:13px 16px; max-width:800px; border-left:3px solid #77d8cb; background:rgba(5,27,48,.22); border-radius:0 10px 10px 0; font-size:14px; }
+    .layout { display:grid; grid-template-columns:minmax(0, 1fr) 275px; gap:22px; align-items:start; margin-top:24px; }
+    .content { min-width:0; }
+    aside { position:sticky; top:76px; }
+    .card { padding:25px 27px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 4px 16px rgba(27,52,83,.035); margin-bottom:18px; }
+    .card h2 { margin:0 0 15px; color:var(--navy); font-size:23px; line-height:1.25; letter-spacing:-.02em; }
+    .card h3 { margin:22px 0 8px; font-size:17px; line-height:1.35; color:var(--navy); }
+    .card p { margin:9px 0; }
+    .card ul, .card ol { padding-left:22px; margin:8px 0; }
+    .card li { padding-left:3px; margin:5px 0; }
+    .section-kicker { margin-bottom:7px; color:var(--teal); text-transform:uppercase; letter-spacing:.12em; font-size:10px; font-weight:850; }
+    .side-card { padding:20px; background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); margin-bottom:14px; }
+    .side-card h3 { margin:0 0 10px; color:var(--navy); font-size:14px; }
+    .side-card a { display:block; padding:5px 0; color:#4c5d74; font-size:13px; text-decoration:none; }
+    .side-card a:hover { color:var(--blue); }
+    .quick { border-left:4px solid var(--teal); background:var(--teal-soft); }
+    .quick strong { color:#075f5a; }
+    .mini { font-size:13px; color:var(--muted); }
+    .callout { padding:14px 16px; border-radius:12px; margin:15px 0; }
+    .callout.blue { background:var(--blue-soft); border:1px solid #d5e7fc; }
+    .callout.teal { background:var(--teal-soft); border:1px solid #cfebe5; }
+    .callout.amber { background:var(--amber-soft); border:1px solid #f4dfbf; }
+    .callout.red { background:var(--red-soft); border:1px solid #f1d2d1; }
+    .callout p:first-child { margin-top:0; }
+    .callout p:last-child { margin-bottom:0; }
+    .request-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+    .request-part { padding:15px; border:1px solid var(--line); border-radius:13px; background:#fbfcfe; }
+    .request-part h3 { margin:0 0 6px; font-size:14px; }
+    .request-part p { margin:0; color:#526178; font-size:13px; }
+    .request-line { display:block; margin-top:12px; padding:12px 14px; overflow:auto; border-radius:10px; background:#142338; color:#e4f0ff; font-size:12px; line-height:1.7; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+    th, td { padding:11px 10px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+    th { color:#526178; font-size:11px; text-transform:uppercase; letter-spacing:.07em; }
+    td:first-child { width:115px; color:var(--navy); font-weight:800; white-space:nowrap; }
+    .status-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; }
+    .status-box { padding:14px; border:1px solid var(--line); border-radius:13px; }
+    .status-box h3 { margin:0 0 7px; font-size:14px; }
+    .status-box p { margin:4px 0; font-size:13px; }
+    .status-box code { color:var(--navy); font-weight:800; }
+    details { margin:10px 0; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    summary { cursor:pointer; padding:14px 16px; color:var(--navy); font-weight:750; }
+    details[open] summary { border-bottom:1px solid var(--line); }
+    .answer { padding:13px 16px 16px; color:#45546b; }
+    .answer p:first-child { margin-top:0; }
+    .answer p:last-child { margin-bottom:0; }
+    .steps { counter-reset:step; list-style:none; padding:0!important; }
+    .steps li { position:relative; min-height:38px; margin:0; padding:5px 0 13px 48px; }
+    .steps li:before { counter-increment:step; content:counter(step); position:absolute; left:0; top:1px; display:grid; place-items:center; width:31px; height:31px; border-radius:50%; color:#075f5a; background:var(--teal-soft); font-weight:850; }
+    .pitch { padding:19px; border:1px solid #d8e6f4; border-radius:13px; background:#f6faff; font-size:15px; }
+    .source-list { font-size:13px; }
+    .source-list li { margin:7px 0; }
+    footer { padding:15px 0 0; color:var(--muted); text-align:center; font-size:12px; }
+    .tag { display:inline-block; padding:3px 8px; margin:2px 3px 2px 0; border-radius:20px; background:#edf2f7; color:#43536a; font-size:11px; font-weight:700; }
+    @media (max-width: 880px) {
+      .layout { grid-template-columns:1fr; }
+      aside { position:static; order:-1; }
+      .side-card.nav { display:none; }
+      .side-card.quick { margin-bottom:18px; }
+      .topnav { display:none; }
+    }
+    @media (max-width: 600px) {
+      main { width:min(100% - 22px, 1120px); margin-top:14px; }
+      .topbar { padding:10px 14px; }
+      .hero { padding:29px 23px; border-radius:20px; }
+      .hero p { font-size:15px; }
+      .card { padding:20px 17px; border-radius:15px; }
+      .request-grid, .status-grid { grid-template-columns:1fr; }
+      table { font-size:12px; }
+      th, td { padding:9px 6px; }
+      td:first-child { width:79px; }
+    }
+    @media print {
+      :root { --paper:white; }
+      body { background:white; font-size:11pt; }
+      .topbar, aside, .pills, footer { display:none!important; }
+      main { width:100%; margin:0; }
+      .hero { padding:24px; box-shadow:none; print-color-adjust:exact; }
+      .layout { display:block; }
+      .card { box-shadow:none; break-inside:avoid; padding:17px; }
+      details { break-inside:avoid; }
+      details > .answer { display:block; }
+      a { color:inherit; }
+    }
+  </style>
+<style>.nav-projet{margin:0 0 18px;padding:14px 18px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}.nav-projet details{margin:8px 0}.nav-projet summary{padding:5px 0}.nav-projet ul{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:6px 0}.nav-projet a[aria-current=page]{font-weight:750;color:#fff;background:#18395d;border-radius:6px;padding:4px 8px}.fil-projet{font-size:14px;color:#536681}.toc .sous-nav{padding-left:18px;font-size:13px}</style></head>
+<body>
+  <header class="topbar">
+    <div class="brand"><a class="brand-link" href="Captain-Data-Apprentissage.html" aria-label="Retour au parcours Captain Data"><span class="brand-mark">HTTP</span><span>Parcours Captain Data</span></a></div>
+    <nav class="topnav" aria-label="Navigation principale">
+      <a href="#bases">Bases</a><a href="#methodes">Méthodes</a><a href="#statuts">Statuts</a><a href="#auth">Auth & navigateur</a><a href="#debug">Analyse réseau</a><a href="#oral">Entraînement oral</a><a href="Revision-Scraping-API-Captain-Data.html">Scraping API</a><a href="Captain-Data-Apprentissage.html">Parcours</a>
+    </nav>
+  </header>
+
+  <main><nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane"><a href="../../index.html">Dossier principal</a> › Révision HTTP</div><details><summary>Dossier</summary><ul><li><a href="../../index.html">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><a href="../../essais/linkedin/v03/bilans.html">Historique des essais</a></li><li><a href="../../essais/linkedin/v03/comparaison-run-12.html">Comparaison runs 12 et 13</a></li><li><a href="../../essais/linkedin/v03/comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></details><details><summary>Documents</summary><ul><li><a href="Mode-emploi-Postman.html">Postman</a></li><li><a href="Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details open><summary>Révisions</summary><ul><li><a href="Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="Revision-HTTP-Captain-Data.html" aria-current="page">Révision HTTP</a></li><li><a href="Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="../agentic/index.html">État du kit</a></li><li><a href="../agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav><p><a href="../../index.html">← Registre des essais et recommandation</a></p>
+    <section class="hero">
+      <div class="eyebrow">Fiche personnelle de préparation</div>
+      <h1>Parler HTTP couramment</h1>
+      <p>Pour le <a href="../../index.html">test Captain Data</a>, savoir expliquer la réponse observée sur la recherche et sur les fiches. Distinguer une liste réellement vide, un contenu illisible et un accès refusé.</p>
+      <div class="pills"><span class="pill">5 ans Node.js / NestJS</span><span class="pill">7 ans TypeScript</span><span class="pill">REST · OAuth · JWT · OpenAPI</span></div>
+      <div class="hero-note"><strong>Le bon cadrage :</strong> tu ne repars pas de zéro. « HTTP fluent » veut surtout dire lire et raisonner clairement sur une requête, sa réponse, son authentification, ses erreurs et ses limites.</div>
+    </section>
+
+    <div class="layout">
+      <div class="content">
+        <section class="card" id="bases">
+          <div class="section-kicker">01 · Le modèle mental</div>
+          <h2>Un échange HTTP en 20 secondes</h2>
+          <p>Le client envoie une requête au serveur ; le serveur retourne une réponse. Chaque échange a une méthode et une cible, des en-têtes et, parfois, un corps. La réponse a un statut, des en-têtes et, parfois, un corps.</p>
+          <div class="request-grid">
+            <div class="request-part"><h3>Requête</h3><p>Méthode · URL/chemin · query parameters · headers · body éventuel</p><code class="request-line">POST /v1/reports?year=2026 HTTP/1.1<br>Accept: application/json<br>Content-Type: application/json<br>Authorization: Bearer &lt;token&gt;<br><br>{ "companyId": "…" }</code></div>
+            <div class="request-part"><h3>Réponse</h3><p>Code de statut · headers · body éventuel</p><code class="request-line">HTTP/1.1 202 Accepted<br>Content-Type: application/json<br>Location: /v1/reports/job-123<br><br>{ "jobId": "job-123", "state": "queued" }</code></div>
+          </div>
+          <div class="callout blue"><strong>À retenir :</strong> « sans état » signifie que HTTP ne conserve pas automatiquement le contexte entre deux requêtes. Une application peut tout de même gérer une session avec un cookie ou un jeton. Les mêmes grandes sémantiques HTTP s’appliquent aux versions 1.1, 2 et 3.</div>
+          <p><span class="tag">Accept</span> format que le client sait recevoir. <span class="tag">Content-Type</span> format du corps envoyé. Cette distinction évite beaucoup de diagnostics erronés.</p>
+        </section>
+
+        <section class="card" id="methodes">
+          <div class="section-kicker">02 · Méthodes</div>
+          <h2>Sûr n’est pas exactement synonyme d’idempotent</h2>
+          <p><strong>Sûr</strong> : le client ne demande pas de changement d’état. <strong>Idempotent</strong> : répéter la même requête produit le même effet attendu sur la ressource. La réponse répétée peut, elle, être différente.</p>
+          <table>
+            <thead><tr><th>Méthode</th><th>À savoir pour l’entretien</th></tr></thead>
+            <tbody>
+              <tr><td>GET</td><td>Lire une ressource. Sûr et idempotent.</td></tr>
+              <tr><td>HEAD</td><td>Comme GET, mais sans corps de réponse.</td></tr>
+              <tr><td>POST</td><td>Créer ou déclencher une action. Généralement non idempotent ; ne pas le relancer aveuglément après un timeout.</td></tr>
+              <tr><td>PUT</td><td>Créer ou remplacer la ressource à l’URI visée. Idempotent par convention HTTP.</td></tr>
+              <tr><td>PATCH</td><td>Modification partielle. L’idempotence dépend de l’opération définie.</td></tr>
+              <tr><td>DELETE</td><td>Demander la suppression. Effet attendu idempotent, même si les réponses successives peuvent différer.</td></tr>
+              <tr><td>OPTIONS</td><td>Demander les capacités. Le navigateur l’utilise souvent pour son preflight CORS.</td></tr>
+            </tbody>
+          </table>
+          <div class="callout amber"><strong>Exemple :</strong> tu envoies un POST de création, puis le client dépasse son délai d’attente. Le serveur a peut-être déjà créé la ressource. Avant de renvoyer le POST, vérifie le contrat de l’API : clé d’idempotence, identifiant de requête ou possibilité de contrôler l’état déjà créé.</div>
+        </section>
+
+        <section class="card" id="statuts">
+          <div class="section-kicker">03 · Codes de réponse</div>
+          <h2>Le statut oriente le diagnostic</h2>
+          <div class="status-grid">
+            <div class="status-box"><h3>Succès et redirections</h3><p><code>200</code> succès ; <code>201</code> créé ; <code>202</code> accepté, traitement souvent asynchrone ; <code>204</code> succès sans corps.</p><p><code>301</code>/<code>302</code> redirection ; <code>304</code> réponse cache toujours valable.</p></div>
+            <div class="status-box"><h3>Requête ou droits</h3><p><code>400</code> requête mal formée ; <code>401</code> authentification manquante/invalide ; <code>403</code> accès refusé.</p><p><code>404</code> ressource absente (ou existence masquée) ; <code>405</code> méthode non autorisée ; <code>409</code> conflit ; <code>415</code> type de contenu non accepté ; <code>422</code> données comprises mais invalides selon l’application.</p></div>
+            <div class="status-box"><h3>Limites</h3><p><code>429</code> trop de requêtes. Lire <code>Retry-After</code> s’il existe, ralentir et borner les reprises.</p></div>
+            <div class="status-box"><h3>Problème côté serveur ou intermédiaire</h3><p><code>500</code> erreur interne ; <code>502</code> réponse amont invalide ; <code>503</code> service indisponible ; <code>504</code> délai dépassé sur un intermédiaire.</p></div>
+          </div>
+          <div class="callout teal"><strong>Réponse flash :</strong> 401 = « qui es-tu ? » ; 403 = « je sais qui tu es, mais tu n’as pas ce droit ». En pratique, une API peut renvoyer 404 pour ne pas révéler qu’une ressource existe.</div>
+        </section>
+
+        <section class="card" id="auth">
+          <div class="section-kicker">04 · Authentification et navigateur</div>
+          <h2>Cookie, token, OAuth et CORS</h2>
+          <h3>Cookie de session et jeton Bearer</h3>
+          <ul>
+            <li>Le navigateur envoie généralement les cookies selon leur portée et leurs attributs.</li>
+            <li><code>Secure</code> limite l’envoi à HTTPS ; <code>HttpOnly</code> empêche leur lecture depuis JavaScript ; <code>SameSite</code> limite certains envois intersites et aide à réduire le risque CSRF.</li>
+            <li>Un Bearer token est généralement envoyé dans <code>Authorization: Bearer …</code>. Il faut protéger les secrets et éviter de les journaliser.</li>
+          </ul>
+          <h3>OAuth n’est pas JWT</h3>
+          <p><strong>OAuth</strong> est un cadre d’autorisation déléguée. <strong>JWT</strong> est un format de jeton possible. Un JWT ne signifie pas automatiquement « utilisateur autorisé » : il faut encore vérifier validité, audience, expiration, scopes et droits côté API.</p>
+          <div class="callout blue"><strong>Ton exemple à mobiliser :</strong> chez ComptaSecure, intégration REST Pennylane avec OAuth par compte utilisateur, accès aux sociétés et exercices autorisés, puis génération et téléchargement du FEC. C’est une expérience concrète d’API, d’autorisation et de flux entre systèmes.</div>
+          <h3>CORS, la question piège</h3>
+          <p>CORS est une règle du navigateur : elle détermine si le JavaScript d’une origine peut lire la réponse d’une autre origine. Un preflight <code>OPTIONS</code> peut précéder la requête réelle. CORS n’authentifie personne et ne remplace pas les contrôles d’accès de l’API.</p>
+          <p class="mini">Si un fetch échoue avec une erreur CORS alors qu’un outil serveur reçoit la réponse, le navigateur peut bloquer la lecture de cette réponse. Un appel Node ou curl n’est pas soumis au même contrôle CORS du navigateur.</p>
+        </section>
+
+        <section class="card" id="robustesse">
+          <div class="section-kicker">05 · Fiabilité d’une intégration</div>
+          <h2>Reprises, pagination et limites</h2>
+          <ol>
+            <li><strong>Timeouts :</strong> distinguer le délai de connexion et celui de réponse ; ne pas laisser une opération attendre indéfiniment.</li>
+            <li><strong>Reprises :</strong> limitées, avec attente progressive et un peu de variation pour éviter que tous les clients réessaient au même instant.</li>
+            <li><strong>Idempotence :</strong> réessayer les lectures et opérations dont l’effet peut être répété sans dommage ; pour les POST, utiliser le mécanisme prévu par le contrat.</li>
+            <li><strong>429 et 503 :</strong> honorer <code>Retry-After</code> lorsqu’il est présent ; réduire le débit et la concurrence.</li>
+            <li><strong>Pagination :</strong> traiter toutes les pages avec curseur ou offset, suivre les doublons possibles et pouvoir reprendre proprement.</li>
+            <li><strong>Erreurs :</strong> différencier une donnée invalide, un manque de droits, une limite de débit et une panne temporaire.</li>
+            <li><strong>Observabilité :</strong> conserver statut, durée et identifiant de corrélation ; masquer tokens, cookies et données sensibles.</li>
+          </ol>
+          <div class="callout red"><strong>À éviter :</strong> répéter vite une opération qui échoue, copier en logs les en-têtes de session, ou contourner une limite d’accès. En intégration, on respecte le contrat et on rend les changements détectables.</div>
+        </section>
+
+        <section class="card" id="debug">
+          <div class="section-kicker">06 · API peu documentée</div>
+          <h2>Ta méthode d’analyse réseau</h2>
+          <p>Pour découvrir le comportement d’une API utilisée par une application web, tu peux décrire une démarche d’ingénieur très proche du débogage d’une intégration classique :</p>
+          <ol class="steps">
+            <li><strong>Partir d’un parcours autorisé et reproductible.</strong> Dans DevTools, ouvrir Network puis filtrer Fetch/XHR ; conserver le journal si le parcours navigue entre pages.</li>
+            <li><strong>Lire l’échange complet.</strong> Méthode, URL, paramètres, headers pertinents, body, réponse, code, cookies, redirections et timing.</li>
+            <li><strong>Comparer les états.</strong> Une action réussie versus une donnée invalide, ou connecté versus non connecté, pour isoler ce qui change.</li>
+            <li><strong>Réduire au nécessaire.</strong> Reproduire la requête de façon contrôlée et retirer les headers non requis plutôt que tout recopier.</li>
+            <li><strong>Documenter le contrat observé.</strong> Entrées, réponses, erreurs, pagination, auth/expiration, limites, idempotence et fragilités.</li>
+            <li><strong>Construire un client robuste.</strong> Validation, timeouts, reprises sûres, gestion des changements et logs sans secrets.</li>
+          </ol>
+          <div class="callout teal"><strong>La nouveauté pour ce rôle :</strong> il peut falloir découvrir le contrat au lieu de le recevoir dans une documentation stable. Le raisonnement HTTP et l’intégration restent des compétences familières ; la découverte et la maintenance d’un contrat non documenté sont la partie spécifique à bien expliquer.</div>
+          <p class="mini">Fastify n’est pas synonyme de HTTP : c’est un framework Node côté serveur. Tu peux être solide sur Node, NestJS et HTTP sans prétendre avoir utilisé Fastify si ce n’est pas le cas.</p>
+        </section>
+
+        <section class="card" id="nest">
+          <div class="section-kicker">07 · Raccrocher à NestJS</div>
+          <h2>Tu connais déjà le parcours côté serveur</h2>
+          <p>Dans une application NestJS, une requête passe par le middleware, les guards, les interceptors et les pipes avant le contrôleur ; le traitement de la réponse repasse par les interceptors. Les exceptions non traitées sont dirigées vers les filtres d’exception. C’est le cycle d’une requête que tu as déjà pratiqué, avec l’adaptateur HTTP de ton application.</p>
+          <p>Tu peux donc parler à la fois du contrat côté client — ce que tu observes et envoies — et du traitement côté serveur : validation, authentification/autorisation, logique métier, format de réponse et erreurs.</p>
+          <p class="mini">La documentation NestJS actuelle présente explicitement ce cycle et les composants concernés ; pas besoin de revoir chaque détail théorique avant l’entretien.</p>
+        </section>
+
+        <section class="card" id="oral">
+          <div class="section-kicker">08 · Entraînement oral</div>
+          <h2>Questions probables</h2>
+          <details><summary>Quelle différence entre 401 et 403 ?</summary><div class="answer"><p>« 401 indique que l’authentification est absente ou invalide. 403 indique que le client est identifié mais n’a pas le droit demandé. Certaines API répondent 404 pour masquer l’existence d’une ressource. »</p></div></details>
+          <details><summary>Pourquoi ne pas réessayer tous les appels après un timeout ?</summary><div class="answer"><p>« Le serveur a pu traiter la requête sans que le client reçoive la réponse. Je regarde la sémantique de l’opération, l’idempotence et le mécanisme de déduplication prévu avant toute reprise, particulièrement pour un POST. »</p></div></details>
+          <details><summary>Comment gères-tu un 429 ?</summary><div class="answer"><p>« Je lis Retry-After, je réduis le débit, je borne les reprises et la concurrence, et je vérifie si la limite est par compte, ressource ou application. Je ne transforme pas les reprises en rafale. »</p></div></details>
+          <details><summary>Pourquoi la requête fonctionne-t-elle dans le navigateur, mais pas dans ton client Node ?</summary><div class="answer"><p>« Je compare URL, méthode, authentification, cookies, headers utiles, body, redirections et statut. Si l’échec n’existe que dans fetch côté navigateur, je vérifie CORS ; ce contrôle n’est pas effectué de la même façon par un client serveur. »</p></div></details>
+          <details><summary>Comment explorerais-tu une API peu documentée ?</summary><div class="answer"><p>« Je pars d’un parcours autorisé et reproductible, j’observe les échanges réseau, puis je compare les états pour isoler les paramètres et l’authentification. Je formalise le contrat observé, les erreurs, les limites et les risques de changement, puis je construis un client avec validations, timeouts et reprises sûres. »</p></div></details>
+          <details><summary>Quel exemple réel peux-tu donner ?</summary><div class="answer"><p>« Chez ComptaSecure, j’ai participé à l’intégration de l’API REST Pennylane via OAuth par utilisateur. L’application accédait aux sociétés et exercices autorisés, déclenchait la génération d’un FEC et permettait son téléchargement. » Ne prétends pas que cet exemple était du reverse-engineering si l’API était documentée.</p></div></details>
+          <details><summary>Comment présenter JWT sans le confondre avec OAuth ?</summary><div class="answer"><p>« OAuth décrit un flux d’autorisation déléguée ; JWT est une représentation possible d’un jeton. Dans tous les cas, l’API doit vérifier la signature, l’expiration, l’audience et les droits attendus. »</p></div></details>
+
+          <h3>Pitch de 40 secondes, à adapter à ta voix</h3>
+          <div class="pitch" id="pitch">« J’ai plusieurs années de Node et NestJS, et j’ai travaillé sur des API REST en production. Je raisonne sur l’échange complet : méthode, URL, headers, authentification, payload, statut, erreurs et comportement en cas de reprise. Chez ComptaSecure, j’ai intégré Pennylane via OAuth par utilisateur pour accéder aux sociétés et exercices autorisés, générer un FEC puis le télécharger. Pour une API peu documentée, je pars d’un parcours autorisé, j’observe les requêtes et réponses, j’isole le contrat réel, puis je construis un client robuste face aux erreurs, à la pagination et aux limites. »</div>
+          <p class="mini">Ce pitch valorise ton expérience confirmée sans transformer l’intégration Pennylane en revendication de reverse-engineering privé.</p>
+        </section>
+
+        <section class="card" id="recap">
+          <div class="section-kicker">09 · Révision express</div>
+          <h2>À pouvoir dire sans hésiter</h2>
+          <ul>
+            <li>GET est sûr ; PUT et DELETE sont idempotents ; POST ne se réessaie pas aveuglément.</li>
+            <li>401 = authentification ; 403 = autorisation ; 429 = limiter et respecter Retry-After.</li>
+            <li>Accept décrit ce que le client accepte ; Content-Type décrit le corps envoyé.</li>
+            <li>CORS est appliqué par le navigateur ; ce n’est ni de l’authentification ni un contrôle d’accès serveur.</li>
+            <li>OAuth est un cadre d’autorisation ; JWT est un format de jeton.</li>
+            <li>Après un timeout, le serveur a peut-être quand même traité la requête.</li>
+            <li>Une API non documentée s’explore en observant des échanges autorisés et en isolant le contrat.</li>
+            <li>Ton ancrage concret : NestJS/Node en production, REST/OpenAPI, OAuth Pennylane, permissions et flux FEC.</li>
+          </ul>
+          <div class="callout blue"><strong>Phrase repère :</strong> « Je ne regarde pas seulement le code de statut : je reconstruis l’échange, l’état d’authentification, les données envoyées, le contrat de réponse et le comportement de reprise. »</div>
+        </section>
+
+        <section class="card" id="sources">
+          <div class="section-kicker">Sources de référence</div>
+          <h2>Pour creuser après la fiche</h2>
+          <ul class="source-list">
+            <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110 — sémantique HTTP, méthodes, statuts et idempotence</a></li>
+            <li><a href="https://www.rfc-editor.org/rfc/rfc6585.html">RFC 6585 — 429 Too Many Requests et Retry-After</a></li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages">MDN — structure des messages HTTP</a></li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN — codes de statut HTTP</a></li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS">MDN — CORS et preflight</a></li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies">MDN — cookies HTTP et attributs de sécurité</a></li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication">MDN — cadre d’authentification HTTP</a></li>
+            <li><a href="https://docs.nestjs.com/faq/request-lifecycle">NestJS — cycle de vie des requêtes</a></li>
+          </ul>
+          <p class="mini">Fiche créée le 11 décembre 2026. La partie entretien est un aide-mémoire, pas une transcription de l’annonce.</p>
+        </section>
+      </div>
+
+      <aside>
+        <div class="side-card nav">
+          <h3>Dans cette fiche</h3>
+          <a href="#bases">Le modèle HTTP</a><a href="#methodes">Méthodes</a><a href="#statuts">Codes de réponse</a><a href="#auth">Auth, cookies, CORS</a><a href="#robustesse">Fiabilité</a><a href="#debug">Analyse d’API</a><a href="#nest">NestJS</a><a href="#oral">Questions d’entretien</a><a href="#recap">Révision express</a>
+        </div>
+        <div class="side-card quick">
+          <h3>À garder en tête</h3>
+          <p><strong>Ton socle est déjà là.</strong> L’entretien doit surtout faire entendre ta capacité à expliquer les échanges et ta méthode face à une API peu documentée.</p>
+          <p class="mini">Appuie-toi sur tes exemples vécus. N’attribue pas à Fastify ou au reverse-engineering privé une pratique que tu n’as pas confirmée.</p>
+        </div>
+      </aside>
+    </div>
+    <footer>Page autonome · mise en page imprimable avec « Imprimer » dans le navigateur.</footer>
+  </main>
+</body>
+</html>

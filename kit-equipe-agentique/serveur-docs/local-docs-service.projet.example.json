@@ -1,0 +1,22 @@
+{
+  "serviceId": "projet-docs",
+  "title": "Documentation d’équipe — Projet",
+  "port": 5191,
+  "allowlist": [
+    { "path": "docs/agentic", "extensions": [".html", ".md", ".css", ".png", ".jpg", ".jpeg", ".webp"] }
+  ],
+  "links": [
+    {
+      "section": "Travail quotidien",
+      "path": "docs/agentic/index.html",
+      "label": "Guide quotidien",
+      "description": "Ouvrir le guide opérationnel vérifié pour ce dépôt."
+    },
+    {
+      "section": "Travail quotidien",
+      "path": "docs/agentic/CHECKLIST-PILOTE-QUOTIDIEN.md",
+      "label": "Checklist de pilote",
+      "description": "Consulter les étapes de vérification si cette checklist est installée."
+    }
+  ]
+}

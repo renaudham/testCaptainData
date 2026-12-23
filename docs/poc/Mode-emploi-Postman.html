@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Captain Data · Mode d’emploi Postman v03</title>
+  <style>
+    :root{color-scheme:light;--ink:#17243b;--paper:#f5f7fb;--line:#e2e8f0;--navy:#18395d;--blue-soft:#eaf3ff;--teal-soft:#e7f7f4;--amber-soft:#fff3e2}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.58 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+    a{color:#155da8;text-underline-offset:3px}
+    main{width:min(920px,calc(100% - 32px));margin:24px auto 60px}
+    header{margin:14px 0;padding:clamp(22px,5vw,36px);border-radius:20px;background:linear-gradient(120deg,#173453,#205b88 65%,#227e86);color:#fff}
+    h1{margin:0 0 8px;font-size:clamp(29px,5vw,42px);line-height:1.13;letter-spacing:-.03em}
+    header p{margin:0;color:#f1f5fa}
+    nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+    nav a,.retour{display:inline-block;padding:7px 10px;border-radius:8px;background:var(--blue-soft)}
+    section{margin-top:16px;padding:clamp(16px,4vw,27px);background:#fff;border:1px solid var(--line);border-radius:16px}
+    h2{margin:0 0 9px;color:var(--navy);font-size:22px}
+    h3{margin:15px 0 4px;color:var(--navy);font-size:17px}
+    p,ul,ol{margin:8px 0}
+    li+li{margin-top:6px}
+    code{color:#125756;background:#ecf6f7}
+    pre{margin:6px 0 12px;padding:10px 12px;border-radius:8px;background:var(--teal-soft);white-space:pre-wrap}
+    pre code{background:none}
+    .methode{display:inline-block;padding:1px 6px;border-radius:4px;background:var(--navy);color:#fff;font-size:.81em}
+    .appel{margin:4px 0}
+    .notice{padding:10px 12px;border-radius:8px;background:var(--amber-soft)}
+    @media print{body{background:#fff}main{width:100%;margin:0}section{break-inside:avoid}header{print-color-adjust:exact}}
+  </style>
+<style>.nav-projet{margin:0 0 18px;padding:14px 18px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}.nav-projet details{margin:8px 0}.nav-projet summary{padding:5px 0}.nav-projet ul{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:6px 0}.nav-projet a[aria-current=page]{font-weight:750;color:#fff;background:#18395d;border-radius:6px;padding:4px 8px}.fil-projet{font-size:14px;color:#536681}.toc .sous-nav{padding-left:18px;font-size:13px}</style></head>
+<body>
+<main><nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane"><a href="../../index.html">Dossier principal</a> › Postman</div><details><summary>Dossier</summary><ul><li><a href="../../index.html">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><a href="../../essais/linkedin/v03/bilans.html">Historique des essais</a></li><li><a href="../../essais/linkedin/v03/comparaison-run-12.html">Comparaison runs 12 et 13</a></li><li><a href="../../essais/linkedin/v03/comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></details><details open><summary>Documents</summary><ul><li><a href="Mode-emploi-Postman.html" aria-current="page">Postman</a></li><li><a href="Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="../agentic/index.html">État du kit</a></li><li><a href="../agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav>
+  <a class="retour" href="../../index.html#lancement-reprise">← Dossier du test technique</a>
+  <header>
+    <h1>Mode d’emploi Postman v03</h1>
+    <p>Démarre l’API Node.js dans Git Bash et déclenche les étapes depuis Postman. Puppeteer pilote Chrome. Tu peux fermer Codex.</p>
+  </header>
+  <nav aria-label="Étapes">
+    <a href="#serveur">1. Démarrer l’API</a>
+    <a href="#session">2. Ouvrir la session</a>
+    <a href="#essai">3. Lancer et reprendre</a>
+    <a href="#fin">4. Lire le résultat</a>
+    <a href="#diagnostic">5. Comprendre l’arrêt observé</a>
+  </nav>
+  <section id="serveur">
+    <h2>1. Démarrer l’API locale</h2>
+    <ol>
+      <li>Dans Postman Desktop, clique sur <strong>Import</strong>. Choisis la collection dans <code>essais/linkedin/v03/</code> depuis la racine du projet. Elle contient les requêtes et garde l’identifiant d’essai. <a href="../../essais/linkedin/v03/Captain-Data-v03.postman_collection.json">Collection Postman v03</a>.</li>
+      <li>Ouvre Git Bash à la racine du projet CaptainData, puis entre dans le dossier de la v03.
+        <pre><code>cd essais/linkedin/v03</code></pre>
+      </li>
+      <li>Avec Node.js 24, installe les dépendances si c’est le premier démarrage de cette copie.
+        <pre><code>npm ci --ignore-scripts --no-audit --no-fund</code></pre>
+      </li>
+      <li>Indique le chemin de Chrome à <code>puppeteer-core</code>. Node calcule le chemin Windows à partir de <code>ProgramFiles</code>. Vérifie ensuite que la seconde commande affiche <code>true</code>. Si elle affiche <code>false</code>, indique dans <code>P01_NAVIGATEUR</code> le chemin de ton installation de Chrome.
+        <pre><code>export P01_NAVIGATEUR="$(node -p "require('node:path').join(process.env.ProgramFiles, 'Google', 'Chrome', 'Application', 'chrome.exe')")"
+node -e 'console.log(require("node:fs").existsSync(process.env.P01_NAVIGATEUR))'</code></pre>
+      </li>
+      <li>Pour l’essai sur un accès déjà autorisé à la lecture automatisée, démarre l’API dans ce même terminal.
+        <pre><code>npm run api:dev -- --autorise</code></pre>
+        <p>Pour vérifier uniquement l’API et l’ouverture de Chrome, utilise la commande passive.</p>
+        <pre><code>npm run api:dev</code></pre>
+        <p>Garde Git Bash ouvert. Le serveur recharge le code modifié. Pour arrêter ta propre instance, fais <kbd>Ctrl</kbd>+<kbd>C</kbd> dans ce terminal. Si le port <code>3001</code> est déjà occupé, identifie d’abord le service en cours.</p>
+      </li>
+      <li>Après le démarrage, envoie <strong>0. Vérifier l’état de l’API</strong> dans Postman.</li>
+    </ol>
+    <p class="appel">Méthode <b class="methode">GET</b></p>
+    <pre><code>http://127.0.0.1:3001/</code></pre>
+    <p>Corps <strong>Body → none</strong>.</p>
+    <ul>
+      <li><code>200 OK</code> et <code>service: "Captain Data"</code> confirment que l’API locale répond.</li>
+      <li><code>session: "disponible"</code> indique que l’API sait ouvrir Chrome. La connexion à LinkedIn se vérifie dans la fenêtre dédiée.</li>
+      <li><code>collecte: "active"</code> permet le lancement et la reprise. Avec <code>collecte: "desactivee"</code>, tu peux ouvrir Chrome à l’étape 2. Le lancement et la reprise renvoient <code>503 collecte_desactivee</code>.</li>
+    </ul>
+    <p>Si tu crées les requêtes à la main, choisis la méthode dans le menu à gauche du champ URL. Copie uniquement l’URL. Pour chaque POST, sélectionne <strong>Body → raw → JSON</strong> (<code>Content-Type: application/json</code>).</p>
+  </section>
+
+  <section id="session">
+    <h2>2. Ouvrir Chrome et te connecter</h2>
+    <p>Envoie <strong>1. Ouvrir le navigateur dédié</strong>.</p>
+    <p class="appel">Méthode <b class="methode">POST</b></p>
+    <pre><code>http://127.0.0.1:3001/api/v1/session</code></pre>
+    <p>Corps JSON</p>
+    <pre><code>{}</code></pre>
+    <ul>
+      <li><code>202 Accepted</code> confirme l’ouverture de la fenêtre. Si <code>pageConnexionChargee: false</code>, ouvre la page de connexion dans cette même fenêtre. <a href="https://www.linkedin.com/login">Connexion LinkedIn</a>.</li>
+      <li>Connecte-toi toi-même et valide la demande sur ton mobile si LinkedIn la présente. Choisis toi-même dans la bannière de consentement si elle s’affiche. Les identifiants restent dans le formulaire Chrome. Laisse les secrets hors du <code>.env</code> et des requêtes HTTP.</li>
+      <li>Ferme normalement toute la fenêtre dédiée sans cliquer sur <strong>Se déconnecter</strong>. Chrome garde le profil privé <code>.browser-profile</code> et les cookies persistants. LinkedIn peut demander une nouvelle connexion si la session a expiré, a été révoquée ou était limitée à la fenêtre précédente.</li>
+      <li><strong>Vérification facultative.</strong> Renvoie le même <strong>POST</strong> après la fermeture. Si le fil s’ouvre sans authentification, la session a été réutilisée. Si le formulaire de connexion revient, LinkedIn redemande une authentification. Ferme à nouveau la fenêtre après ce contrôle.</li>
+      <li>Si le <strong>POST</strong> renvoie <code>409 session_deja_ouverte</code>, ferme toute la fenêtre dédiée et attends sa fermeture complète.</li>
+    </ul>
+  </section>
+
+  <section id="essai">
+    <h2>3. Lancer, suivre et reprendre l’essai CTO</h2>
+    <p class="notice">Ferme le navigateur dédié et vérifie que le <a href="#serveur">GET d’état</a> affiche <code>collecte: "active"</code>.</p>
+    <h3>Lancer une page CTO, jusqu’à trois profils</h3>
+    <p>Envoie <strong>2. Lancer l’essai CTO</strong> pour demander un arrêt après la première fiche lue.</p>
+    <p class="appel">Méthode <b class="methode">POST</b></p>
+    <pre><code>http://127.0.0.1:3001/api/v1/workflows</code></pre>
+    <p>Corps JSON</p>
+    <pre><code>{
+  "keywords": "CTO",
+  "pages": 1,
+  "arreterApresPremiere": true
+}</code></pre>
+    <h3>Après le 202, vérifier l’arrêt après une fiche</h3>
+    <p>Copie la valeur <code>workflowId</code> dans le JSON du <code>202</code> reçu pour l’essai CTO. Si tu as utilisé la requête de lancement de la collection, Postman la mémorise. Pour une requête créée à la main, remplace <code>{{workflowId}}</code> par cette valeur, sans accolades ni guillemets.</p>
+    <p>Envoie <strong>3. Suivre l’essai</strong>.</p>
+    <p class="appel">Méthode <b class="methode">GET</b></p>
+    <pre><code>http://127.0.0.1:3001/api/v1/workflows/{{workflowId}}</code></pre>
+    <p>Corps <strong>Body → none</strong>.</p>
+    <ul>
+      <li><code>actif: true</code> → attends quelques secondes et renvoie le même GET.</li>
+      <li><strong>Arrêt prévu confirmé</strong> si <code>actif: false</code>, <code>statut: "partiel"</code>, <code>mesures.fichesLues: 1</code> et <code>dernierIncident.code: "interrupted"</code>. Passe à la reprise ci-dessous.</li>
+      <li>Pour tout autre arrêt, lis <code>dernierIncident</code>. Un <a href="#diagnostic"><code>selector_mismatch</code></a> demande de vérifier le lecteur. Pour <code>auth_required</code> ou <code>access_restricted</code>, conserve l’identifiant et l’état. <a href="#restriction">Comprendre une restriction</a></li>
+      <li>Sur <code>404 workflow_introuvable</code>, compare l’identifiant dans l’URL à celui du <code>202</code> et vérifie que l’API tourne depuis le même dossier v03.</li>
+    </ul>
+    <h3>Reprendre le même essai</h3>
+    <p>Une fois l’arrêt prévu confirmé, envoie <strong>4. Reprendre le même essai</strong> avec le même <code>workflowId</code>. Garde la requête de lancement pour les nouveaux essais.</p>
+    <p class="appel">Méthode <b class="methode">POST</b></p>
+    <pre><code>http://127.0.0.1:3001/api/v1/workflows/{{workflowId}}/resume</code></pre>
+    <p>Corps JSON</p>
+    <pre><code>{}</code></pre>
+    <p>Après le <code>202</code> de la reprise, vérifie que le <code>workflowId</code> est identique. Renvoie le GET de suivi jusqu’à <code>actif: false</code>.</p>
+
+    <h3 id="sans-pause">Lancer cinq pages CTO sans pause volontaire</h3>
+    <p>Envoie la requête <strong>2c. Lancer cinq pages CTO sans pause</strong>. Elle utilise <code>POST /api/v1/workflows</code> et enregistre le <code>workflowId</code> reçu.</p>
+    <p>Pour l’essai sur dix pages, envoie le même <code>POST</code> avec <code>{"keywords":"CTO","pages":10,"arreterApresPremiere":false}</code>. Le suivi et la reprise utilisent le même identifiant.</p>
+    <pre><code>{
+  "keywords": "CTO",
+  "pages": 5,
+  "arreterApresPremiere": false
+}</code></pre>
+    <ul>
+      <li><code>false</code> enchaîne la lecture des fiches jusqu’à la fin du lot ou un incident bloquant.</li>
+      <li>En multipage, la v03 sélectionne jusqu’à 20 profils par page. Elle clique sur les numéros dans le même onglet et vérifie le changement de page avant de retenir la liste.</li>
+      <li>Pour un essai d’une seule page sans pause, utilise <code>pages: 1</code>. Le plafond reste de trois profils. La requête 2b lance toujours deux pages.</li>
+      <li>Le POST crée un nouvel identifiant. Utilise-le pour le suivi, puis pour le JSON. La reprise reste réservée à un essai à continuer.</li>
+      <li>Chrome se ferme automatiquement à la fin, à l’arrêt prévu ou sur erreur. La v03 n’a pas d’option pour garder la fenêtre ouverte après le traitement. Le serveur Git Bash reste disponible.</li>
+    </ul>
+    <p class="notice"><strong>Cinq pages au maximum.</strong> La v03 accepte un nombre entier de pages entre 1 et 5. Une valeur hors de cet intervalle renvoie <code>400 requete_invalide</code>. <a href="../../index.html#bilan-cinq-pages">Bilan de la recette</a></p>
+  </section>
+
+  <section id="fin">
+    <h2>4. Lire le JSON et le bilan</h2>
+    <p>Quand le suivi indique <code>actif: false</code>, envoie <strong>5. Lire le résultat JSON</strong> avec le même identifiant, y compris si l’essai s’est arrêté avant la fin.</p>
+    <p class="appel">Méthode <b class="methode">GET</b></p>
+    <pre><code>http://127.0.0.1:3001/api/v1/workflows/{{workflowId}}/results</code></pre>
+    <p>Corps <strong>Body → none</strong>.</p>
+    <ul>
+      <li><code>identifiant</code> doit contenir la même valeur que le <code>workflowId</code> du lancement.</li>
+      <li><b>Essai sur une page.</b> Vérifie <code>isFinal: true</code>, <code>statut: "termine"</code>, <code>mesures.fichesLues: 3</code> et trois URL distinctes dans <code>details[].provenance.urlProfil</code>.</li>
+      <li><b>Essai sur cinq pages.</b> Vérifie <code>mesures.pagesLues: 5</code>, <code>isFinal: true</code> et une seule occurrence par <code>provenance.urlProfil</code>. Pour chaque fiche, <code>provenance.numeroPage</code>, <code>rang</code> et <code>urlRecherche</code> indiquent la première carte retenue. Le compteur <code>mesures.doublonsEntrePages</code> comptabilise les liens répétés.</li>
+      <li><b>Champs.</b> En-tête du profil · nom, intitulé, localisation et degré de relation lorsqu’il est affiché (3 désigne 3e+). Expérience indiquée comme en cours · poste, employeur et URL LinkedIn de l’employeur quand le lien est identifiable. Formation · établissement visible. Infos · extrait de 500 caractères au plus. Un champ absent ou ambigu vaut <code>null</code>. La page société reste fermée.</li>
+      <li><b>Après un arrêt.</b> Attends <code>actif: false</code>, examine le motif, puis utilise <strong>4. Reprendre le même essai</strong> avec le même identifiant si l’arrêt autorise la reprise. Compare les fiches du premier JSON à celles du JSON final. Les fiches déjà enregistrées sont conservées et les URL finales restent uniques.</li>
+      <li>Si un de ces critères manque, conserve le JSON et relève <code>statut</code>, <code>mesures</code> et <code>incidents</code>.</li>
+      <li>Le dossier <code>essais/linkedin/v03/run-NN/</code> contient le point de reprise <code>etat.json</code> et les bilans HTML et Markdown. Pour les résultats JSON à jour, appelle <code>GET /api/v1/workflows/:id/results</code>. Les fichiers <code>resultats.json</code> des anciens runs restent consultables comme archives. Une reprise conserve le même dossier.</li>
+    </ul>
+    <p>Le comparatif regroupe les exécutions v03 et leurs fichiers locaux. Si tu dois reconstruire les bilans HTML d’un dossier d’essais existant, lance <code>npm run bilans</code> dans <code>essais/linkedin/v03/</code>. La commande relit les états locaux. <a href="../../essais/linkedin/v03/bilans.html">Ouvrir le comparatif des exécutions</a></p>
+  </section>
+
+  <section id="diagnostic">
+    <h2>5. Comprendre l’arrêt et vérifier la reprise</h2>
+    <h3 id="restriction">Restriction côté LinkedIn</h3>
+    <p>Le GET de suivi peut répondre <code>200 OK</code> alors que la collecte est arrêtée. Un <code>429</code> sur le document principal ou sur un appel Fetch/XHR de l’origine suivie produit <code>statut: "bloque"</code> et <code>dernierIncident.code: "access_restricted"</code>. L’incident indique <code>statutHttp: 429</code> et <code>typeRequete</code> (<code>document</code>, <code>fetch</code> ou <code>xhr</code>). Les fiches déjà enregistrées restent disponibles via le GET des résultats. Une demande de reprise de ce workflow renvoie <code>409 acces_restreint</code>. <a href="Pistes-Test-Captain-Data.html#risque-429">Signaux surveillés et limites</a></p>
+    <h3 id="relances">Relance d’une fiche et reprise d’un workflow</h3>
+    <ul>
+      <li><strong>Relance automatique d’une fiche.</strong> Une seule nouvelle tentative si le chargement du document dépasse son délai ou renvoie <code>502</code>, <code>503</code> ou <code>504</code>. Si la seconde tentative rencontre encore une indisponibilité, la fiche est signalée comme indisponible et le traitement passe à la suivante. Un <code>404</code> ou <code>410</code> rend la fiche indisponible dès la première lecture.</li>
+      <li><strong>Reprise d’un workflow.</strong> Le POST de reprise utilise le même identifiant pour un arrêt admissible. Les profils déjà lus et les tentatives déjà engagées restent comptabilisés.</li>
+      <li><strong>Restrictions.</strong> Un <code>429</code> ou un autre refus d’accès reconnu arrête la collecte. La nouvelle tentative de fiche est réservée aux indisponibilités temporaires citées ci-dessus.</li>
+      <li><strong>Suivi.</strong> <code>tentatives</code> compte les exécutions du workflow. <code>mesures.tentativesFiches</code> compte les tentatives de lecture engagées. <code>mesures.relancesFiches</code> compte celles qui suivent une première tentative sur la même fiche, y compris après reprise. Si le numéro est connu, l’incident indique aussi <code>tentativeFiche</code>.</li>
+    </ul>
+    <details>
+      <summary>Vérifier le 429 et les relances en local</summary>
+      <p>Dans le dossier v03, lance les commandes ci-dessous. Le test Chrome utilise le chemin <code>P01_NAVIGATEUR</code> de la première étape et crée un profil temporaire. Les réponses de test sont produites localement.</p>
+      <pre><code>npm test
+npm run test:navigateur-local</code></pre>
+    </details>
+    <h3>Erreur de lecture observée au premier essai</h3>
+    <ul>
+      <li><strong>Recherche CTO.</strong> Neuf liens distincts, aucun doublon détecté. Trois fiches retenues par le pilote.</li>
+      <li><strong>Lecture des fiches.</strong> Zéro fiche enregistrée, trois restantes après 18,2 secondes. Chrome a affiché la première fiche. Le lecteur cherchait un titre <code>h1</code> alors que la fiche affichait le nom dans un <code>h2</code>.</li>
+      <li><strong>Suivi.</strong> <code>200 OK</code> confirme que le GET répond. Les champs <code>statut: "echec"</code> et <code>actif: false</code> donnent le résultat du premier essai. La fermeture de Chrome suit cet échec avant le premier enregistrement.</li>
+    </ul>
+    <p>Utilise le <a href="#fin">GET des résultats</a> avec l’identifiant de cet essai pour relire le bilan partiel. Pour cet état, l’API prévoit <code>isFinal: false</code> et <code>details: []</code>.</p>
+    <p>Si l’erreur se reproduit, relève l’étape et le rang avant de relancer. L’API accepte la reprise avec le même identifiant et les mêmes cibles. La reprendre sans diagnostic peut consommer la dernière tentative de la fiche.</p>
+    <p><strong>Passage vérifié après correction.</strong> Le <code>run-03</code> s’arrête après une fiche. La reprise conserve cette fiche et termine les deux suivantes. Le JSON final compte trois URL distinctes et trois noms et intitulés. Chrome se ferme après chaque exécution, y compris à l’arrêt volontaire.</p>
+    <p><strong>Deux pages sans pause.</strong> Le <code>run-09</code> a terminé en 43,3 s avec 19 fiches uniques. Le <code>run-06</code> a vérifié la reprise au même identifiant et la conservation des 16 premières fiches. <a href="../../index.html#bilan">Bilan chiffré</a></p>
+    <p><strong>Cinq pages sans pause.</strong> Le <code>run-10</code> a terminé en 127 s avec 49 fiches uniques. Le <code>run-11</code> a conservé les 12 fiches déjà enregistrées lors de la reprise et terminé les 37 restantes. <a href="../../index.html#bilan-cinq-pages">Résultats et projection</a></p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+/run-*/
+/.browser-profile/
+/.browser-profile.lock/
+/node_modules/
+/.env
+/.env.*

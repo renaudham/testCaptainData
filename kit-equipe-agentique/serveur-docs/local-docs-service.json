@@ -1,0 +1,58 @@
+{
+  "serviceId": "kit-equipe-agentique-docs",
+  "title": "Documentation du kit d’équipe agentique",
+  "port": 5190,
+  "allowlist": [
+    { "path": "MODELE-GUIDE-QUOTIDIEN-PROJET.html", "extensions": [".html"] },
+    { "path": "CHECKLIST-PILOTE-QUOTIDIEN.md", "extensions": [".md"] },
+    { "path": "README.md", "extensions": [".md"] },
+    { "path": "serveur-docs/GUIDE-SERVEUR-DOCUMENTATION-LOCALE.md", "extensions": [".md"] },
+    { "path": "MODE-OPERATOIRE-ADAPTATION-PROJET.md", "extensions": [".md"] },
+    { "path": "ADAPTATEURS-CODEX-DEVIN.md", "extensions": [".md"] },
+    { "path": "exemples/harnais-travail", "extensions": [".html", ".css"] }
+  ],
+  "links": [
+    {
+      "section": "Guide de référence",
+      "path": "MODELE-GUIDE-QUOTIDIEN-PROJET.html",
+      "label": "Modèle de guide quotidien",
+      "description": "Parcourir la version HTML révisée du guide à adapter à un projet."
+    },
+    {
+      "section": "Guide de référence",
+      "path": "CHECKLIST-PILOTE-QUOTIDIEN.md",
+      "label": "Checklist du pilote quotidien",
+      "description": "Préparer un pilote et vérifier les parcours de travail de l’équipe."
+    },
+    {
+      "section": "Exemple",
+      "path": "exemples/harnais-travail/harnais.html",
+      "label": "Exemple de harnais de travail",
+      "description": "Consulter un exemple autonome et navigable de documentation d’équipe."
+    },
+    {
+      "section": "À propos du kit",
+      "path": "README.md",
+      "label": "README du kit",
+      "description": "Lire le périmètre, le démarrage et le contenu du kit."
+    },
+    {
+      "section": "À propos du kit",
+      "path": "serveur-docs/GUIDE-SERVEUR-DOCUMENTATION-LOCALE.md",
+      "label": "Installer et utiliser le serveur local",
+      "description": "Consulter les commandes, la configuration, les limites d’accès et le dépannage."
+    },
+    {
+      "section": "À propos du kit",
+      "path": "MODE-OPERATOIRE-ADAPTATION-PROJET.md",
+      "label": "Mode opératoire d’adaptation",
+      "description": "Voir les phases d’audit, d’adaptation et de vérification."
+    },
+    {
+      "section": "À propos du kit",
+      "path": "ADAPTATEURS-CODEX-DEVIN.md",
+      "label": "Adaptateurs Codex et Devin",
+      "description": "Comparer les emplacements et limites des deux outils."
+    }
+  ]
+}

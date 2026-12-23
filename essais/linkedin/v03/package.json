@@ -1,0 +1,33 @@
+{
+  "name": "captain-data-p01",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "crawler": "node src/cli.ts",
+    "api": "node src/serveur.ts",
+    "api:dev": "node --watch --watch-preserve-output src/serveur.ts",
+    "bilans": "node src/generer-bilans.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/api.test.ts src/bilans.test.ts",
+    "test:navigateur-local": "node --test src/navigateur-local.test.ts",
+    "test:complet": "npm test && npm run test:navigateur-local",
+    "lint": "eslint src --max-warnings 0"
+  },
+  "dependencies": {
+    "fastify": "5.12.10",
+    "proper-lockfile": "4.1.2",
+    "puppeteer-core": "26.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.0.0",
+    "@types/proper-lockfile": "4.1.4",
+    "eslint": "10.17.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

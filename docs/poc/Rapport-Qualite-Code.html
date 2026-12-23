@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Captain Data · Qualité du code v03</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#17243b;font:16px/1.6 system-ui,sans-serif}
+    main{max-width:1180px;margin:32px auto;padding:0 20px}header,section{background:white;border:1px solid #dfe7f1;border-radius:16px;padding:24px;margin:16px 0}
+    h1,h2{color:#18395d;line-height:1.2}a{color:#155da8;text-underline-offset:3px}.tableau{overflow:auto}table{width:100%;border-collapse:collapse;min-width:800px}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #dfe7f1}thead{background:#18395d;color:white}tbody tr:nth-child(odd){background:#f2f7fc}code{overflow-wrap:anywhere}
+  </style>
+</head>
+<body><main>
+  <nav aria-label="Fil d’Ariane"><a href="../../index.html">Dossier du test technique</a> › Qualité du code v03</nav>
+  <header><h1>Qualité du code · v03</h1>
+    <p>Revue du code TypeScript de l’essai profils. Les priorités indiquent l’impact potentiel sur la fiabilité et la maintenance.</p>
+    <p><strong>Contrôles</strong> · TypeScript validé. La vérification précédente a réussi 15 tests API et bilans et 6 tests Chrome locaux. L’audit approfondi ci-dessous repose sur la lecture du code. Les correctifs et tests proposés restent à réaliser.</p>
+  </header>
+  <section><h2>Constats et actions proposées</h2><div class="tableau"><table>
+    <thead><tr><th>Priorité</th><th>Fait observé et risque</th><th>Action et vérification proposées</th></tr></thead><tbody>
+    <tr><td>Haute</td><td><strong>1. Reprise des sous-pages.</strong> Une fiche partielle est enregistrée comme lue lorsqu’une authentification interrompt une sous-page. Après reconnexion, la reprise saute les fiches lues : l’enrichissement peut rester incomplet alors que le workflow termine. Une restriction d’accès conserve aussi la fiche partielle, mais interdit explicitement la reprise de ce workflow. <a href="../../essais/linkedin/v03/src/parcours.ts">Parcours</a> · <a href="../../essais/linkedin/v03/src/service-workflows.ts">Service</a></td><td>Conserver un état de progression par rubrique et reprendre seulement celles qui restent à lire après authentification. Tester expiration, reprise et absence de doublons. <strong>Statut</strong> · risque confirmé statiquement.</td></tr>
+    <tr><td>Haute si volume accru</td><td><strong>2. Taille du fichier de reprise.</strong> Chaque essai enregistre sa progression et ses profils dans <code>essais/linkedin/v03/run-XX/etat.json</code>. Le code refuse ensuite de relire ce fichier au-delà de 8 000 000 octets, sans vérifier cette limite avant de l’écrire. S’il la dépasse, le suivi et la reprise de cet essai peuvent échouer. <a href="../../essais/linkedin/v03/src/stockage.ts">Code de stockage</a></td><td>Vérifier la taille avant remplacement et tester les deux côtés de la limite. <strong>Statut</strong> · risque conditionnel, pas un dépassement constaté.</td></tr>
+    <tr><td>Faible pour ce test local</td><td><strong>3. API locale.</strong> Le serveur écoute sur <code>127.0.0.1</code> et vérifie l’hôte et l’origine. Un autre programme sur le même poste peut toutefois appeler les routes locales. <a href="../../essais/linkedin/v03/src/api.ts">Code de l’API</a></td><td>Pour le test sur ce poste, ce fonctionnement convient si ses programmes sont de confiance. Réexaminer l’authentification si le serveur est partagé ou mis en ligne. <strong>Statut</strong> · choix adapté à l’usage local décrit.</td></tr>
+    <tr><td>Moyenne</td><td><strong>4. Couverture des tests.</strong> <code>npm test</code> couvre API et bilans. Les tests Chrome locaux sont exécutés séparément. <a href="../../essais/linkedin/v03/package.json">Scripts npm</a></td><td>Utiliser <code>npm run test:complet</code> pour lancer les deux suites, puis compléter les cas de reprise et de stockage ci-dessous. <strong>Statut</strong> · commande disponible et vérifiée.</td></tr>
+    <tr><td>Moyenne</td><td><strong>5. Responsabilités concentrées dans le code.</strong> Dans <code>src/navigateur.ts</code>, un même fichier ouvre les pages LinkedIn, repère les données et mesure les résultats. <code>src/stockage.ts</code> contrôle et sauvegarde les états et prépare les bilans. Modifier une fonction oblige à examiner plusieurs comportements ensemble. <a href="../../essais/linkedin/v03/src/navigateur.ts">Code navigateur</a> · <a href="../../essais/linkedin/v03/src/stockage.ts">Code stockage</a></td><td>Séparer progressivement les fonctions lors d’une évolution concrète, puis tester le parcours. <strong>Statut</strong> · amélioration de maintenance proposée.</td></tr>
+    <tr><td>Moyenne</td><td><strong>6. Lecture parfois partielle des profils LinkedIn.</strong> Le code <code>src/navigateur.ts</code> limite les défilements, les clics et la quantité de données lues sur les pages LinkedIn. Certaines compétences ou expériences accessibles peuvent manquer dans le JSON. Les pages HTML de documentation ne sont pas concernées. <a href="../../essais/linkedin/v03/src/navigateur.ts">Code lecteur</a> · <a href="../../essais/linkedin/v03/comparaison-sous-pages/bilan.html">Résultats observés</a></td><td>Afficher le motif de limite et comparer les entrées lues au total annoncé. Tester les limites et la reprise. <strong>Statut</strong> · impact variable selon le profil.</td></tr>
+  </tbody></table></div></section>
+  <section><h2>Lecture des principes de qualité</h2>
+    <ul><li><strong>SOLID et séparation des responsabilités.</strong> Les frontières API et orchestration existent. Les modules navigateur et stockage concentrent plusieurs responsabilités. Un découpage doit répondre à un besoin concret.</li>
+    <li><strong>DRY.</strong> Les contrats et la pagination sont centralisés. Vérifier les validations et projections ensemble lors de chaque ajout de champ.</li>
+    <li><strong>KISS et YAGNI.</strong> La recherche imposée à « CTO » correspond au pilote. La recherche multicritère nécessitera un contrat séparé lorsqu’elle sera demandée.</li>
+    <li><strong>Robustesse.</strong> Les points durables, la déduplication et l’arrêt sur 429 sont présents. Les cas de reprise partielle et de capacité de stockage restent à renforcer.</li></ul>
+  </section>
+  <section id="audit-approfondi"><h2>Audit approfondi · corrections proposées</h2>
+    <p>Les solutions ci-dessous sont proposées après lecture du code. Aucun correctif applicatif ni test de régression supplémentaire n’a été exécuté pendant cette analyse.</p>
+    <ol>
+      <li><strong>Reprendre les sous-pages après reconnexion.</strong> En cas d’<code>auth_required</code>, la fiche partielle est conservée comme lue. La reprise saute donc ses rubriques restantes. En cas d’<code>access_restricted</code>, la reprise du workflow reste interdite.
+        <ul><li><b>Option recommandée.</b> Enregistrer l’état de chaque rubrique et reprendre seulement celles qui restent à lire, en conservant les données déjà acquises.</li>
+        <li><b>Autre option.</b> Remettre la fiche entière à traiter avec son résultat partiel. Plus simple à décrire, elle demande de préserver le budget de tentatives et d’éviter les doublons à la relecture.</li>
+        <li><b>Vérifier.</b> Expiration pendant chaque rubrique, reconnexion, redémarrage, reprise sans doublon et arrêt sur restriction. Conserver la compatibilité des anciens états.</li></ul></li>
+      <li><strong>Protéger l’état avant le seuil de 8 Mo.</strong> <code>src/stockage.ts</code> écrit <code>run-XX/etat.json</code> sans appliquer la limite utilisée à la lecture.
+        <ul><li><b>Option recommandée.</b> Mesurer les octets UTF-8 du JSON avant remplacement. Si la limite est dépassée, signaler une erreur et garder le dernier fichier lisible.</li>
+        <li><b>Autre option.</b> Stocker les fiches séparément ou en base pour réduire la taille du point de reprise. Cela change davantage le format et la migration.</li>
+        <li><b>Vérifier.</b> Seuil exact, dépassement d’un octet, caractères multioctets, ancien point intact et message d’erreur exploitable.</li></ul></li>
+      <li><strong>Rendre la complétude explicite.</strong> Un workflow peut être « terminé » avec une sous-page partielle. Quand LinkedIn n’annonce aucun total, le nombre total d’éléments reste inconnu. Les limites de défilement, clics et volume dans <code>src/navigateur.ts</code> peuvent arrêter la lecture.
+        <ul><li><b>Option recommandée.</b> Conserver le statut de traitement global et afficher séparément la complétude de chaque rubrique, son motif d’arrêt et le total annoncé quand disponible.</li>
+        <li><b>Autre option.</b> Déclarer le workflow partiel dès qu’une rubrique l’est. Plus visible, cela change le sens du statut pour les utilisateurs de l’API.</li>
+        <li><b>Vérifier.</b> Total inconnu, limite atteinte, liste complète, bouton absent, rubrique inaccessible et résultats dans le JSON et le bilan.</li></ul></li>
+      <li><strong>Vérifier la perte d’un verrou.</strong> Le profil et le dossier d’essai sont verrouillés, et l’état est écrit par remplacement atomique. Une perte du verrou entre le contrôle et le remplacement reste un risque théorique, sans perte observée.
+        <ul><li><b>Option recommandée.</b> Tester une perte forcée pendant l’écriture et vérifier l’arrêt ainsi que la conservation d’un point lisible. Étudier ensuite une protection adaptée au résultat.</li>
+        <li><b>Autre option.</b> Employer un stockage transactionnel si plusieurs processus ou machines deviennent nécessaires. Une simple nouvelle vérification du verrou ne rend pas à elle seule le remplacement transactionnel.</li></ul></li>
+      <li><strong>Faciliter les évolutions du code.</strong> <code>src/navigateur.ts</code> associe navigation, lecture et interprétation du DOM. <code>src/stockage.ts</code> associe validation, persistance, export et bilans.
+        <ul><li><b>Option recommandée.</b> Extraire progressivement les responsabilités au moment des corrections, avec tests de comportement et préservation des contrats. Les fonctions exécutées par Puppeteer doivent rester sérialisables.</li>
+        <li><b>Autre option.</b> Conserver les fichiers actuels et renforcer leurs tests tant que le périmètre reste petit.</li></ul></li>
+      <li><strong>API locale et tests.</strong> Pour le test sur ce poste, la priorité de l’authentification locale est faible. Si d’autres utilisateurs ou programmes ne sont pas de confiance, étudier un contrôle d’accès local. Exécuter <code>npm run test:complet</code>, puis ajouter les cas manquants de reprise après authentification, d’écriture au seuil de 8 Mo et de perte de verrou.</li>
+    </ol>
+    <p><b>Ordre proposé.</b> Reprise partielle, taille de l’état, visibilité de complétude, test de perte du verrou, puis découpage ciblé. L’accès local est à réexaminer selon l’usage du poste.</p>
+  </section>
+  <section><h2>Priorités de vérification</h2><ol>
+    <li>Reproduire la reprise après interruption dans chaque sous-page et vérifier la complétude finale.</li>
+    <li>Vérifier le comportement du stockage à la limite des 8 Mo, puis aligner sauvegarde et lecture.</li>
+    <li>Clarifier le périmètre de confiance de l’API locale et rejouer les contrôles associés.</li>
+    <li>Exécuter la suite Chrome locale pour toute modification du navigateur et contrôler les bilans sur un vrai parcours autorisé.</li>
+  </ol></section>
+</main></body></html>

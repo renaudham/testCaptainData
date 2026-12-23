@@ -1,0 +1,10 @@
+.contexte-prive/
+**/node_modules/
+**/.browser-profile*/
+**/.env
+**/.env.*
+**/run-*/
+**/.bilans.lock/
+**/*.log
+essais/linkedin/v03/bilans.html
+essais/linkedin/v03/bilans.md

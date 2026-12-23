@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Captain Data · Dossier du test technique</title>
+  <style>
+    :root{color-scheme:light;--ink:#17243b;--muted:#64728a;--paper:#f5f7fb;--card:#fff;--line:#e2e8f0;--navy:#18395d;--blue:#2874c8;--blue-soft:#eaf3ff;--teal:#087e78;--teal-soft:#e7f7f4;--amber:#a45b11;--amber-soft:#fff3e2;--red:#a33b43;--red-soft:#fff0ef;--shadow:0 12px 34px rgba(27,52,83,.07);--radius:18px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:82px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:#155da8;text-underline-offset:3px}a:hover{color:#0c4078}
+    .topbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px max(24px,calc((100vw - 1200px)/2));background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}.brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750}.brand a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#fff;background:var(--navy);font-size:11px;letter-spacing:.03em}.topnav{display:flex;gap:18px;overflow:auto;white-space:nowrap;font-size:13px}.topnav a{color:var(--muted);text-decoration:none}.topnav a:hover{color:var(--blue)}
+    main{width:min(1120px,calc(100% - 36px));margin:32px auto 80px}.hero{position:relative;overflow:hidden;padding:44px;border-radius:26px;color:#fff;background:linear-gradient(120deg,#173453 0%,#205b88 58%,#227e86 100%);box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-105px;top:-150px;border:1px solid rgba(255,255,255,.17);box-shadow:0 0 0 34px rgba(255,255,255,.035),0 0 0 70px rgba(255,255,255,.025)}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:800;opacity:.78}.hero h1{position:relative;z-index:1;max-width:780px;margin:9px 0 12px;font-size:clamp(34px,5vw,54px);line-height:1.07;letter-spacing:-.04em}.hero p{position:relative;z-index:1;max-width:760px;margin:0;color:rgba(255,255,255,.86);font-size:17px}.pills{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:6px 11px;border:1px solid rgba(255,255,255,.25);border-radius:99px;background:rgba(255,255,255,.1);font-size:12px;font-weight:700}
+    .section{margin-top:24px}.section-title{margin:0 0 14px;color:var(--navy);font-size:24px;letter-spacing:-.02em}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{padding:24px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 16px rgba(27,52,83,.035)}.card h2{margin:0 0 9px;color:var(--navy);font-size:21px;line-height:1.25}.card p{margin:8px 0;color:#45546b}.card ul,.card ol{padding-left:21px;margin:9px 0}.card li{margin:5px 0}.kicker{margin-bottom:7px;color:var(--teal);text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:850}.module{display:flex;flex-direction:column;min-height:290px}.module-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.module-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:var(--blue-soft);color:#1c5f9e;font-weight:850;font-size:13px;flex:none}.module:nth-child(2) .module-icon{background:var(--teal-soft);color:#075f5a}.module .button{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:auto;padding:10px 15px;border-radius:10px;background:var(--navy);color:#fff;text-decoration:none;font-size:13px;font-weight:750}.module .button:hover{background:#245782}.tag{display:inline-block;padding:3px 8px;margin:2px 3px 2px 0;border-radius:20px;background:#edf2f7;color:#43536a;font-size:11px;font-weight:700}.callout{padding:15px 17px;border-radius:13px;margin:15px 0}.callout.blue{background:var(--blue-soft);border:1px solid #d5e7fc}.callout.teal{background:var(--teal-soft);border:1px solid #cfebe5}.callout.amber{background:var(--amber-soft);border:1px solid #f4dfbf}.callout.red{background:var(--red-soft);border:1px solid #f1d2d1}.callout p{margin:5px 0}.week{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.day{padding:17px;border:1px solid var(--line);border-radius:13px;background:#fbfcfe}.day b{display:block;color:var(--navy);margin-bottom:5px}.day span{color:var(--muted);font-size:13px}details{margin:10px 0;border:1px solid var(--line);border-radius:12px;background:#fff}summary{cursor:pointer;padding:13px 15px;color:var(--navy);font-weight:750}.answer{padding:0 15px 14px;color:#45546b}.answer p{margin:0}.sources{font-size:13px}.sources li{margin:7px 0}footer{padding:16px 0;color:var(--muted);text-align:center;font-size:12px}
+    @media(max-width:760px){.topbar{padding:10px 14px}.topnav{display:none}.grid{grid-template-columns:1fr}.week{grid-template-columns:1fr}.module{min-height:0}.module .button{margin-top:18px}main{width:calc(100% - 22px);margin-top:14px}.hero{padding:30px 23px;border-radius:20px}.hero p{font-size:15px}.card{padding:20px 17px}}
+    @media print{body{background:#fff;font-size:11pt}.topbar{display:none}main{width:100%;margin:0}.hero{padding:24px;box-shadow:none;print-color-adjust:exact}.card{box-shadow:none;break-inside:avoid}.module{min-height:0}.module .button{color:var(--navy);background:none;padding:0;text-decoration:underline}}
+  details{border-top:1px solid #dae4ed;padding:12px 0}summary{cursor:pointer;color:#17588a;font-weight:700}summary+*{margin-top:10px}h2{font-size:21px;color:#18395d;margin:0 0 10px}li{margin-bottom:8px}article,section{overflow-wrap:anywhere;min-width:0}code{color:#145960;background:#ecf6f7}main>p{font-size:13px;color:#536681}.sample{background:#e7f7f4;padding:18px;border-radius:12px}progress{width:100%;accent-color:#087e78}details{margin-top:12px}section[id]{background:white;padding:clamp(16px,3vw,32px);border:1px solid var(--line);border-radius:18px;margin-top:20px;overflow-wrap:anywhere}section[id] h3{color:var(--teal);margin:0 0 6px}.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}.toc h2{grid-column:1/-1}.toc a,.return{background:var(--blue-soft);padding:10px;border-radius:8px;color:#164777}.return{display:inline-block;margin:12px 0}.notice,.flow,pre{padding:16px;background:var(--amber-soft);border-radius:10px}.flow,pre{background:var(--teal-soft);color:#125756;white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.94rem}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #dfe7ef}th{background:#18395d;color:white}th:first-child{width:25%}tr:nth-child(odd){background:#f4f8fc}summary{cursor:pointer} @media(max-width:650px){td,th{padding:5px;font-size:13px}.topbar{position:static;flex-wrap:wrap}} </style>
+<style>
+body{--rail:clamp(274px,24vw,338px);padding-left:var(--rail)}
+main{width:min(1060px,calc(100% - 48px));margin:22px auto 80px}
+.topbar{padding:14px 24px}
+nav.toc{position:fixed;inset:0 auto 0 0;width:var(--rail);z-index:10;display:flex;flex-direction:column;gap:6px;margin:0;padding:24px 16px;background:white;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;overflow-y:auto;overscroll-behavior:contain}
+nav.toc h2{margin:0 10px 12px;font-size:21px}
+nav.toc a{padding:10px 12px;line-height:1.38;font-size:14px;text-decoration:none;flex:none}
+nav.toc a:hover,nav.toc a:focus{background:var(--navy);color:white}
+nav.toc .toc-related{display:flex;flex-direction:column;gap:6px;flex:none;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+nav.toc .toc-related-label{margin:0 12px 2px;color:#125756;font-size:12px;font-weight:700}
+nav.toc .toc-related a{background:var(--teal-soft);color:#125756}
+nav.toc .toc-related a:hover,nav.toc .toc-related a:focus{background:#125756;color:white}
+section[id]{scroll-margin-top:12px}
+.toc-toggle,.toc-label{display:none}
+@media(max-width:850px){body{padding-left:0}main{width:calc(100% - 28px)}nav.toc{display:none;top:52px;width:min(340px,94vw);box-shadow:0 12px 40px #17345340}.toc-toggle:checked~nav.toc{display:flex}.toc-label{display:block;position:fixed;top:7px;left:8px;z-index:15;background:var(--navy);color:white;padding:8px 13px;border-radius:8px;cursor:pointer}.topbar{position:static;padding:60px 16px 8px;flex-wrap:wrap}}
+@media print{body{padding:0}nav.toc,.toc-label{display:none!important}}
+td ul{margin:0;padding-left:1.05em}
+td li{margin:0 0 .25em}
+td li:last-child{margin-bottom:0}
+ul.notice{padding-left:34px}
+.access-callout{position:relative;z-index:1;max-width:780px;margin-top:22px;padding:clamp(16px,3vw,24px);background:var(--amber-soft);border:1px solid #f4dfbf;border-left:6px solid var(--amber);border-radius:13px;color:var(--ink);box-shadow:var(--shadow)}
+.access-callout h2{color:var(--navy);font-size:clamp(23px,3vw,30px);line-height:1.2}
+.hero .access-callout p{color:var(--ink);margin:0;font-size:16px}
+.hero .access-callout p+p{margin-top:8px}
+.bilan-cta{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 22px;margin:2px 0 24px;border-radius:12px;background:var(--navy);color:#fff;font-size:17px;font-weight:750;text-align:center;text-decoration:none;box-shadow:var(--shadow)}
+.bilan-cta:hover{background:#245782;color:#fff}
+.bilan-cta:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media(max-width:650px){.bilan-cta{width:100%}}
+@media print{.bilan-cta{min-height:0;padding:0;background:none;color:var(--navy);box-shadow:none;text-decoration:underline}}
+#plan-phases .phase-table-scroll{overflow-x:auto}
+#plan-phases table{min-width:740px}
+</style><style>.nav-projet{margin:0 0 18px;padding:14px 18px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}.nav-projet details{margin:8px 0}.nav-projet summary{padding:5px 0}.nav-projet ul{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:6px 0}.nav-projet a[aria-current=page]{font-weight:750;color:#fff;background:#18395d;border-radius:6px;padding:4px 8px}.fil-projet{font-size:14px;color:#536681}.toc .sous-nav{padding-left:18px;font-size:13px}</style></head>
+<body><input class="toc-toggle" id="menutoggle" type="checkbox"><label class="toc-label" for="menutoggle">☰ Sommaire</label><nav class="toc" aria-label="Sommaire"><h2>Dossier du test technique</h2><a href="#parcours">01 · Faisabilité</a><a href="#depart">02 · Demande et livrables</a><a href="#verification-acces">03 · Vérifier l’accès</a><a href="#options">04 · Options et décision</a><a href="#lancement-reprise">05 · Lancement, suivi et reprise</a><a href="#plan-phases">06 · Plan par phases</a><a href="#pilote">07 · Premier essai technique</a><a href="#bilan">08 · Bilan de l’essai</a><a class="sous-nav" href="#bilan-dix-pages">Dix pages CTO</a><a class="sous-nav" href="#bilan-sous-pages">Sous-pages de profils</a><a class="sous-nav" href="#bilan-cinq-pages">Cinq pages CTO</a><a href="#essais">09 · Blocages et décisions</a><a href="#versions">10 · Développement et versions</a><a href="#comparaison">11 · Comparer les résultats</a><a href="#docs">12 · Documents</a><a href="#extension-employeurs">13 · Extension employeurs</a>
+  <div class="toc-related" role="group" aria-labelledby="toc-related-title">
+    <p class="toc-related-label" id="toc-related-title">Autres pages</p>
+    <a href="docs/poc/demande-originale.md">Demande originale</a>
+    <a href="docs/poc/Cadrage-Test-Captain-Data.html">Conception technique</a>
+    <a href="docs/agentic/kit-ia.html">Vérifier le kit de travail</a>
+  </div>
+</nav><header class="topbar"><a href="essais/linkedin/v03/bilans.html">Comparatif des exécutions</a><a href="#revisions">Révisions</a></header>
+<main><nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane">Dossier principal</div><details open><summary>Dossier</summary><ul><li><a href="index.html" aria-current="page">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><a href="essais/linkedin/v03/bilans.html">Historique des essais</a></li><li><a href="essais/linkedin/v03/comparaison-run-12.html">Comparaison runs 12 et 13</a></li><li><a href="essais/linkedin/v03/comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></details><details><summary>Documents</summary><ul><li><a href="docs/poc/Mode-emploi-Postman.html">Postman</a></li><li><a href="docs/poc/Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="docs/poc/Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="docs/poc/Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="docs/poc/Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="docs/poc/Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="docs/poc/Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="docs/agentic/index.html">État du kit</a></li><li><a href="docs/agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav><section class="hero">
+  <div class="eyebrow">Captain Data · Dossier privé de Renaud</div>
+  <h1>Dossier du test technique</h1>
+  <aside class="access-callout" aria-labelledby="access-scope">
+    <h2 id="access-scope">Sans Sales Navigator</h2>
+    <p>Le test utilise LinkedIn Premium Career. Le bilan couvre les profils et les champs que la recherche CTO affiche dans la session de Renaud.</p>
+    <p>Sales Navigator propose plus de 50 filtres avancés, notamment par fonction, ancienneté et entreprise. <a href="https://business.linkedin.com/sell/sales-navigator/advanced-search-filters">Consulter les filtres officiels</a></p>
+  </aside>
+</section>
+<section id="parcours"><h2>01 · Deux parcours de recherche distincts</h2>
+<div class="grid"><article><h3>Profils · demande de Captain Data</h3><p class="flow">Recherche de personnes → pages de résultats → fiches de profils → JSON</p><p>Exemple « CTO ». Chaque fiche doit provenir de la liste de résultats.</p></article>
+<article><h3>Sociétés · extension proposée par Renaud</h3><p class="flow">Recherche d’entreprises → pages de résultats → fiches société → JSON</p><p>La recherche a sa propre liste. Le lien employeur depuis un profil relève d’un autre usage.</p></article></div>
+<ul><li>Parcours observés dans Edge connecté. La recherche CTO en InPrivate redirige vers la connexion. <a href="#verification-acces">Observations Edge</a></li><li>Le crawler doit démarrer et reprendre seul. Le canal d’accès autonome reste à établir. <a href="#pilote">Plan avant code</a></li><li><a href="docs/agentic/kit-ia.html">Kit de travail (CD-00)</a></li></ul></section>
+<section id="depart"><h2>02 · La demande de Captain Data</h2>
+<div class="grid"><article><h3>Ce qu’il faut démontrer</h3><ul><li>Deux scripts TypeScript. Le premier recherche les profils. Le second lit les fiches trouvées.</li><li>Quatre à cinq pages de résultats suffisent.</li><li>API préférée. Script exécutable accepté. Bibliothèques au choix.</li></ul><a href="docs/poc/demande-originale.md">Lire le mail du recruteur</a></article>
+<article><h3>Ce qu’il faut remettre</h3><ul><li>Dépôt GitHub privé, partagé avant l’entretien avec <code>skwidy</code>, <code>aegenet2</code> et <code>mgervais93</code>.</li><li>Documentation courte, commande de démonstration et temps consacré.</li><li>Protections rencontrées et alternative envisagée en cas de blocage.</li></ul></article></div>
+<h3>Recommandation</h3><ul><li>API Fastify en TypeScript strict. Une route enchaîne la recherche et la lecture.</li><li>Deux fonctions distinctes pour tester la pagination, les doublons et les erreurs.</li><li>Contrôle de bout en bout par HTTP, avec vérification du JSON.</li></ul>
+</section>
+<section id="verification-acces">
+  <h2>03 · Vérifier l’accès</h2>
+  <p>Le périmètre d’accès, de conservation et de restitution dépend du lot autorisé. L’accès à l’API officielle reste écarté pour ce projet.</p>
+  <h3>Portée de la recherche Personnes</h3>
+  <p>Les 5&nbsp;000 relations directes décrivent le réseau du compte. La recherche Personnes propose les filtres de degré 1er, 2e et 3e+. La visibilité des fiches et de leurs champs dépend du compte et des réglages des membres. <a href="https://www.linkedin.com/help/linkedin/answer/a524294">Filtres Personnes</a> · <a href="https://www.linkedin.com/help/linkedin/answer/a545636/your-network-and-degrees-of-connection">Degrés de relation</a></p>
+  <p>La requête CTO du brief laisse le degré ouvert. Un filtre de zone, de secteur ou d’intitulé permet d’étudier une autre population. LinkedIn annonce un total de résultats approximatif. Le bilan compte donc les cartes effectivement rencontrées et les fiches lisibles dans la session. <a href="https://www.linkedin.com/help/linkedin/answer/a525054/searching-for-people-on-linkedin?lang=en">Recherche et compteur LinkedIn</a></p>
+  <h3>Observations dans Edge connecté</h3>
+  <table aria-label="Observations dans Edge sur les deux parcours">
+    <thead><tr><th scope="col">Parcours</th><th scope="col">Liste et pagination</th><th scope="col">Fiches ouvertes et champs observés</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Personnes · « CTO »</th><td><ul><li>Page 1 · 10 résultats.</li><li>Page 2 · <code>page=2</code>, 10 liens et une liste différente.</li></ul></td><td><ul><li>Les 3 premiers profils distincts de la page 1 se sont ouverts.</li><li>Cartes · nom, intitulé, localisation.</li><li>Fiches · en-tête. « Infos » et « Expérience » sur au moins une fiche.</li></ul></td></tr>
+      <tr><th scope="row">Entreprises · « logiciel »</th><td><ul><li>Filtre « Entreprises ».</li><li>Page 2 · <code>page=2</code>, 10 liens et une liste différente.</li></ul></td><td><ul><li>« Logiciel PANDORE » et « Extrabat Logiciel » · fiches <code>/company/</code> correspondantes.</li><li>Onglet « À propos » visible sur les deux.</li></ul></td></tr>
+      <tr><th scope="row">Sociétés liées à des profils</th><td colspan="2"><ul><li>2 postes CTO sur 3 menaient à une page employeur. Nom visible sur le troisième, sans lien pour ce poste.</li><li>En-tête · nom et abonnés sur les deux fiches ouvertes.</li><li>« À propos » · descriptif, site web, secteur, tranche d’effectif et siège.</li></ul></td></tr>
+    </tbody>
+  </table>
+  <h3>Contrôle manuel en Edge InPrivate</h3>
+  <p>Source · capture fournie par Renaud à l’ouverture de la <a href="https://www.linkedin.com/search/results/people/?keywords=CTO&amp;origin=SWITCH_SEARCH_VERTICAL">recherche de personnes « CTO » du mail</a>.</p>
+  <table aria-label="Observations du contrôle en Edge InPrivate">
+    <thead><tr><th scope="col">Étape</th><th scope="col">Constat</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Ouverture de la recherche</th><td>Redirection vers l’écran « S’identifier » (<code>/uas/login</code>).</td></tr>
+      <tr><th scope="row">Liste de résultats</th><td>Non affichée.</td></tr>
+      <tr><th scope="row">Pagination et trois profils</th><td>Non vérifiés. Aucune fiche ouverte pendant ce contrôle.</td></tr>
+      <tr><th scope="row">Décision</th><td>Mode visiteur écarté pour cette recherche dans les conditions observées.</td></tr>
+    </tbody>
+  </table>
+  <h3>Accès retenu pour P01 et autonomie finale</h3>
+  <ul>
+    <li><b>P01 · session dédiée.</b> Edge connecté a confirmé l’affichage des résultats et des fiches. Le jour de l’essai autorisé, Renaud se connecte lui-même dans le navigateur visible dédié. Sa session Edge personnelle reste distincte.</li>
+    <li><b>Autonomie finale.</b> Établir un canal permettant de démarrer, de redémarrer et, si nécessaire, de renouveler l’accès sans intervention. Le mécanisme doit être autorisé.</li>
+    <li><b>Accès indisponible.</b> Enregistrer le point de reprise et l’état « bloqué », avec le motif. Une relance automatique ne poursuit le traitement que lorsque l’accès autorisé est disponible.</li>
+    <li><b>Configuration.</b> Le <code>.env</code> est réservé aux paramètres non sensibles, comme les critères, les limites et le dossier de sortie. Mot de passe, cookies, jetons et exports de session restent hors du fichier, du dépôt et des journaux.</li>
+  </ul>
+  <h3>Hypothèses et décisions</h3>
+  <ul>
+    <li><b>À prouver.</b> Le renouvellement autonome d’une session expirée reste à vérifier.</li>
+    <li><b>Choix actuel.</b> Puppeteer en mode connecté est le seul candidat pour le rendu. Le mode visiteur et l’API officielle sont écartés pour ce projet en l’état. <a href="#options">État des options</a></li>
+    <li><b>Accès constaté pour P01.</b> Chrome dédié a ouvert la recherche CTO, lu trois fiches et repris le traitement avec une session encore valide. <a href="#bilan">Bilan de l’essai</a></li>
+    <li><b>Au démarrage du lot autorisé.</b> Vérifier les versions de Node, de Puppeteer et du navigateur retenu. <a href="#pilote">Critères du premier essai</a></li>
+  </ul>
+</section>
+<section id="options">
+  <h2>04 · Options et décision</h2>
+  <ul class="notice">
+    <li><b>Piste retenue.</b> Puppeteer connecté en fenêtre visible. Une page pour le pilote, jusqu’à cinq pages pour la recette du brief.</li>
+    <li><b>Recette sur cinq pages.</b> La v03 a lu 49 fiches distinctes avec leur page d’origine. La reprise a conservé les fiches déjà enregistrées. <a href="#bilan-cinq-pages">Bilan de l’essai</a></li>
+  </ul>
+  <p><strong><a href="docs/poc/Pistes-Test-Captain-Data.html#choix">Comparatif technique · avantages, limites et décision</a></strong> · <a href="docs/poc/Pistes-Test-Captain-Data.html#risque-429">Risque de HTTP 429 et réaction de la v03</a></p>
+  <table aria-label="Options de lecture et conditions de décision">
+    <thead><tr><th scope="col">Option</th><th scope="col">Faisabilité et impact</th><th scope="col">Décision</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1. Puppeteer connecté</th><td>Lit le DOM rendu et suit la pagination. Session et sélecteurs à maintenir.</td><td><b>Piste retenue.</b> Validée sur cinq pages CTO avec reprise.</td></tr>
+      <tr><th scope="row">2. Puppeteer en visiteur</th><td>La recherche CTO en InPrivate redirige vers la connexion avant la liste. Fiches non vérifiées.</td><td><b>Écarté pour cette recherche.</b></td></tr>
+      <tr><th scope="row">3. API officielle ou partenaire approuvé</th><td>Données structurées. Produit, autorisations, quotas et droits à confirmer.</td><td><b>Piste conditionnelle.</b> Aucun accès adapté établi pour ce projet.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>HTML initial · optimisation à réexaminer si les champs sont présents dans la réponse et qu’un canal autorisé est établi. P02 attendrait un accord distinct.</li>
+    <li>API TypeScript préférée pour lancer le traitement et recevoir le JSON. Commande acceptée.</li>
+    <li><a href="#lancement-reprise">Contrat de lancement, de suivi et de reprise</a>.</li>
+    <li>Le lot P01 se déroule dans le navigateur. <a href="#repli-hors-ligne">Ancienne piste hors ligne</a>.</li>
+  </ul>
+</section>
+<section id="lancement-reprise">
+  <h2>05 · Lancement, suivi et reprise</h2>
+  <p><a href="docs/poc/Mode-emploi-Postman.html">Mode d’emploi v03 · Git Bash et Postman, hors Codex</a></p>
+  <ul>
+    <li><b>Une page CTO.</b> Jusqu’à trois profils distincts. L’arrêt après la première fiche sert à tester la reprise.</li>
+    <li><b>Cinq pages CTO.</b> Utiliser <code>pages: 5</code> et <code>arreterApresPremiere: false</code>. En multipage, jusqu’à vingt profils par page. Chrome clique sur les numéros dans le même onglet et vérifie chaque page avant d’enregistrer ses cartes. <a href="docs/poc/Mode-emploi-Postman.html#sans-pause">Requête sans pause</a></li>
+  </ul>
+  <dl>
+    <dt><b>Définir la recherche</b></dt>
+    <dd><ul>
+      <li><b>Profils</b> ou <b>Sociétés</b>. Mots-clés, zone, limites de pages et de fiches.</li>
+      <li>Selon les filtres autorisés · entreprise pour les profils, secteur pour les sociétés.</li>
+      <li>Le script signale un critère indisponible avant le départ.</li>
+    </ul></dd>
+    <dt><b>Lancer</b></dt>
+    <dd><ul>
+      <li>Une commande ou un appel à l’API du projet fournit l’identifiant d’exécution. Le mécanisme de lancement et de relance automatiques reste à choisir.</li>
+      <li>Le script accède à la recherche, parcourt les résultats et ouvre les fiches sans intervention humaine.</li>
+    </ul></dd>
+    <dt><b>Suivre</b></dt>
+    <dd><ul>
+      <li>Avec l’identifiant, consulter les critères, l’état et la page atteinte.</li>
+      <li>Compteurs · fiches trouvées, réussies, à traiter et en erreur.</li>
+      <li>Progression et résultats conservés localement, avec un identifiant stable par fiche.</li>
+    </ul></dd>
+    <dt><b>Reprendre</b></dt>
+    <dd><ul>
+      <li>Après interruption, utiliser <code>POST /api/v1/workflows/{id}/resume</code> avec le même identifiant. Le script reprend au premier élément à traiter et conserve les fiches déjà enregistrées.</li>
+      <li>Garder une seule occurrence par URL de profil. Le JSON indique le rang, le numéro et l’URL de la première page où la carte a été retenue.</li>
+      <li>Nouveaux critères · nouvelle exécution. Page ou fiche modifiée · écart consigné.</li>
+      <li>Restriction ou accès expiré sans renouvellement non interactif autorisé · état « bloqué », point de reprise et motif dans le suivi.</li>
+    </ul></dd>
+  </dl>
+  <ul>
+    <li><b>Périmètre.</b> CTO et dix pages au maximum dans la v03. Le brief de recrutement est couvert sur quatre à cinq pages. L’essai sociétés reste distinct.</li>
+    <li><b>Stockage local.</b> L’API renvoie <code>202</code> au lancement. Chaque page validée et chaque fiche lue sont enregistrées dans le dossier du <code>run</code>.</li>
+  </ul>
+</section>
+<section id="plan-phases">
+  <h2>06 · Plan d’action par phases</h2>
+  <p>Objectif final · une exécution TypeScript enchaîne recherche, pagination, lecture des fiches et restitution JSON. Le suivi et la reprise autonome font aussi partie de la recette.</p>
+  <div class="phase-table-scroll" tabindex="0" role="region" aria-label="Tableau du plan par phases">
+  <table aria-label="Phases, preuves et conditions de poursuite">
+    <thead><tr><th scope="col">Phase et périmètre</th><th scope="col">Statut actuel</th><th scope="col">Résultat attendu</th><th scope="col">Résultat observé</th><th scope="col">Condition de poursuite</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0 · Préparer l’accès</th><td><b>Parcours connecté observé.</b></td><td>Canal autorisé, pages, champs, limites et droits de conservation et de restitution consignés.</td><td><ul><li>Chrome dédié · recherche CTO et première fiche ouvertes pendant P01.</li><li>InPrivate · redirection vers la connexion.</li></ul></td><td>Conserver le même périmètre pour le diagnostic. <a href="#verification-acces">Relevé d’accès</a></td></tr>
+      <tr><th scope="row">1 · Pilote Puppeteer (P01)</th><td><b>Vérifié en réel sur la v03.</b></td><td>Une page « CTO », trois fiches distinctes issues de cette page et un JSON avec provenance.</td><td>9 liens distincts, 3 fiches sélectionnées et lues. Nom et intitulé présents sur les 3 fiches.</td><td>Revoir la couverture des champs facultatifs. <a href="#bilan">Bilan P01</a></td></tr>
+      <tr><th scope="row">2 · Reprise avec session valide</th><td><b>Vérifiée via l’API.</b></td><td>Reprendre avec le même identifiant et conserver chaque fiche déjà enregistrée.</td><td>À cinq pages, arrêt contrôlé après 12 fiches, puis ajout des 37 restantes sans relire les 12 premières.</td><td>Consulter l’essai <code>run-11</code> dans le bilan. <a href="#bilan-cinq-pages">Preuves</a></td></tr>
+      <tr><th scope="row">3 · Volume et livrable du brief</th><td><b>Cinq pages vérifiées via l’API.</b></td><td>Cinq pages, provenance par fiche et reprise sans doublon.</td><td>49 fiches uniques, 33 liens employeur, 127 s sans pause. <a href="#bilan-cinq-pages">Bilan de l’essai</a></td><td>Présenter les résultats et les hypothèses de projection. <a href="#projection-volume">Temps machine</a></td></tr>
+      <tr><th scope="row">4 · Reprise après expiration</th><td><b>NO GO actuel.</b> Mécanisme d’accès à établir.</td><td>Rétablir l’accès sans intervention via un mécanisme autorisé, puis reprendre au même point.</td><td>Aucun mécanisme non interactif établi pour ce projet.</td><td>État conservé et <code>auth_required</code> si l’accès reste bloqué. Démontrer la reprise avant de valider l’autonomie complète.</td></tr>
+      <tr><th scope="row">5 · Extension sociétés</th><td><b>Lot distinct.</b> Non lancé.</td><td>Recherche « logiciel », deux pages et deux fiches distinctes issues de la page 2.</td><td>Le parcours a été observé manuellement dans Edge.</td><td>Revue et accord distinct. <a href="#pilote-societes">Fiche sociétés</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Préparer une exécution de la phase 1</h3>
+  <ol>
+    <li><b>Établir l’accès approuvé.</b> Vérifie si tu disposes d’un canal autorisé pour automatiser la recherche et la lecture des fiches, puis conserver et restituer les champs. Ton abonnement Premium seul n’établit pas cette autorisation.</li>
+    <li><b>Valider la preuve limitée et donner le GO P01.</b> Confirme une page CTO et trois profils. Indique si ton GO couvre la préparation, le lancement ou les deux.</li>
+    <li><b>Le jour de l’essai autorisé.</b> Connecte-toi toi-même dans la fenêtre dédiée préparée pour P01. Le <code>.env</code> contient uniquement des réglages non sensibles. Garde le mot de passe, les cookies, les jetons et les exports de session hors du fichier.</li>
+  </ol>
+  <h3>Actions principales par phase</h3>
+  <ul>
+    <li><b>0 · Accès.</b> Consigner le canal et le périmètre autorisés. Vérifier Node, Puppeteer et le navigateur au démarrage du lot approuvé.</li>
+    <li><b>1 · Pilote.</b> Lancer une recherche CTO. Contrôler les trois fiches issues de la première page et vérifier le JSON.</li>
+    <li><b>2 · Reprise.</b> Interrompre après la première fiche enregistrée. Vérifier la relance avec le même identifiant et les deux fiches restantes.</li>
+    <li><b>3 · Brief complet.</b> Traiter quatre à cinq pages. Préparer la démonstration, le bilan, la doc courte et le relevé du temps consacré. <a href="#versions">Versions et preuves</a></li>
+    <li><b>4 · Expiration.</b> Vérifier le rétablissement de l’accès et la reprise autonome si un mécanisme autorisé est établi.</li>
+    <li><b>5 · Sociétés.</b> Vérifier la pagination et les liens vers les deux fiches sur la recherche « logiciel », dans le lot séparé.</li>
+  </ul>
+  <p>À chaque phase autorisée, consigner la version, les preuves, le résultat et la décision avant de poursuivre. <a href="#plan-sous-agents">Plan d’exécution des sous-agents</a>.</p>
+</section>
+<section id="plan-sous-agents">
+  <h2>Plan d’exécution des sous-agents</h2>
+  <p>Le coordinateur fixe les chemins et les contrôles du lot. Jusqu’à trois lots indépendants peuvent avancer en parallèle. Chaque fichier modifié a un seul auteur à la fois.</p>
+  <ol>
+    <li><b>Cadrer en parallèle.</b> L’architecte fixe le contrat CTO, les trois profils et la reprise. La QA prépare les scénarios, les critères et les preuves.</li>
+    <li><b>Développer après le GO.</b> L’implémenteur écrit le lot approuvé, exécute les contrôles locaux et remet une version gelée.</li>
+    <li><b>Vérifier en parallèle.</b> Le reviewer relit le code et les cas d’échec. La QA indépendante rejoue les contrôles passifs et vérifie l’état, le verrou et le JSON sur le même code gelé.</li>
+    <li><b>Corriger puis décider.</b> L’implémenteur corrige les écarts autorisés, puis le reviewer et la QA rejouent les contrôles concernés. Renaud examine les preuves avant toute extension. L’essai réel demande un GO distinct et un accès autorisé.</li>
+  </ol>
+  <ul>
+    <li><b>Modèles et effort.</b> GPT‑6.1 Terra, effort moyen, pour la revue et la QA courantes. GPT‑6.2 Sol, effort moyen, pour le cadrage ou le développement complexe de la reprise, selon l’accord prévu au guide. Effort élevé si un problème de concurrence ou de reprise le justifie. Luna est réservé à Git, aux services et aux images.</li>
+    <li><b>v01.</b> Reviewer et QA lancés en parallèle avec GPT‑6.1 Terra, effort moyen. Le coordinateur a assigné les rôles. L’activation native des profils nommés reste à prouver. L’essai réel reste non exécuté.</li>
+  </ul>
+  <p><a href="essais/linkedin/v03/fiche-essai.md">Fiche active v03</a> · <a href="docs/agentic/index.html#roles">Guide des rôles et skills</a> · <a href="essais/linkedin/v01/fiche-essai.md">Historique du plan v01</a></p>
+</section>
+<section id="pilote">
+  <h2>07 · Premier essai du crawler</h2>
+  <ul class="notice">
+    <li><b>Essai v03 exécuté.</b> Trois fiches lues et reprise vérifiée après correction du lecteur. <a href="#bilan">Bilan observé</a></li>
+    <li>Le scénario ci-dessous reste le protocole de validation sur une page. <a href="docs/poc/Mode-emploi-Postman.html">Commandes Postman</a></li>
+  </ul>
+  <ul>
+    <li><b>Hypothèse de rendu.</b> Puppeteer et TypeScript une fois <a href="#verification-acces">l’accès autorisé au pilote</a> établi.</li>
+    <li><b>Premier essai.</b> Une page CTO et ses trois premiers profils distincts.</li>
+    <li><b>Test du recruteur.</b> Recherche puis lecture des fiches en TypeScript. Quatre à cinq pages suffisent. Étendre après revue du premier résultat. <a href="docs/poc/demande-originale.md">Demande de Captain Data</a></li>
+  </ul>
+  <h3>Préparation après le GO</h3>
+  <ul>
+    <li><b>Codex.</b> Vérifier les versions de Node, de Puppeteer et du navigateur. Préparer la fenêtre visible dédiée, la configuration non sensible, le dossier privé hors dépôt, l’état de reprise et la sortie JSON.</li>
+    <li><b>Renaud.</b> Ouvrir sa session LinkedIn dans cette fenêtre. Laisser le navigateur dédié à disposition du pilote. L’ouverture des fiches revient ensuite au script.</li>
+  </ul>
+  <h3>Déroulement prévu</h3>
+  <ol>
+    <li>Après la connexion initiale, lancer « CTO » une fois, par API avec curl ou Postman, ou par commande. Exécution sans agent IA.</li>
+    <li>Attendre les cartes de la page 1. Retenir les trois premiers liens <code>/in/</code> distincts et leur rang. Indiquer si une page suivante est proposée. Rester sur la page 1.</li>
+    <li>Ouvrir les trois fiches. Restituer les champs visibles autorisés, leur provenance et le bilan en JSON.</li>
+    <li>En cas de refus, CAPTCHA ou connexion inattendue, arrêter. Noter le message et l’étape atteinte.</li>
+  </ol>
+  <h3>Champs du JSON v03</h3>
+  <ul>
+    <li><b>Provenance.</b> Mot-clé, URL et numéro de la page de recherche, rang du résultat et URL stable du profil.</li>
+    <li><b>Profil.</b> Nom, intitulé, localisation affichée, poste actuel, employeur et lien déjà présent sur le profil, établissement de formation et extrait « Infos ».</li>
+    <li><b>Parcours détaillé.</b> Ville, zone, région et pays du profil si le libellé les indique. Le lieu de travail appartient à chaque poste. Les données non établies restent à <code>null</code>.</li>
+    <li><b>Sous-pages.</b> Après la fiche, lire Expériences puis Compétences quand « Tout afficher » est proposé pour le même profil. Les mesures distinguent le gain, le temps ajouté et les listes encore partielles.</li>
+    <li>Le détail des profils fait partie du brief. Le niveau de détail et les rubriques sont des choix du projet. <a href="docs/poc/Cadrage-Test-Captain-Data.html#profondeur-profils">Voir les champs et la profondeur retenue</a>.</li>
+  </ul>
+  <h3>Critères de réussite</h3>
+  <ul>
+    <li>Après l’ouverture de la session dédiée, un lancement traite trois profils uniques liés à leurs cartes de la page 1. Le script effectue tous les clics nécessaires sur les fiches.</li>
+    <li>Valeurs conformes aux fiches visibles, sans déduction, mélange ni doublon. JSON contrôlé via curl ou Postman pour l’API, ou dans la sortie de la commande.</li>
+    <li><b>Session encore valide.</b> Interrompre le processus après l’enregistrement durable de la première fiche. Vérifier la relance automatique avec le même identifiant et les mêmes critères. Garder la première fiche, traiter les deux restantes et vérifier les trois fiches uniques dans le JSON. Ce scénario prouve la reprise du traitement.</li>
+    <li><b>Session expirée.</b> Conserver le point de reprise et signaler <code>auth_required</code>. L’autonomie complète reste en NO GO tant qu’un mécanisme autorisé de rétablissement sans intervention manque.</li>
+    <li>Relever compteurs, durée d’exécution et erreurs. Noter le temps humain à part.</li>
+    <li>Moins de trois fiches ou restriction · résultat partiel ou échec, avec motif dans le <a href="#bilan">bilan</a>. Revue de Renaud avant le passage à quatre ou cinq pages.</li>
+  </ul>
+  <p><b>Reprise du traitement vérifiée.</b> Avec une session encore valide, l’API repart après la première fiche enregistrée. Le renouvellement automatique de la session relève de la phase 4.</p>
+  <p>La <a href="#pilote-societes">fiche du parcours sociétés</a> décrit un essai indépendant du parcours profils.</p>
+  <h3>API du projet et accès LinkedIn</h3>
+  <ul>
+    <li>L’API TypeScript du projet lance le traitement et rend le JSON. L’API officielle LinkedIn est écartée comme canal d’acquisition pour ce projet en l’état.</li>
+    <li>OpenID Connect couvre le membre connecté. Recherche générale de personnes sans accès ouvert documenté. <a href="https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access">Permissions LinkedIn</a></li>
+    <li>Approbation requise et restrictions sur la conservation des données de tiers. <a href="https://learn.microsoft.com/en-us/linkedin/shared/integrations/people/profile-api">Profile API</a></li>
+    <li>Recherche d’une société connue par identifiant, slug ou domaine, selon les permissions. <a href="https://learn.microsoft.com/en-us/linkedin/marketing/community-management/organizations/organization-lookup-api?view=li-lms-2026-08">Organization Lookup</a></li>
+    <li>Accès approuvé requis. <a href="https://learn.microsoft.com/en-us/linkedin/marketing/community-management/organizations/company-search?view=li-lms-2026-08">Company Search</a></li>
+    <li>Capture réseau · <code>200</code> sur des appels Fetch/XHR internes dans Edge connecté. Accès autonome et API prise en charge non démontrés. Aucun rejeu.</li>
+  </ul>
+  <h3>À vérifier avant de coder</h3>
+  <ul>
+    <li>Confirmer l’accès approuvé pour la recherche et les fiches. Préciser les pages, les champs et les limites. Pour la validation finale, établir la méthode non interactive autorisée si un renouvellement est nécessaire. <a href="#plan-phases">Plan par phases</a></li>
+    <li>Confirmer les droits de conservation, restitution JSON et présentation. Définir les données admises dans le dépôt privé et les preuves.</li>
+    <li>Consigner les droits. Soumettre à Renaud le premier lot, l’extension au volume du brief, puis le lot sociétés.</li>
+  </ul>
+</section>
+<section id="pilote-societes">
+  <h2>Premier essai du crawler · sociétés</h2>
+  <ul class="notice">
+    <li><b>Extension préparée · essai à venir.</b> Recherche de sociétés depuis leur propre liste. Le lien employeur depuis un profil relève d’un autre usage.</li>
+    <li>Le test initial concerne la recherche de personnes et la lecture de leurs profils. <a href="docs/poc/demande-originale.md">Mail original</a></li>
+  </ul>
+  <ul>
+    <li><b>Référence manuelle.</b> Dans Edge connecté, « logiciel » sous « Entreprises » a donné une page 2 différente, avec 10 liens et deux fiches correspondantes ouvertes. <a href="#verification-acces">Observations Edge</a></li>
+    <li><b>Essai proposé.</b> Lire deux pages puis les deux premières sociétés distinctes de la page 2, en rendu navigateur.</li>
+    <li>Confirmer le canal d’accès autonome et les droits de restitution. Obtenir un GO distinct.</li>
+    <li>Refus, CAPTCHA ou connexion inattendue · arrêter et noter l’étape atteinte.</li>
+  </ul>
+  <h3>Déroulement prévu</h3>
+  <ol>
+    <li>Une fois l’accès confirmé, lancer la recherche une fois. Relever les liens <code>/company/</code> de la page 1. Passer à la page 2 et vérifier le changement de liste.</li>
+    <li>Ouvrir les deux premiers liens distincts de la page 2, dans l’ordre. Vérifier le nom contre la carte et noter l’URL finale. Lire l’en-tête et « À propos ».</li>
+    <li>Renvoyer le JSON sociétés. Inclure les pages lues, les fiches prévues et vérifiées, les doublons écartés, la durée et les erreurs par étape.</li>
+  </ol>
+  <h3>Champs proposés</h3>
+  <ul>
+    <li><b>Provenance.</b> « logiciel », filtre « Entreprises », URL et numéro de page, rang de la carte, lien de la carte et URL finale.</li>
+    <li><b>Société.</b> Nom affiché. Si visibles, utiles et autorisés · descriptif, site, secteur, tranche d’effectif, siège et abonnés.</li>
+    <li>Champ autorisé absent · <code>null</code>. Fiche inaccessible · erreur explicite.</li>
+  </ul>
+  <h3>Critères de réussite</h3>
+  <ul>
+    <li>Page 2 confirmée, liste différente et deux fiches uniques issues de cette page.</li>
+    <li>Noms conformes aux cartes, valeurs conformes aux champs visibles et JSON valide avec provenance.</li>
+    <li>Une exécution sans connexion manuelle ni clic par fiche.</li>
+    <li>Résultat incomplet · partiel ou échec, avec motif et compteurs. Revue de Renaud avant toute extension.</li>
+  </ul>
+</section>
+<section id="bilan"><h2>08 · Bilan de l’essai</h2>
+<p>Le comparatif rassemble les mesures des exécutions v03, leurs bilans HTML et Markdown et l’état de reprise. Les résultats JSON à jour sont produits par l’API à partir de cet état. Les anciens exports restent accessibles comme archives.</p>
+<a class="bilan-cta" href="essais/linkedin/v03/bilans.html">Ouvrir le comparatif des exécutions</a>
+<h3 id="bilan-dix-pages">Dix pages CTO · v03 enrichie</h3>
+<p>Le run 13 a lu 97 profils distincts sur dix pages en 800,5 s, soit 8,25 s par profil. Il a terminé après correction de la pagination et reprise des fiches en cours. Le comparatif détaille les taux globaux et ceux des 44 profils communs avec le run 12.</p>
+<a class="bilan-cta" href="essais/linkedin/v03/comparaison-run-12.html">Comparer les runs 12 et 13</a>
+<p>Une recette ciblée sur quatre profils du run 13 vérifie la lecture du lieu de travail, du type de contrat et de la description depuis les cartes d’expérience.</p>
+<a class="bilan-cta" href="essais/linkedin/v03/comparaison-experiences/bilan.html">Ouvrir le bilan des champs d’expérience</a>
+<h3 id="bilan-sous-pages">Expériences et compétences · trois profils</h3>
+<p>Sur les trois mêmes fiches, les sous-pages ajoutent 6 expériences et 42 compétences en 18,2 s. Deux listes de compétences restent partielles, avec 20 entrées lues sur 50 et 99 annoncées.</p>
+<a class="bilan-cta" href="essais/linkedin/v03/comparaison-sous-pages/bilan.html">Ouvrir le bilan des sous-pages</a>
+<h3 id="bilan-cinq-pages">Cinq pages CTO · v03</h3>
+<p>Le <code>run-10</code> a terminé en continu via l’API avec <code>pages: 5</code> et <code>arreterApresPremiere: false</code>. Le JSON répond <code>isFinal: true</code>. <a href="docs/poc/Mode-emploi-Postman.html#sans-pause">Relancer le lot</a></p>
+<table aria-label="Résultats de la recette sur cinq pages">
+  <thead><tr><th scope="col">Indicateur</th><th scope="col">Résultat</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Pages et provenance</th><td>5 pages lues. 9 fiches en page 1, 10 sur chacune des pages 2 à 5. Chaque fiche conserve sa page, son rang et l’URL de recherche.</td></tr>
+    <tr><th scope="row">Fiches uniques et durée</th><td>49 sur 49, 0 indisponible, 0 doublon et 0 incident. Durée de 127 s, soit 23,2 fiches/min.</td></tr>
+    <tr><th scope="row">Employeur actuel</th><td>35 noms sur 49 (71 %), 33 URL LinkedIn (67 %). Sur les 19 fiches communes avec le <code>run-09</code>, 7 → 12 employeurs et 7 → 10 liens. Chaque lien est relevé sur le profil.</td></tr>
+    <tr><th scope="row">Autres champs</th><td>49 noms, intitulés, localisations et postes actuels. Formation renseignée sur 38 fiches au premier passage et 37 au second. 1 extrait Infos sur chaque passage.</td></tr>
+    <tr><th scope="row">Degrés de relation</th><td>18 badges du 2e degré relevés, 31 sans degré renseigné. Aucun badge 1er ou 3e+ relevé sur ce passage. La recherche ne fixe aucun filtre de degré.</td></tr>
+    <tr><th scope="row">Reprise</th><td><code>run-11</code>. Arrêt contrôlé du serveur de test après 12 fiches. Le POST de reprise a répondu <code>202</code> avec le même identifiant. Les 12 fiches sont identiques et leurs compteurs de tentatives sont inchangés. Les 37 restantes ont été ajoutées et le JSON final contient 49 URL distinctes.</td></tr>
+  </tbody>
+</table>
+<p><b>Contrôle après ajout du suivi des 429.</b> Le <code>run-12</code> a terminé cinq pages CTO sans pause, avec 49 profils uniques en 129,6 s. Le JSON et le bilan HTML concordent sur 49 tentatives et 0 relance de fiche. Aucun <code>429</code> n’a été détecté. <a href="essais/linkedin/v03/run-12/bilan.html">Bilan du run 12</a></p>
+<h3 id="projection-volume">Projection du temps machine</h3>
+<p><b>Base observée.</b> 49 fiches uniques en 126,955 s sur cinq pages, soit 23,2 fiches par minute. Le temps projeté est le volume cible multiplié par la durée mesurée, divisé par 49.</p>
+<table aria-label="Estimation du temps à débit constant">
+  <thead><tr><th scope="col">Fiches uniques déjà accessibles</th><th scope="col">Temps à débit constant</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">100</th><td>Environ 4 min 19 s</td></tr>
+    <tr><th scope="row">1&nbsp;000</th><td>Environ 43 min 11 s</td></tr>
+    <tr><th scope="row">10&nbsp;000</th><td>Environ 7 h 12 min</td></tr>
+  </tbody>
+</table>
+<p>Ces estimations supposent une cadence constante et des fiches accessibles. La disponibilité des profils, le renouvellement de session et la tenue du débit à grande échelle restent à mesurer. Le débit mesuré s’exprime en fiches par minute. <a href="docs/poc/Pistes-Test-Captain-Data.html#risque-429">Limites HTTP et risque 429</a></p>
+<h3>Historique · deux pages et reprise</h3>
+<ul>
+  <li><b>Volume.</b> 19 fiches uniques, dont 9 de la page 1 et 10 de la page 2. Le JSON conserve le rang et l’URL de recherche, avec <code>page=2</code> sur les fiches de la deuxième page.</li>
+  <li><b>Passage final sans pause.</b> <code>run-09</code> terminé en 43,3 s avec <code>isFinal: true</code>, 19 URL distinctes et aucun incident.</li>
+  <li><b>Champs trouvés.</b> Nom, intitulé professionnel, localisation et poste actuel sur 19 fiches. Employeur et URL LinkedIn sur 7. Établissement de formation sur 15. Le champ Infos reste vide sur cet essai. Les liens société sont relevés depuis les profils.</li>
+  <li><b>Reprise réelle.</b> <code>run-06</code> s’est interrompu après 16 fiches. Le POST de reprise a conservé le même identifiant et a traité les 3 restantes. Les 16 premières sont identiques et leurs compteurs de tentatives sont inchangés. Le JSON final est complet en 47,3 s cumulées.</li>
+  <li><b>Dédoublonnage.</b> 0 doublon entre les deux pages observées et 0 doublon après reprise. Un test local avec des cartes communes vérifie que le script garde leur première provenance.</li>
+</ul>
+<h3>Passage de validation · v03</h3>
+<ul>
+  <li><b>Recherche CTO.</b> 1 page, 9 liens distincts, 0 doublon de carte. L’interface signale une page suivante.</li>
+  <li><b>Arrêt et reprise.</b> Premier POST <code>202</code>, état <code>partiel</code> après 1 fiche, puis POST de reprise <code>202</code> avec le même identifiant. État final <code>termine</code> en 5,5 s cumulées.</li>
+  <li><b>JSON.</b> <code>isFinal: true</code>, 3 fiches, 3 URL conformes et distinctes. La première fiche est identique avant et après reprise. Nom et intitulé présents sur les 3 fiches. Employeur explicite et localisation absents de l’export sur ce passage.</li>
+  <li><b>Preuves locales.</b> <code>run-03/</code> contient le JSON, l’état et le bilan de cet essai sur une page. <a href="docs/poc/Mode-emploi-Postman.html">Guide Postman</a></li>
+</ul>
+<h3>Premier passage réel · v03</h3>
+<ul>
+  <li><b>Recherche CTO.</b> 1 page, 9 liens distincts, 0 doublon de carte, 3 fiches sélectionnées.</li>
+  <li><b>Lecture.</b> Première fiche ouverte dans Chrome. 0 fiche lue, 3 restantes. Dernier incident <code>selector_mismatch</code>, étape <code>profil</code>, rang 1. Le lecteur n’a pas reconnu le contenu attendu. La capture n’établit pas pourquoi.</li>
+  <li><b>État.</b> Le <code>200 OK</code> confirme la réponse de l’API de suivi. Son JSON rapporte <code>statut: "echec"</code>, <code>actif: false</code> et 18,2 s. Chrome se ferme lorsque l’exécution prend fin.</li>
+  <li><b>Correction.</b> Le lecteur reconnaît maintenant l’en-tête visible avec ou sans attribut de carte. Une relance intermédiaire a confirmé la seconde variante de rendu avant le passage de validation.</li>
+</ul>
+<ul class="notice">
+  <li><b>À renseigner après essai.</b> Relier chaque résultat à sa page et à sa fiche.</li>
+  <li>Noter les écarts, leur cause et le temps passé.</li>
+  <li>Si une protection bloque la lecture, préciser l’étape et la partie du parcours encore à prouver.</li>
+</ul>
+<details><summary>Option · Couverture et débit si le volume le justifie</summary><div class="answer"><p>Avant toute mesure de capacité, fixer les champs obligatoires, le volume, le délai et les seuils.</p><table aria-label="Bilan à renseigner pour l’échantillon LinkedIn">
+  <thead><tr><th scope="col">Indicateur</th><th scope="col">Mesure et preuve à relever</th><th scope="col">Résultat</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Recherche</th><td><ul><li>Pages lues sur pages prévues.</li><li>Références et profils uniques.</li></ul></td><td>Non mesuré</td></tr>
+    <tr><th scope="row">Fiches et champs utiles</th><td><ul><li>Profils lus avec succès sur profils uniques à traiter.</li><li>Champs obligatoires exploitables sur champs attendus. Dénominateur et motifs des absences.</li></ul></td><td>Non mesuré</td></tr>
+    <tr><th scope="row">Écarts et reprise</th><td><ul><li>Échecs, refus, doublons et écarts entre résultats et fiches.</li><li>Reprise testée · résultat et preuve.</li></ul></td><td>Non mesuré</td></tr>
+    <tr><th scope="row">Temps et débit</th><td><ul><li>Durée par étape et jusqu’au JSON vérifié.</li><li>Fiches valides par minute.</li><li>Si passages autorisés et comparables · durée de chacun et variabilité.</li></ul></td><td>Non mesuré</td></tr>
+  </tbody>
+</table>
+<h3>Verdict sur le périmètre mesuré</h3>
+<ul><li><b>Oui</b> si les résultats vérifiés atteignent les seuils convenus.</li><li><b>Non</b> si une mesure comparable échoue sur un seuil obligatoire.</li><li><b>Indéterminé</b> si la cible ou la preuve manque.</li><li>Le débit vaut pour le volume mesuré.</li></ul></div></details>
+<details>
+  <summary>Option · Format chiffré et consigne de synthèse LLM</summary>
+  <div class="answer">
+    <ul>
+      <li>À transmettre · agrégats, seuils, limites et références neutres aux preuves.</li>
+      <li>À exclure · fiches, noms, URL de profils, identifiants personnels et secrets.</li>
+      <li>Renseigner les observations et le verdict après mesure.</li>
+    </ul>
+    <pre id="format-bilan-linkedin">{
+  "etat": "prepare_non_execute",
+  "version": null,
+  "conditions_autorisees": null,
+  "perimetre": {"pages_prevues": null, "profils_cibles": null, "champs_requis": []},
+  "seuils": {
+    "couverture_profils_min_pct": null,
+    "couverture_champs_min_pct": null,
+    "taux_echec_max_pct": null,
+    "duree_cible_max_s": null
+  },
+  "mesures": {
+    "pages_lues": null, "references": null, "profils_uniques": null,
+    "fiches_valides": null, "fiches_en_echec": null, "champs_requis_attendus": null,
+    "champs_requis_exploitables": null, "doublons_sortie": null, "acces_refuses": null,
+    "duree_recherche_s": null, "duree_fiches_s": null, "duree_totale_s": null,
+    "fiches_valides_par_minute": null, "json_verifie": null, "reprise_verifiee": null
+  },
+  "preuves": [],
+  "verdict_calcule": null,
+  "limites": []
+}</pre>
+    <p><b>Après mesure, hors de l’application.</b> Le LLM relie le verdict aux chiffres, aux seuils et aux preuves. Il indique les inconnues et propose une décision. Renaud relit la synthèse.</p>
+  </div>
+</details>
+</section>
+
+<section id="essais"><h2>09 · Blocages et décisions</h2>
+<p>Vérifier ces cas dans le périmètre du <a href="#pilote">pilote</a>. Revue et accord distinct pour toute nouvelle méthode.</p>
+<table><thead><tr><th scope="col">Difficulté possible</th><th scope="col">Décision selon le constat</th></tr></thead>
+<tbody>
+<tr><th scope="row">Contenu ajouté par JavaScript</th><td><ul><li>Le rendu Puppeteer a été vérifié sur cinq pages.</li><li>HTML initial · optimisation différée. Vérifier la présence des champs avant toute comparaison.</li></ul></td></tr>
+<tr><th scope="row">Connexion exigée en cours d’essai ou pagination limitée</th><td><ul><li>Noter les pages accessibles. Vérifier si l’accès approuvé couvre recherche et fiches.</li><li>Si l’accès expire après l’ouverture de session, conserver l’état et consigner <code>auth_required</code>.</li></ul></td></tr>
+<tr><th scope="row">HTTP 429, refus ou CAPTCHA</th><td>Arrêter la collecte et conserver les fiches lues. L’état et les bilans consignent un <code>429</code> détecté sur le document principal ou par Fetch/XHR sur l’origine suivie. <a href="docs/poc/Pistes-Test-Captain-Data.html#risque-429">Signaux surveillés et limites de détection</a></td></tr>
+<tr><th scope="row">Champs absents ou mise en page variable</th><td>Comparer à la fiche visible. Corriger une lecture erronée ou signaler un champ indisponible.</td></tr>
+<tr><th scope="row">Doublons ou fiches indisponibles</th><td>Regrouper les doublons en gardant les pages d’origine. Signaler les fiches manquantes dans la réponse partielle.</td></tr>
+</tbody></table>
+<details id="repli-hors-ligne"><summary>Ancienne piste · vérification hors ligne</summary>
+<p>Piste écartée pour P01. L’essai utilise les pages rendues par Puppeteer dans la session dédiée. Renaud n’a aucune page à enregistrer manuellement.</p></details>
+<p><a href="docs/poc/Pistes-Test-Captain-Data.html#choix">Voir le comparatif technique</a>.</p>
+<h3 id="decision">Corriger, changer de piste ou arrêter</h3>
+<ul>
+  <li><b>Corriger.</b> La source fournit les données, le contrat tient et le défaut se reproduit. Garder la preuve, créer une version et rejouer à périmètre égal.</li>
+  <li><b>Changer de piste après revue et accord.</b> Champ requis inaccessible avec la méthode, correction insuffisante, coût ou instabilité au-delà du seuil sur plusieurs passages.</li>
+  <li><b>Arrêter.</b> Autorisation manquante, protection, source indisponible ou pistes épuisées. Noter le blocage, sa preuve et la condition de reprise. Respecter les restrictions d’accès.</li>
+</ul>
+<p>Conserver les échecs, les essais non comparables et les hypothèses invalidées.</p>
+<details><summary>Extensions selon le besoin constaté</summary>
+  <div class="answer"><ul>
+    <li>Durée supérieure à celle d’une requête HTTP · envisager <code>202</code> et un suivi asynchrone.</li>
+    <li>Écritures multiples · réévaluer SQLite.</li>
+    <li>Résultats volumineux · téléchargement JSON séparé.</li>
+  </ul></div>
+</details></section>
+<section id="versions"><h2>10 · Développer et conserver les versions</h2>
+<p>Après accord, consigner le périmètre, les résultats, les échecs et le temps passé.</p>
+<details><summary>Source active et preuves par exécution</summary><div class="answer"><ul>
+  <li>Avant l’essai · hypothèse, témoin, facteur modifié et critère de rejet. Noter les temps de préparation, de réalisation et de vérification.</li>
+  <li>Source active · faire évoluer <code>essais/linkedin/v03/</code> tant que l’approche Node.js, Postman et Puppeteer reste la même. Réserver un nouveau dossier à une piste qui diverge réellement.</li>
+  <li>Preuve du code exécuté · relever son empreinte ou sa référence immuable au moment de l’essai, ainsi que l’échantillon autorisé. Si nécessaire, conserver une copie expurgée des sources et du verrou. Exclure les secrets et les dépendances installées.</li>
+  <li>Nouvelle exécution · nouvel identifiant et dossier de répétition distinct, par exemple <code>run-02</code>. Consigner le résultat et l’empreinte du code dans le bilan.</li>
+  <li>Relance automatique après interruption · même identifiant de workflow, mêmes critères et même journal dans le dossier du <code>run</code> en cours. Conserver les preuves d’interruption et de reprise.</li>
+</ul>
+<h3>Dossier local du premier essai P01</h3>
+<p>Le code et le guide de lancement se trouvent dans le projet. Le premier essai a été exécuté depuis le dossier v03 du projet.</p>
+<ul>
+  <li><code>essais/linkedin/v03/</code> dans le projet · source et fiche actives. Associer au bilan la commande, la configuration non sensible et la référence du code exécuté. <a href="docs/poc/fiche-essai.md">Modèle de fiche</a></li>
+  <li><code>essais/linkedin/v03/run-NN/</code> contient le JSON des résultats, l’état de reprise et les bilans HTML et Markdown. Consigner les écarts, les erreurs, la durée de l’exécution et le temps humain. Garder les essais en échec.</li>
+  <li><code>captures/</code> dans le dossier de la répétition · preuves visuelles anonymisées si utiles. Conserver les JSON contenant des données réelles dans un espace local privé hors dépôt, selon les droits d’usage. Partager uniquement des preuves expurgées.</li>
+</ul></div></details></section>
+<section id="comparaison"><h2>11 · Conclure et comparer si nécessaire</h2>
+<p>Résumer le périmètre couvert, les points ouverts et la décision de Renaud à partir des preuves. <a href="#bilan">Bilan de l’essai</a></p>
+<details><summary>Comparatif à renseigner si plusieurs options sont évaluées</summary>
+  <div class="answer">
+    <ul><li>Même échantillon autorisé, mêmes attendus, limites et conditions de mesure.</li><li>Seule l’approche change.</li><li>Périmètres différents · présenter chaque résultat avec ses limites.</li></ul>
+    <table aria-label="Trame de comparaison des options testées">
+      <thead><tr><th scope="col">Indicateur</th><th scope="col">Option évaluée A</th><th scope="col">Option évaluée B</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Version et preuves</th><td>À renseigner</td><td>À renseigner</td></tr>
+        <tr><th scope="row">Qualité, erreurs et reprise</th><td>À renseigner</td><td>À renseigner</td></tr>
+        <tr><th scope="row">Débit, durée et effort</th><td>À renseigner</td><td>À renseigner</td></tr>
+        <tr><th scope="row">Limites et décision</th><td>À renseigner</td><td>À renseigner</td></tr>
+      </tbody>
+    </table>
+  </div>
+</details>
+<details><summary>Historique des choix</summary>
+  <ul>
+    <li>V0 · Réponse synchrone et file mémoire envisagées.</li>
+    <li>V1 · HTTP <code>202</code> et SQLite envisagés pour la reprise.</li>
+    <li>V2 · Puppeteer sans Crawlee pour éviter deux gestions des tâches.</li>
+    <li>V3 · Essais comparés avant le choix final.</li>
+    <li>V4 · Premier essai envisagé sur des données LinkedIn.</li>
+  </ul>
+  <p>Historique de conception. Aucune version de code à ce stade.</p>
+</details></section>
+<section id="docs"><h2>12 · Documents de référence</h2>
+  <ul>
+    <li><a href="docs/poc/Mode-emploi-Postman.html">Mode d’emploi Postman v03</a></li>
+    <li><a href="docs/poc/demande-originale.md">Mail du recruteur</a></li>
+    <li><a href="docs/poc/Cadrage-Test-Captain-Data.html">Conception technique</a></li>
+    <li><a href="docs/poc/Pistes-Test-Captain-Data.html">Analyse des alternatives</a></li>
+    <li><a href="docs/agentic/index.html">Guide de coordination</a></li>
+    <li><a href="docs/agentic/kit-ia.html">État des vérifications du kit</a></li>
+  </ul>
+  <h3 id="revisions">Révisions</h3>
+  <ul>
+    <li><a href="docs/poc/Captain-Data-Apprentissage.html">Apprentissage</a></li>
+    <li><a href="docs/poc/Revision-HTTP-Captain-Data.html">Révision HTTP</a></li>
+    <li><a href="docs/poc/Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li>
+  </ul>
+  <details><summary>Références internes de coordination</summary>
+    <div class="answer"><ul><li><a href="docs/agentic/decisions.md">Registre des décisions</a></li><li><a href="AGENTS.md">Règles de travail des agents</a></li></ul></div>
+  </details>
+  <ul>
+    <li>Actualiser cette page après chaque essai et le registre après chaque décision.</li>
+    <li>Garder les copies extérieures comme historique et le dossier privé hors partage recruteur.</li>
+  </ul>
+</section>
+<section id="extension-employeurs">
+  <h2>13 · Extension envisagée · employeurs des profils CTO</h2>
+  <p>Consulter les champs de société utiles, la méthode de dédoublonnage et les mesures à relever pour un futur essai.</p>
+  <a class="bilan-cta" href="docs/poc/Extension-Employeurs-Captain-Data.html">Ouvrir l’annexe sur les employeurs</a>
+</section></main></body></html>

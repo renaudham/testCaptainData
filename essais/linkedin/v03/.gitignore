@@ -1,0 +1,9 @@
+/run-*/
+/bilans.html
+/bilans.md
+/.bilans.lock/
+/.browser-profile/
+/.browser-profile.lock/
+/node_modules/
+/.env
+/.env.*

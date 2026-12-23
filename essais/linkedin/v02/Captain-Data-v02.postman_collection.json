@@ -1,0 +1,82 @@
+{
+  "info": {
+    "name": "Captain Data · v02 locale",
+    "description": "Les quatre appels du pilote CTO, à exécuter depuis Postman Desktop ou son agent local. En mode passif, les deux POST répondent 503 et les deux GET répondent 404 tant qu’aucun essai n’existe. Le lancement sur LinkedIn reste soumis à un accord distinct.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000",
+      "type": "string"
+    },
+    {
+      "key": "workflowId",
+      "value": "00000000-0000-0000-0000-000000000000",
+      "type": "string",
+      "description": "Identifiant de vérification sans essai associé. Un lancement accepté le remplace par le workflowId renvoyé. Pour reprendre un essai existant, renseigner son identifiant ici."
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Lancer l’essai CTO",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/workflows",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"keywords\": \"CTO\",\n  \"pages\": 1,\n  \"arreterApresPremiere\": true\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "Dans un essai autorisé, arrête le traitement après la première fiche. Le 202 fournit l’identifiant à utiliser pour le suivi et la reprise."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 202) {",
+              "  const id = pm.response.json().workflowId;",
+              "  if (typeof id === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)) {",
+              "    pm.collectionVariables.set('workflowId', id);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Suivre l’essai",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/workflows/{{workflowId}}",
+        "description": "Consulter l’avancement. Avant de reprendre le pilote, vérifier que actif vaut false et qu’une fiche a été lue."
+      }
+    },
+    {
+      "name": "3. Reprendre le même essai",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/workflows/{{workflowId}}/resume",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "Reprendre avec le même identifiant et le dernier point enregistré. Consulter ensuite le suivi."
+      }
+    },
+    {
+      "name": "4. Lire le résultat JSON",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/workflows/{{workflowId}}/results",
+        "description": "Lire le dernier résultat enregistré. Le résultat peut être partiel tant que isFinal vaut false."
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Captain Data · Enrichissement des employeurs</title>
+  <style>
+    :root{color-scheme:light;--ink:#17243b;--paper:#f5f7fb;--line:#e2e8f0;--navy:#18395d;--blue-soft:#eaf3ff;--teal-soft:#e7f7f4;--amber-soft:#fff3e2}
+    *{box-sizing:border-box}
+    html{scroll-padding-top:12px}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.58 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+    a{color:#155da8;text-underline-offset:3px}
+    a:focus-visible{outline:2px solid #2874c8;outline-offset:3px}
+    main{width:min(920px,calc(100% - 32px));margin:24px auto 60px}
+    header{margin:14px 0;padding:clamp(22px,5vw,36px);border-radius:20px;background:linear-gradient(120deg,#173453,#205b88 65%,#227e86);color:#fff}
+    h1{margin:0 0 8px;font-size:clamp(29px,5vw,42px);line-height:1.13;letter-spacing:-.03em}
+    header p{margin:0;color:#f1f5fa}
+    nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+    nav a,.retour{display:inline-block;padding:7px 10px;border-radius:8px;background:var(--blue-soft)}
+    section{margin-top:16px;padding:clamp(16px,4vw,27px);background:#fff;border:1px solid var(--line);border-radius:16px}
+    h2{margin:0 0 9px;color:var(--navy);font-size:22px}
+    p,ul,ol{margin:8px 0}
+    li+li{margin-top:6px}
+    code{color:#125756;background:#ecf6f7}
+    .table-scroll,pre{overflow-x:auto}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+    pre{padding:12px;border-radius:8px;background:#ecf6f7}
+    .notice,.flow{padding:10px 12px;border-radius:8px;background:var(--amber-soft)}
+    .flow{background:var(--teal-soft);color:#125756}
+    @media print{body{background:#fff}main{width:100%;margin:0}section{break-inside:avoid}header{print-color-adjust:exact}}
+  </style>
+<style>.nav-projet{margin:0 0 18px;padding:14px 18px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}.nav-projet details{margin:8px 0}.nav-projet summary{padding:5px 0}.nav-projet ul{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:6px 0}.nav-projet a[aria-current=page]{font-weight:750;color:#fff;background:#18395d;border-radius:6px;padding:4px 8px}.fil-projet{font-size:14px;color:#536681}.toc .sous-nav{padding-left:18px;font-size:13px}</style></head>
+<body>
+<main><nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane"><a href="../../index.html">Dossier principal</a> › Extension employeurs</div><details><summary>Dossier</summary><ul><li><a href="../../index.html">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><a href="../../essais/linkedin/v03/bilans.html">Historique des essais</a></li><li><a href="../../essais/linkedin/v03/comparaison-run-12.html">Comparaison runs 12 et 13</a></li><li><a href="../../essais/linkedin/v03/comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></details><details open><summary>Documents</summary><ul><li><a href="Mode-emploi-Postman.html">Postman</a></li><li><a href="Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="Extension-Employeurs-Captain-Data.html" aria-current="page">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="../agentic/index.html">État du kit</a></li><li><a href="../agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav>
+  <a class="retour" href="../../index.html#extension-employeurs">← Dossier du test technique</a>
+  <header>
+    <h1>Enrichir les employeurs</h1>
+    <p>Annexe de conception pour une extension ultérieure. Aucun développement ni essai sur les sociétés dans ce lot.</p>
+  </header>
+  <nav aria-label="Sommaire">
+    <a href="#perimetre">Point de départ</a>
+    <a href="#essai-cinq-societes">Essai de cinq sociétés</a>
+    <a href="#json-attendu">JSON attendu</a>
+    <a href="#dedoublonnage">Dédoublonnage</a>
+    <a href="#donnees">Données de société</a>
+    <a href="#chiffrage">Mesures</a>
+  </nav>
+  <section id="perimetre">
+    <h2>Partir des profils CTO</h2>
+    <p>La v03 relève les liens employeurs déjà affichés sur les profils. Une extension pourrait enrichir les sociétés associées à ces liens. Le <a href="../../index.html#pilote-societes">parcours de recherche de sociétés</a> part quant à lui d’une requête et de sa propre liste de résultats.</p>
+    <p class="flow">Profils CTO → liens employeurs exploitables → sociétés distinctes → rattachement aux profils d’origine</p>
+    <p>Quand le lien employeur manque ou reste ambigu, conserver le nom déjà relevé s’il existe et laisser le rattachement à <code>null</code>. Ce cas ne déclenche aucune ouverture de fiche société.</p>
+  </section>
+  <section id="essai-cinq-societes">
+    <h2>Premier essai sur cinq sociétés</h2>
+    <p class="notice"><b>Protocole préparé.</b> Les noms et les liens ci-dessous viennent des profils lus dans le run 12. Les fiches société restent à consulter après accord sur l’essai.</p>
+    <p>Parcourir les cinq pages du run 12 dans l’ordre et prendre, sur chacune, le lien employeur canonique du premier rang qui en fournit un et qui n’a pas déjà été retenu. Ce choix donne une provenance par page. <a href="../../essais/linkedin/v03/run-12/resultats.json">JSON source du run 12</a></p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Sociétés retenues et provenance">
+      <table>
+        <thead><tr><th scope="col">Page CTO</th><th scope="col">Rang du profil</th><th scope="col">Employeur relevé</th><th scope="col">Lien société relevé</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>3</td><th scope="row">iAdvize</th><td><code>https://www.linkedin.com/company/535762/</code></td></tr>
+          <tr><td>2</td><td>2</td><th scope="row">Braincube</th><td><code>https://www.linkedin.com/company/492776/</code></td></tr>
+          <tr><td>3</td><td>2</td><th scope="row">Easier Labs</th><td><code>https://www.linkedin.com/company/105113889/</code></td></tr>
+          <tr><td>4</td><td>1</td><th scope="row">Hermès</th><td><code>https://www.linkedin.com/company/2999687/</code></td></tr>
+          <tr><td>5</td><td>1</td><th scope="row">Dermalliance</th><td><code>https://www.linkedin.com/company/119054158/</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol>
+      <li><b>Périmètre.</b> Traiter uniquement ces cinq liens, dans cet ordre. Une seule lecture par clé société. Conserver la ligne d’état et le rattachement au profil qui a fourni le lien dès la préparation du lot.</li>
+      <li><b>Lecture.</b> Vérifier l’identité de la fiche et relever le nom affiché, l’URL source et l’heure du relevé. Ajouter secteur, taille, siège, site web et court résumé lorsque ces champs sont visibles. Un champ optionnel absent ou ambigu reste à <code>null</code>.</li>
+      <li><b>Arrêt.</b> Sur une restriction, dont un <code>429</code>, enregistrer l’incident et conserver les fiches déjà lues. Laisser les suivantes à <code>a_traiter</code>. En cas de redirection ambiguë, consigner le cas et écarter la fusion.</li>
+      <li><b>Contrôle.</b> Comparer le JSON aux cinq liens de départ. Vérifier l’unicité des clés société, l’existence de la cible de chaque rattachement et les compteurs. Le lot complet attend cinq fiches lues. Si la collecte s’arrête, le JSON indique le motif et les éléments restants.</li>
+    </ol>
+  </section>
+  <section id="json-attendu">
+    <h2>JSON attendu pour l’essai</h2>
+    <p>Extrait du format proposé, avant lecture. Le lien et le nom côté profil sont déjà connus. Les champs <code>nomAffiche</code>, <code>urlSource</code> et <code>releveLe</code> sont attendus dès qu’une fiche est déclarée <code>lue</code>.</p>
+    <pre aria-label="Extrait du JSON attendu" tabindex="0"><code>{
+  "statut": "a_traiter",
+  "source": { "run": "run-12", "motCle": "CTO" },
+  "mesures": { "societesPrevues": 5, "societesLues": 0 },
+  "societes": [
+    {
+      "societeCle": "https://www.linkedin.com/company/535762/",
+      "statut": "a_traiter",
+      "nomReleveSurProfil": "iAdvize",
+      "nomAffiche": null,
+      "urlSource": null,
+      "releveLe": null,
+      "secteur": null,
+      "taille": null,
+      "siege": null,
+      "siteWeb": null,
+      "resume": null
+    }
+  ],
+  "rattachements": [
+    {
+      "profilRef": { "run": "run-12", "numeroPage": 1, "rang": 3 },
+      "societeCle": "https://www.linkedin.com/company/535762/"
+    }
+  ],
+  "incidents": []
+}</code></pre>
+    <p><b>Une société, plusieurs CTO.</b> <code>societes</code> contient une ligne par <code>societeCle</code>. Chaque profil distinct qui pointe vers cette entreprise reçoit sa propre ligne dans <code>rattachements</code>, avec la même clé société et sa première provenance. La paire profil canonique et clé société est unique. Si deux liens semblent désigner la même entreprise, conserver les clés séparées jusqu’à confirmation.</p>
+    <p>Les 33 liens employeurs du run 12 sont distincts. Cet échantillon de cinq sociétés vérifiera les rattachements et leur provenance. Le cas de plusieurs CTO rattachés à la même fiche pourra être vérifié sur un lot qui comporte effectivement un lien partagé.</p>
+  </section>
+  <section id="dedoublonnage">
+    <h2>Lire chaque société une seule fois</h2>
+    <ol>
+      <li><b>Normaliser le lien.</b> Utiliser la forme canonique <code>/company/identifiant/</code>, sans paramètres ni fragment. Conserver le lien d’origine avec le profil qui l’a fourni.</li>
+      <li><b>Regrouper les profils par société.</b> Deux CTO liés à la même URL canonique donnent deux relations profil–société et une seule lecture. Conserver chaque provenance et l’ordre de première apparition.</li>
+      <li><b>Traiter les alias avec preuve.</b> Fusionner un identifiant numérique et un nom d’URL uniquement si une référence canonique ou un identifiant d’organisation confirmé établit leur équivalence. Deux sociétés homonymes gardent des entrées distinctes.</li>
+    </ol>
+  </section>
+  <section id="donnees">
+    <h2>Champs utiles à relever</h2>
+    <p>Nom affiché, secteur, taille, siège, site web et court résumé, selon les champs visibles et le périmètre autorisé. Conserver l’URL source et la date du relevé. Les champs absents ou ambigus restent à <code>null</code>.</p>
+    <p class="notice">Sur restriction reconnue ou HTTP <code>429</code>, arrêter l’enrichissement, conserver les résultats déjà enregistrés et consigner le motif dans le bilan. <a href="Pistes-Test-Captain-Data.html#risque-429">Règles d’arrêt de la v03</a></p>
+  </section>
+  <section id="chiffrage">
+    <h2>Estimer le volume à traiter</h2>
+    <p><b>Lectures de société évitées</b> = nombre de liens employeurs exploitables − nombre de sociétés distinctes confirmées.</p>
+    <p><b>Mesure du run 12.</b> Sur 49 profils, 33 ont un lien employeur et les 33 URL sont distinctes. Les 16 autres profils ne déclencheraient aucune lecture de société. Un futur essai démarrerait avec 33 URL à traiter. Le regroupement par URL identique évite ici 0 lecture. Les alias éventuels restent à confirmer. <a href="../../essais/linkedin/v03/run-12/bilan.html">Bilan du run 12</a></p>
+    <p>Mesurer les liens exploitables, les sociétés uniques, les profils sans lien et les rattachements ambigus à partir d’un essai CTO. Pour un futur essai autorisé, relever ensuite les fiches société effectivement lues, les champs renseignés et les incidents.</p>
+  </section>
+</main>
+</body>
+</html>

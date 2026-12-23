@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Captain Data · Comparaison de couverture et de durée · v03</title>
+  <style>
+    :root{color-scheme:light;--papier:#f5f7fb;--encre:#17243b;--marine:#18395d;--trait:#e2e8f0}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.6 system-ui,sans-serif}
+    main{width:min(1120px,calc(100% - 32px));margin:28px auto 60px}
+    a{color:#155da8;text-underline-offset:3px}
+    nav ul{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;padding:0}
+    header,section{background:white;border:1px solid var(--trait);border-radius:16px;padding:clamp(16px,3vw,26px);margin-top:16px}
+    h1,h2{color:var(--marine);margin:0 0 8px;line-height:1.2}
+    p{margin:8px 0}
+    .defilement{overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:.94rem}
+    th,td{padding:10px 12px;border-bottom:1px solid var(--trait);text-align:left;vertical-align:top}
+    thead th{background:var(--marine);color:white}
+    tbody tr:nth-child(odd){background:#f4f8fc}
+    .comparaison{min-width:960px}
+    .enrichissement{min-width:760px}
+    .profils{min-width:1040px;overflow-wrap:anywhere}
+    .profils th[scope="row"]{min-width:120px}
+    .profils .infos{min-width:180px;white-space:pre-line}
+    .profils .details-profil{min-width:160px}
+    .profils .details-profil ul{margin:0;padding-inline-start:1.15em}
+    .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:12px 0 2px}
+    .chiffres div{background:#eaf3ff;padding:10px 12px;border-radius:10px}
+    .chiffres dd{margin:0;font-weight:700;color:var(--marine)}
+    .rythme{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+    .rythme div{border:1px solid #b7d2ef}
+    .rythme dd{font-size:1.55rem;line-height:1.3}
+    .fichiers{display:flex;flex-wrap:wrap;gap:0 10px}
+    small{color:#465a76}
+    code{overflow-wrap:anywhere}
+    @media print{body{background:white}main{width:100%;margin:0}.comparaison,.enrichissement,.profils,.profils th[scope="row"],.profils .infos,.profils .details-profil{min-width:0}}
+  .menu-pages a[aria-current="page"]{background:#18395d;color:white;padding:5px 10px;border-radius:6px;text-decoration:none} nav ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0} nav ol li+li::before{content:"›";margin-right:8px}</style>
+</head>
+<body>
+<main><nav aria-label="Fil d’Ariane"><ol><li><a href="../../../index.html">Dossier</a></li><li><a href="bilans.html">Historique des essais</a></li><li aria-current="page">Comparaison des runs 12 et 13</li></ol></nav><nav class="menu-pages" aria-label="Pages du dossier"><ul><li><a href="../../../index.html">Dossier principal</a></li><li><a href="bilans.html">Historique des essais</a></li><li><a href="comparaison-run-12.html" aria-current="page">Comparaison des runs 12 et 13</a></li><li><a href="comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></nav>
+  <nav aria-label="Navigation du dossier"><ul><li><a href="bilans.html">Historique des essais</a></li><li><a href="../../../index.html#bilan">Dossier du test technique</a></li></ul></nav>
+  <header>
+    <h1>Comparaison de couverture et de durée · v03</h1>
+    <p>Les taux portent sur les fiches lues. Le temps par profil inclut la recherche et les reprises. Le volume et les profils peuvent différer entre les deux essais.</p>
+  </header>
+  <section>
+    <h2>Volumes et temps</h2>
+    <table><thead><tr><th scope="col">Mesure</th><th scope="col">run-12</th><th scope="col">run-13</th></tr></thead><tbody><tr><th scope="row">Statut</th><td>Terminé</td><td>Terminé</td></tr>
+<tr><th scope="row">Pages lues / demandées</th><td>5 / 5</td><td>10 / 10</td></tr>
+<tr><th scope="row">Profils lus / retenus</th><td>49 / 49</td><td>97 / 97</td></tr>
+<tr><th scope="row">Durée du workflow</th><td>129,6 s</td><td>800,5 s</td></tr>
+<tr><th scope="row">Temps moyen par profil lu</th><td>2,65 s</td><td>8,25 s</td></tr></tbody></table>
+  </section>
+  <section>
+    <h2>Champs renseignés</h2>
+    <p>« Non mesuré » indique un champ absent du contrat effectivement utilisé lors de l’essai. Un champ mesuré et vide contribue au dénominateur.</p>
+    <div class="defilement" tabindex="0" role="region" aria-label="Couverture des fiches lues">
+      <table><thead><tr><th scope="col">Champ</th><th scope="col">run-12</th><th scope="col">run-13</th><th scope="col">Écart</th></tr></thead>
+      <tbody><tr><th scope="row">Nom</th><td>49 / 49 (100 %)</td><td>97 / 97 (100 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Intitulé professionnel</th><td>49 / 49 (100 %)</td><td>97 / 97 (100 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Localisation</th><td>49 / 49 (100 %)</td><td>97 / 97 (100 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Poste actuel</th><td>49 / 49 (100 %)</td><td>97 / 97 (100 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Employeur actuel</th><td>35 / 49 (71,4 %)</td><td>77 / 97 (79,4 %)</td><td>+8 pts</td></tr>
+<tr><th scope="row">Lien LinkedIn de l’employeur</th><td>33 / 49 (67,3 %)</td><td>76 / 97 (78,4 %)</td><td>+11 pts</td></tr>
+<tr><th scope="row">Formation</th><td>36 / 49 (73,5 %)</td><td>92 / 97 (94,8 %)</td><td>+21,4 pts</td></tr>
+<tr><th scope="row">Extrait Infos</th><td>1 / 49 (2 %)</td><td>2 / 97 (2,1 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Degré de relation</th><td>18 / 49 (36,7 %)</td><td>28 / 97 (28,9 %)</td><td>-7,9 pts</td></tr>
+<tr><th scope="row">Ville</th><td>Non mesuré</td><td>44 / 97 (45,4 %)</td><td>—</td></tr>
+<tr><th scope="row">Région</th><td>Non mesuré</td><td>44 / 97 (45,4 %)</td><td>—</td></tr>
+<tr><th scope="row">Pays</th><td>Non mesuré</td><td>54 / 97 (55,7 %)</td><td>—</td></tr>
+<tr><th scope="row">Zone du profil</th><td>Non mesuré</td><td>42 / 97 (43,3 %)</td><td>—</td></tr>
+<tr><th scope="row">Expériences</th><td>Non mesuré</td><td>97 / 97 (100 %)</td><td>—</td></tr>
+<tr><th scope="row">Formations détaillées</th><td>Non mesuré</td><td>92 / 97 (94,8 %)</td><td>—</td></tr>
+<tr><th scope="row">Compétences visibles</th><td>Non mesuré</td><td>86 / 97 (88,7 %)</td><td>—</td></tr>
+<tr><th scope="row">Lieu de travail d’au moins un poste</th><td>Non mesuré</td><td>0 / 97 (0 %)</td><td>—</td></tr>
+<tr><th scope="row">Type de contrat d’au moins un poste</th><td>Non mesuré</td><td>0 / 97 (0 %)</td><td>—</td></tr>
+<tr><th scope="row">Extrait de description d’au moins un poste</th><td>Non mesuré</td><td>0 / 97 (0 %)</td><td>—</td></tr></tbody></table>
+    </div>
+  </section>
+  <section>
+    <h2>Champs renseignés sur les mêmes profils</h2>
+    <p>Profils lus dans les deux essais selon leur URL canonique. Total commun de 44.</p>
+    <div class="defilement" tabindex="0" role="region" aria-label="Couverture des profils communs">
+      <table><thead><tr><th scope="col">Champ</th><th scope="col">run-12</th><th scope="col">run-13</th><th scope="col">Écart</th></tr></thead>
+      <tbody><tr><th scope="row">Nom</th><td>44 / 44 (100 %)</td><td>44 / 44 (100 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Intitulé professionnel</th><td>44 / 44 (100 %)</td><td>44 / 44 (100 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Localisation</th><td>44 / 44 (100 %)</td><td>44 / 44 (100 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Poste actuel</th><td>44 / 44 (100 %)</td><td>44 / 44 (100 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Employeur actuel</th><td>31 / 44 (70,5 %)</td><td>31 / 44 (70,5 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Lien LinkedIn de l’employeur</th><td>30 / 44 (68,2 %)</td><td>30 / 44 (68,2 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Formation</th><td>34 / 44 (77,3 %)</td><td>42 / 44 (95,5 %)</td><td>+18,2 pts</td></tr>
+<tr><th scope="row">Extrait Infos</th><td>1 / 44 (2,3 %)</td><td>1 / 44 (2,3 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Degré de relation</th><td>16 / 44 (36,4 %)</td><td>16 / 44 (36,4 %)</td><td>0 pts</td></tr>
+<tr><th scope="row">Ville</th><td>Non mesuré</td><td>18 / 44 (40,9 %)</td><td>—</td></tr>
+<tr><th scope="row">Région</th><td>Non mesuré</td><td>18 / 44 (40,9 %)</td><td>—</td></tr>
+<tr><th scope="row">Pays</th><td>Non mesuré</td><td>23 / 44 (52,3 %)</td><td>—</td></tr>
+<tr><th scope="row">Zone du profil</th><td>Non mesuré</td><td>21 / 44 (47,7 %)</td><td>—</td></tr>
+<tr><th scope="row">Expériences</th><td>Non mesuré</td><td>44 / 44 (100 %)</td><td>—</td></tr>
+<tr><th scope="row">Formations détaillées</th><td>Non mesuré</td><td>42 / 44 (95,5 %)</td><td>—</td></tr>
+<tr><th scope="row">Compétences visibles</th><td>Non mesuré</td><td>37 / 44 (84,1 %)</td><td>—</td></tr>
+<tr><th scope="row">Lieu de travail d’au moins un poste</th><td>Non mesuré</td><td>0 / 44 (0 %)</td><td>—</td></tr>
+<tr><th scope="row">Type de contrat d’au moins un poste</th><td>Non mesuré</td><td>0 / 44 (0 %)</td><td>—</td></tr>
+<tr><th scope="row">Extrait de description d’au moins un poste</th><td>Non mesuré</td><td>0 / 44 (0 %)</td><td>—</td></tr></tbody></table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

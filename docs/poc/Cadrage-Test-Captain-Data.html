@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Captain Data · API de recherche et de profils</title>
+  <style>
+    :root{color-scheme:light;--ink:#17243b;--muted:#64728a;--paper:#f5f7fb;--card:#fff;--line:#e2e8f0;--navy:#18395d;--blue:#2874c8;--blue-soft:#eaf3ff;--teal:#087e78;--teal-soft:#e7f7f4;--amber:#a45b11;--amber-soft:#fff3e2;--red:#a33b43;--red-soft:#fff0ef;--shadow:0 12px 34px rgba(27,52,83,.07);--radius:18px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:82px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:#155da8;text-underline-offset:3px}a:hover{color:#0c4078}
+    .topbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px max(24px,calc((100vw - 1200px)/2));background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}.brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750}.brand a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#fff;background:var(--navy);font-size:11px;letter-spacing:.03em}.topnav{display:flex;gap:18px;overflow:auto;white-space:nowrap;font-size:13px}.topnav a{color:var(--muted);text-decoration:none}.topnav a:hover{color:var(--blue)}
+    main{width:min(1120px,calc(100% - 36px));margin:32px auto 80px}.hero{position:relative;overflow:hidden;padding:44px;border-radius:26px;color:#fff;background:linear-gradient(120deg,#173453 0%,#205b88 58%,#227e86 100%);box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-105px;top:-150px;border:1px solid rgba(255,255,255,.17);box-shadow:0 0 0 34px rgba(255,255,255,.035),0 0 0 70px rgba(255,255,255,.025)}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:800;opacity:.78}.hero h1{position:relative;z-index:1;max-width:780px;margin:9px 0 12px;font-size:clamp(34px,5vw,54px);line-height:1.07;letter-spacing:-.04em}.hero p{position:relative;z-index:1;max-width:760px;margin:0;color:rgba(255,255,255,.86);font-size:17px}.pills{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:6px 11px;border:1px solid rgba(255,255,255,.25);border-radius:99px;background:rgba(255,255,255,.1);font-size:12px;font-weight:700}
+    .section{margin-top:24px}.section-title{margin:0 0 14px;color:var(--navy);font-size:24px;letter-spacing:-.02em}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{padding:24px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 16px rgba(27,52,83,.035)}.card h2{margin:0 0 9px;color:var(--navy);font-size:21px;line-height:1.25}.card p{margin:8px 0;color:#45546b}.card ul,.card ol{padding-left:21px;margin:9px 0}.card li{margin:5px 0}.kicker{margin-bottom:7px;color:var(--teal);text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:850}.module{display:flex;flex-direction:column;min-height:290px}.module-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.module-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:var(--blue-soft);color:#1c5f9e;font-weight:850;font-size:13px;flex:none}.module:nth-child(2) .module-icon{background:var(--teal-soft);color:#075f5a}.module .button{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:auto;padding:10px 15px;border-radius:10px;background:var(--navy);color:#fff;text-decoration:none;font-size:13px;font-weight:750}.module .button:hover{background:#245782}.tag{display:inline-block;padding:3px 8px;margin:2px 3px 2px 0;border-radius:20px;background:#edf2f7;color:#43536a;font-size:11px;font-weight:700}.callout{padding:15px 17px;border-radius:13px;margin:15px 0}.callout.blue{background:var(--blue-soft);border:1px solid #d5e7fc}.callout.teal{background:var(--teal-soft);border:1px solid #cfebe5}.callout.amber{background:var(--amber-soft);border:1px solid #f4dfbf}.callout.red{background:var(--red-soft);border:1px solid #f1d2d1}.callout p{margin:5px 0}.week{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.day{padding:17px;border:1px solid var(--line);border-radius:13px;background:#fbfcfe}.day b{display:block;color:var(--navy);margin-bottom:5px}.day span{color:var(--muted);font-size:13px}details{margin:10px 0;border:1px solid var(--line);border-radius:12px;background:#fff}summary{cursor:pointer;padding:13px 15px;color:var(--navy);font-weight:750}.answer{padding:0 15px 14px;color:#45546b}.answer p{margin:0}.sources{font-size:13px}.sources li{margin:7px 0}footer{padding:16px 0;color:var(--muted);text-align:center;font-size:12px}
+    @media(max-width:760px){.topbar{padding:10px 14px}.topnav{display:none}.grid{grid-template-columns:1fr}.week{grid-template-columns:1fr}.module{min-height:0}.module .button{margin-top:18px}main{width:calc(100% - 22px);margin-top:14px}.hero{padding:30px 23px;border-radius:20px}.hero p{font-size:15px}.card{padding:20px 17px}}
+    @media print{body{background:#fff;font-size:11pt}.topbar{display:none}main{width:100%;margin:0}.hero{padding:24px;box-shadow:none;print-color-adjust:exact}.card{box-shadow:none;break-inside:avoid}.module{min-height:0}.module .button{color:var(--navy);background:none;padding:0;text-decoration:underline}}
+  details{border-top:1px solid #dae4ed;padding:12px 0}summary{cursor:pointer;color:#17588a;font-weight:700}summary+*{margin-top:10px}h2{font-size:21px;color:#18395d;margin:0 0 10px}li{margin-bottom:8px}article,section{overflow-wrap:anywhere;min-width:0}code{color:#145960;background:#ecf6f7}main>p{font-size:13px;color:#536681}.sample{background:#e7f7f4;padding:18px;border-radius:12px}progress{width:100%;accent-color:#087e78}details{margin-top:12px}section[id]{background:white;padding:clamp(16px,3vw,32px);border:1px solid var(--line);border-radius:18px;margin-top:20px;overflow-wrap:anywhere}section[id] h3{color:var(--teal);margin:0 0 6px}.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}.toc h2{grid-column:1/-1}.toc a,.return{background:var(--blue-soft);padding:10px;border-radius:8px;color:#164777}.return{display:inline-block;margin:12px 0}.notice,.flow,pre{padding:16px;background:var(--amber-soft);border-radius:10px}.flow,pre{background:var(--teal-soft);color:#125756;white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.94rem}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #dfe7ef}th{background:#18395d;color:white}th:first-child{width:25%}tr:nth-child(odd){background:#f4f8fc}summary{cursor:pointer} @media(max-width:650px){td,th{padding:5px;font-size:13px}.topbar{position:static;flex-wrap:wrap}} </style>
+<style>
+body{--rail:clamp(274px,24vw,338px);padding-left:var(--rail)}
+main{width:min(1060px,calc(100% - 48px));margin:22px auto 80px}
+.topbar{padding:14px 24px}
+nav.toc{position:fixed;inset:0 auto 0 0;width:var(--rail);z-index:10;display:flex;flex-direction:column;gap:6px;margin:0;padding:24px 16px;background:white;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;overflow-y:auto;overscroll-behavior:contain}
+nav.toc h2{margin:0 10px 12px;font-size:21px}
+nav.toc a{padding:10px 12px;line-height:1.38;font-size:14px;text-decoration:none;flex:none}
+nav.toc a:hover,nav.toc a:focus{background:var(--navy);color:white}
+section[id]{scroll-margin-top:12px}
+.toc-toggle,.toc-label{display:none}
+@media(max-width:850px){body{padding-left:0}main{width:calc(100% - 28px)}nav.toc{display:none;top:52px;width:min(340px,94vw);box-shadow:0 12px 40px #17345340}.toc-toggle:checked~nav.toc{display:flex}.toc-label{display:block;position:fixed;top:7px;left:8px;z-index:15;background:var(--navy);color:white;padding:8px 13px;border-radius:8px;cursor:pointer}.topbar{position:static;padding:60px 16px 8px;flex-wrap:wrap}}
+@media print{body{padding:0}nav.toc,.toc-label{display:none!important}}
+</style><style>.nav-projet{margin:0 0 18px;padding:14px 18px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}.nav-projet details{margin:8px 0}.nav-projet summary{padding:5px 0}.nav-projet ul{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:6px 0}.nav-projet a[aria-current=page]{font-weight:750;color:#fff;background:#18395d;border-radius:6px;padding:4px 8px}.fil-projet{font-size:14px;color:#536681}.toc .sous-nav{padding-left:18px;font-size:13px}</style></head>
+<body><input class="toc-toggle" id="menutoggle" type="checkbox"><label class="toc-label" for="menutoggle">☰ Sommaire</label><nav class="toc" aria-label="Sommaire"><h2>Sommaire</h2><a href="#sujet">01 · Demande et critères de réussite</a><a href="#parcours">02 · Vérifier la faisabilité</a><a href="#architecture">03 · Deux lectures en TypeScript</a><a href="#donnees">04 · Données accessibles et qualité des résultats</a><a href="#pagination">05 · Pages et provenance</a><a href="#pannes">06 · Reconnaître les blocages</a><a href="#api">07 · Restituer les résultats</a><a href="#export">08 · Option · Export du résultat</a><a href="#qualite">09 · Fastify et organisation du code</a><a href="#pilote">10 · Pilote, tests et QA</a><a href="#kit">11 · Kit Learn IA Agent</a><a href="#revue">12 · Suite après validation</a></nav><header class="topbar"><a href="Captain-Data-Apprentissage.html">← Parcours Captain Data</a><a href="Revision-HTTP-Captain-Data.html">HTTP</a><a href="Revision-Scraping-API-Captain-Data.html">Scraping et API</a></header><main><nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane"><a href="../../index.html">Dossier principal</a> › Conception technique</div><details><summary>Dossier</summary><ul><li><a href="../../index.html">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><a href="../../essais/linkedin/v03/bilans.html">Historique des essais</a></li><li><a href="../../essais/linkedin/v03/comparaison-run-12.html">Comparaison runs 12 et 13</a></li><li><a href="../../essais/linkedin/v03/comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></details><details open><summary>Documents</summary><ul><li><a href="Mode-emploi-Postman.html">Postman</a></li><li><a href="Cadrage-Test-Captain-Data.html" aria-current="page">Conception technique</a></li><li><a href="Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="../agentic/index.html">État du kit</a></li><li><a href="../agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav><p><a href="../../index.html">← Registre des essais et recommandation</a></p>
+<a class="return" href="Pistes-Test-Captain-Data.html">Annexe · Comparatif des solutions</a><section class="hero"><div class="eyebrow">Captain Data · Exercice Senior Software Engineer · Dossier de conception</div><h1>De la recherche LinkedIn aux fiches vérifiables</h1><p>Premier objectif dans le périmètre autorisé. Recherche → fiches → JSON vérifiable. <a href="../../index.html#pilote">Premier essai proposé</a>.</p></section>
+
+<section id="sujet"><h2>01 · Demande et critères de réussite</h2>
+<ul>
+  <li><b>Recherche.</b> Lire quatre à cinq pages LinkedIn de résultats de personnes.</li>
+  <li><b>Fiches.</b> Enchaîner deux scripts TypeScript. Suivre les liens de cette recherche et expliquer les champs manquants.</li>
+  <li><b>Démonstration.</b> Rejouer le parcours. L’API testable avec curl ou Postman est préférée. Un script exécutable est accepté.</li>
+  <li><b>Remise.</b> Dépôt privé, courte documentation et temps passé.</li>
+</ul>
+<p class="notice"><b>Accès automatisé à confirmer avant accord.</b> Fixer le canal autorisé, la recherche, l’échantillon et les champs. Indiquer la source de chaque résultat.</p></section>
+<section id="parcours"><h2>02 · Vérifier la faisabilité</h2>
+<ol>
+  <li>Vérifier le canal déjà autorisé pour rechercher, lire et restituer.</li>
+  <li>Après accord, lire une page de résultats, par exemple « CTO ».</li>
+  <li>Comparer liens, noms et champs des trois premiers profils distincts avec la source.</li>
+  <li>Examiner les écarts avant de traiter les quatre à cinq pages retenues.</li>
+</ol>
+<details><summary>Options ultérieures · Collection Postman, traitement différé et connexion selon les droits accordés</summary>
+<ol><li><b>Préparer le service local.</b> Installer les dépendances verrouillées et le navigateur prévu. Configurer la source et démarrer Node, qui prépare SQLite et le dossier d’exports. Postman sert de client HTTP.</li>
+<li><b>Lancer dans Postman.</b> Importer la collection. Choisir l’environnement local autorisé. Renseigner mots-clés et nombre de pages. Lancer « Workflow complet » dans le Collection Runner.</li>
+<li><b>Suivre le traitement.</b> L’API enregistre le travail et répond 202. Node traite recherche, détails et export sans IA. La fermeture de Postman laisse Node tourner. L’arrêt de Node suspend le travail jusqu’au redémarrage.</li>
+<li><b>Récupérer le résultat.</b> Le serveur produit le fichier, même si le Runner est fermé. Le bilan fournit l’URL de téléchargement.</li></ol>
+<h3>Première connexion et lancements suivants</h3>
+<p class="notice"><b>Session Edge locale au profil utilisé.</b> Confirmer séparément l’accès du service Node ou du navigateur Puppeteer. Postman appelle le service local.</p>
+<p>Avant le premier essai, vérifier les opérations autorisées et les champs disponibles.</p>
+<p><b>Piste API LinkedIn écartée pour ce projet en l’état.</b> Le scénario ci-dessous conserve le cadrage d’origine. Aucun droit couvrant recherche et profils trouvés n’est établi.</p>
+<ol><li><b>Configuration initiale.</b> Enregistrer l’application et son URL de retour. Vérifier les droits de recherche, de lecture de profils tiers et d’export avant de choisir cette voie.</li>
+<li><b>Premier lancement.</b> Dans Postman, appeler <code>GET /api/v1/source/status</code>. Si nécessaire, ouvrir dans Edge le lien local vers la connexion et le consentement LinkedIn. Le serveur vérifie le retour OAuth et échange le code. Stocker les secrets localement et en sécurité, hors collection et journaux.</li>
+<li><b>Lancements suivants.</b> Le service revérifie l’autorisation, même après redémarrage. Si elle suffit, lancer depuis Postman. Le navigateur de consentement peut rester fermé.</li>
+<li><b>Accès expiré.</b> Reprendre avec le même identifiant si un mécanisme non interactif autorisé rétablit l’accès. Sinon, consigner l’état bloqué et le motif <code>auth_required</code>. Un consentement renouvelé manuellement peut rétablir l’accès, mais ne valide pas la reprise autonome. Pour <code>insufficient_permissions</code>, vérifier les droits du produit.</li></ol>
+<ul>
+  <li><b>OAuth ordinaire.</b> Recherche « CTO » et export des profils hors périmètre.</li>
+  <li><b>Profile API.</b> Stockage des données des autres membres interdit par la documentation.</li>
+  <li><b>Décision actuelle.</b> Puppeteer connecté reste le seul candidat pour le pilote. La restriction des droits exclut l’API officielle de ce lot.</li>
+</ul>
+<p><a href="https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow">Consentement OAuth</a> · <a href="https://learn.microsoft.com/en-us/linkedin/shared/authentication/programmatic-refresh-tokens">Renouvellement</a> · <a href="https://learn.microsoft.com/en-us/linkedin/shared/integrations/people/profile-api">Droits sur les profils</a></p></details></section>
+<section id="architecture"><h2>03 · Deux lectures en TypeScript</h2>
+<p>Postman ou curl → Fastify local → Puppeteer pilote Chrome → recherche et fiches LinkedIn → DOM rendu → JSON local.</p>
+<ul>
+  <li><b>API v03.</b> TypeScript strict et Fastify. Le lancement renvoie <code>202</code> et un identifiant. Le suivi et les résultats utilisent des GET distincts.</li>
+  <li><b>Service.</b> Valider les entrées, enchaîner les lectures et dédupliquer. L’adaptateur lit la source autorisée. Les parseurs renvoient des objets typés.</li>
+  <li><b>Piste testée.</b> Chrome connecté affiche les pages, exécute leur JavaScript et charge leurs ressources. Puppeteer lit ensuite les éléments visibles. Les requêtes envoyées par Chrome restent soumises aux limites de LinkedIn. <a href="Pistes-Test-Captain-Data.html#risque-429">Détection du 429 et limites mesurées</a></li>
+  <li><b>Suivi.</b> L’état local conserve la progression sous le même identifiant. Les runs sur cinq pages ont confirmé la restitution JSON, la provenance et la reprise sans doublon. <a href="../../index.html#bilan-cinq-pages">Bilan des essais</a></li>
+  <li><b>Avant développement et essai.</b> Confirmer l’accès autorisé et obtenir un accord distinct. En cas de restriction, arrêter la lecture et noter le signal et son effet.</li>
+</ul>
+<p><a href="Pistes-Test-Captain-Data.html#choix">Lire les options du mail et les avis GO / NO GO →</a></p>
+<details><summary>Variante si la durée justifie un traitement différé avec SQLite et notification</summary>
+<h3>Traitement asynchrone et notification de fin</h3>
+<ul>
+  <li>Le POST valide et enregistre le travail, puis renvoie 202, <code>workflowId</code> et <code>statusUrl</code>.</li>
+  <li>Le worker traite recherche, fiches, export et notification. Les GET consultent l’état.</li>
+</ul>
+<ol><li><b>File persistante.</b> SQLite conserve type, clé unique, état, priorité, tentatives et échéance. Le worker retrouve les tâches dues après redémarrage et se réveille à l’ajout ou à l’échéance.</li>
+<li><b>Exécution.</b> Réserver en transaction courte, lire hors transaction, puis valider résultat et suite ensemble. Commencer avec un workflow actif. L’API permet de consulter, suspendre ou annuler. Le travail reprend après redémarrage.</li>
+<li><b>Fin de collecte.</b> Une tâche d’export par version. Publier le lien quand le fichier est prêt. Séparer états de collecte, de fichier et de notification.</li>
+<li><b>Suivi.</b> Le Runner affiche le bilan tant qu’il tourne. À la réouverture, consulter l’état. Pour une notification entrante, prévoir un récepteur webhook dédié en option.</li></ol>
+<details><summary>Option webhook si un récepteur existe</summary>
+<ul>
+  <li>Enregistrer l’événement avec la publication de l’export. Envoyer <code>eventId</code>, <code>workflowId</code>, statut, compteurs et lien, sans données personnelles.</li>
+  <li>Signer le message, limiter les destinations côté serveur et attendre un accusé 2xx.</li>
+  <li>Le récepteur déduplique par <code>eventId</code>. En cas d’incident, relancer uniquement l’envoi, dans le budget prévu.</li>
+  <li>Un échec de notification laisse fichier et collecte intacts. Un échec définitif d’export se signale sans lien.</li>
+</ul></details><details><summary>Bull ou BullMQ</summary><ul><li>Bull repose sur Redis. BullMQ propose aussi PostgreSQL.</li><li>Pour ce test, SQLite, un consommateur et une réservation transactionnelle suffisent.</li><li>Réexaminer BullMQ si plusieurs machines doivent partager les tâches.</li></ul></details></details></section>
+<section id="donnees"><h2>04 · Données accessibles et qualité des résultats</h2>
+<ul>
+  <li><b>Visibilité.</b> Filtre « 3e et plus » disponible. Les fiches dépendent du compte et des réglages des membres.</li>
+  <li><b>Périmètre.</b> Total limité aux pages lues. Entreprises traitées séparément.</li>
+  <li><b>Droits.</b> Recherche et profils tiers soumis aux permissions LinkedIn. Automatisation restreinte. En cas de refus, vérifier les droits de la source, indépendamment de CORS ou du client HTTP.</li>
+  <li><b>Contrat v03.</b> Nom, intitulé, localisation affichée, poste actuel, employeur actuel, lien LinkedIn de l’employeur, établissement de formation et extrait « Infos », quand le profil les affiche. Le JSON conserve ces champs et ajoute des données de parcours structurées.</li>
+  <li><b>Provenance.</b> La v03 garde le numéro, l’URL et le rang de la première carte associée à chaque profil. Le compteur de doublons indique les URL répétées entre pages. L’URL du profil distingue les homonymes.</li>
+  <li><b>Champ inconnu.</b> Renvoyer <code>null</code>.</li>
+</ul>
+<h3 id="profondeur-profils">Profondeur de lecture des profils</h3>
+<p>Le recruteur demande le détail des fiches issues de quatre à cinq pages de résultats. Il laisse le choix des champs et de la profondeur de lecture. <a href="demande-originale.md">Mail original</a></p>
+<ul>
+  <li><b>Localisation.</b> Conserver le libellé affiché et séparer la ville, la zone, la région et le pays lorsqu’ils sont identifiables. « Paris et périphérie » renseigne la zone. Le lieu de travail reste attaché à l’expérience correspondante.</li>
+  <li><b>Expériences.</b> Relever le poste, l’employeur et la période affichée. Compléter le lieu de travail, le type de contrat et un extrait de description quand la carte les distingue.</li>
+  <li><b>Formations.</b> Relever les établissements, le libellé de diplôme ou de domaine d’études et la période si affichés.</li>
+  <li><b>Compétences.</b> Relever les intitulés affichés et éliminer les doublons. Le bilan distingue les compétences lues du total annoncé.</li>
+  <li><b>Rubriques longues.</b> Lire la fiche principale, puis suivre « Tout afficher » dans Expériences et Compétences lorsque le lien mène à une sous-page du même profil. Conserver la fiche en cas d’échec de la sous-page. Une restriction met fin au traitement.</li>
+  <li><b>Mesure.</b> Comparer sur chaque profil les entrées avant et après lecture et le temps consacré à chaque rubrique. <a href="../../essais/linkedin/v03/comparaison-sous-pages/bilan.html">Bilan de l’échantillon fixe</a>.</li>
+</ul></section><section id="pagination"><h2>05 · Pages et provenance</h2>
+<ol>
+  <li>Dans la v03, lire de une à dix pages. À chaque page suivante, utiliser la pagination affichée dans l’onglet de recherche et vérifier le mot-clé et le numéro dans l’URL.</li>
+  <li>Enregistrer ensemble la position, les identifiants trouvés et la prochaine position.</li>
+  <li>Après la recherche, lire une fois chaque profil retenu. Garder sa première origine. En cas d’arrêt, reprendre avec le même identifiant et conserver les fiches déjà enregistrées.</li>
+</ol>
+<details open><summary>Que faire si la page 3 pose problème ?</summary>
+<ul><li><b>Fin explicite</b> — terminer la recherche, conserver le nombre réel de pages et le motif. Une liste courte ne prouve pas la fin.</li><li><b>Page illisible ou vide sans confirmation</b> — ne pas avancer. Signaler une erreur de lecture. Une page de connexion peut répondre 200.</li><li><b>Curseur déjà vu ou même série d’identifiants</b> — arrêter la boucle et signaler la répétition. Un chevauchement partiel reste normal.</li><li><b>Curseur expiré</b> — suspendre la passe. Si une nouvelle recherche est décidée, créer une version distincte. Un classement mouvant peut faire manquer des personnes malgré la déduplication.</li></ul></details>
+<details><summary>Numéro de page, curseur ou chargement progressif ?</summary>
+<ul>
+  <li>L’adaptateur restitue les éléments, la position suivante et le motif de fin.</li>
+  <li><b>Numéro de page.</b> Facile à stocker. Les résultats peuvent se décaler.</li>
+  <li><b>Curseur opaque.</b> Le conserver tel quel si sa réutilisation est permise.</li>
+  <li><b>Défilement.</b> Une position de défilement seule ne garantit pas la reprise.</li>
+  <li><b>À vérifier.</b> Observer la pagination sur la source autorisée et signaler toute absence de point de reprise stable.</li>
+</ul></details>
+<details><summary>Variante SQLite · Données de suivi à conserver</summary>
+<ul>
+  <li><b>workflows</b> — paramètres, état, phase, échéance, motif d’arrêt.</li>
+  <li><b>pages</b> — positions, empreinte, références ordonnées.</li>
+  <li><b>tasks</b> — clé unique par workflow et profil, état, tentatives, échéance, dernière erreur.</li>
+  <li><b>profiles</b> — données normalisées et version.</li>
+  <li><b>events</b> — transitions horodatées, sans secrets.</li>
+</ul>
+<ul>
+  <li>Lire hors transaction. Valider ensemble page et tâches, ou fiche et fin de tâche.</li>
+  <li>Au redémarrage, reprendre les tâches interrompues et respecter les échéances. Ignorer les tâches terminées.</li>
+  <li>Si une lecture est rejouée, publier son résultat une seule fois. <a href="https://www.sqlite.org/atomiccommit.html">Atomicité SQLite</a></li>
+</ul></details></section><section id="pannes"><h2>06 · Reconnaître les blocages</h2>
+<ul>
+  <li>En cas de refus, contrôle d’accès ou limite, arrêter les lectures concernées.</li>
+  <li>Noter le signal reçu, les données manquantes et l’effet sur le résultat.</li>
+  <li>Vérifier si un autre canal déjà autorisé couvre recherche et fiches.</li>
+  <li>Classer une réponse illisible comme erreur de lecture.</li>
+</ul>
+<details><summary>Variante asynchrone · Erreurs et reprises par tâche</summary>
+<p class="notice"><b>Fastify répond. Le worker décide et Postman observe.</b> Le worker peut relancer, poursuivre avec une fiche manquante, suspendre ou terminer. Un incident de téléchargement concerne l’export seul.</p>
+<h3>Deux moments à distinguer</h3>
+<ul>
+  <li><b>Avant le 202.</b> Valider la demande et la capacité, puis enregistrer workflow et première tâche ensemble.</li>
+  <li><b>Erreurs HTTP.</b> 400 pour entrée invalide, 409 pour même clé avec contenu différent, 503 pour file pleine ou base inaccessible.</li>
+  <li><b>Réponse perdue.</b> Renvoyer le même POST, la même clé et les mêmes paramètres pour retrouver l’identifiant.</li>
+  <li><b>Après le 202.</b> Un GET 200 confirme la lecture de l’état. Afficher phase, erreur, tentative, plafond, échéance UTC et action attendue.</li>
+  <li><b>États distincts.</b> Collecte, fichier et notification éventuelle.</li>
+</ul>
+<h3>Réaction de la v03 à une restriction</h3>
+<p>Un <code>429</code> sur le document principal ou un appel Fetch/XHR de l’origine suivie arrête la collecte. Le workflow passe à <code>bloque</code> avec <code>access_restricted</code>. L’état et les bilans conservent le code HTTP et le canal détecté, ainsi que les fiches enregistrées. Le POST de reprise répond <code>409 acces_restreint</code>. <a href="Pistes-Test-Captain-Data.html#risque-429">Signaux surveillés</a></p>
+<h3>Tentatives effectives de la v03</h3>
+<p>Le budget est de deux tentatives au maximum par fiche. Le travailleur engage la seconde après un délai de navigation dépassé ou une réponse <code>502</code>, <code>503</code> ou <code>504</code> sur une fiche. Si la nouvelle tentative rencontre encore une indisponibilité, la fiche est signalée comme indisponible. Un refus d’accès arrête le workflow. Les fiches validées restent enregistrées et le compteur est conservé à la reprise. <a href="Mode-emploi-Postman.html#relances">Voir les compteurs dans Postman</a></p>
+<h3>Politique cible pour les autres situations</h3>
+<p>Les réponses proposées ci-dessous décrivent le cadrage d’une évolution. Le suivi réseau et les mécanismes de notification restent à valider.</p>
+<table><thead><tr><th>Signal</th><th>Décision du worker</th><th>Suite observable</th></tr></thead><tbody>
+<tr><td>Timeout, 502, 503 ou 504</td><td>Noter le signal. Reprendre dans le budget et les conditions convenus.</td><td>Budget épuisé. Isoler la fiche ou suspendre la recherche à la page en cours.</td></tr>
+<tr><td>401, 403 ou page de contrôle en 200</td><td>Suspendre. Garder motif et résultats validés. Aucune relance automatique.</td><td>Signaler l’authentification ou les droits manquants. Reprendre après résolution.</td></tr>
+<tr><td>404 ou contenu imprévu</td><td>Fiche absente = échec individuel définitif. Liste illisible, répétée ou incohérente = pagination bloquée.</td><td>Continuer les autres fiches si possible. Distinguer une liste vide d’un échec.</td></tr>
+<tr><td>Arrêt navigateur ou erreur inconnue</td><td>Libérer les ressources. Redémarrer dans le budget si l’arrêt est identifié. Sinon, suspendre et expurger la trace.</td><td>Éviter la boucle. Si le même incident touche plusieurs tâches, suspendre la source.</td></tr>
+<tr><td>SQLite indisponible ou disque plein</td><td>Bloquer les nouveaux départs. Signaler l’écriture inaccessible dans les journaux et la santé du service.</td><td>Reprendre au dernier état validé. La base locale dépend du disque.</td></tr>
+<tr><td>Fichier ou webhook en échec</td><td>Garder le bilan. Régénérer le fichier ou renvoyer uniquement la notification.</td><td>Téléchargement dès que le fichier est prêt. Son état est indépendant de la notification.</td></tr></tbody></table>
+<details><summary>Preuves à conserver si un arrêt survient</summary><p>Consigner la phase, le signal observé, les tâches validées, l’échéance éventuelle et la décision de reprise ou d’arrêt. Vérifier uniquement les transitions effectivement observées.</p></details>
+<details><summary>Un seul décideur pour les tentatives</summary>
+<ul>
+  <li>Une fonction pure classe l’incident selon phase, signal, heure et budget. Elle renvoie une décision et une date si nécessaire. Seul le worker déclenche les relances.</li>
+  <li>Réserver et compter la tentative en transaction courte. Puis enregistrer ensemble résultat ou erreur, échéance et nouvel état.</li>
+  <li>Libérer les ressources des tâches différées. Une tentative engagée reste consommée après un arrêt.</li>
+  <li>Avant chaque départ, revérifier pause, annulation et budget. Rejouer les lectures admissibles avec les mêmes clés métier.</li>
+</ul></details>
+<details><summary>États de fin et pause</summary>
+<ul>
+  <li><code>completed</code> · Tout a été lu, y compris une recherche valablement vide.</li>
+  <li><code>partial</code> · Une partie exploitable manque à la clôture.</li>
+  <li><code>failed</code> · Échec sans donnée exploitable.</li>
+  <li><code>cancelled</code> · Aucun nouveau départ. Bilan exportable. Une réponse tardive ne rouvre pas la tâche.</li>
+  <li><b>Pause.</b> Réversible si l’échéance est trop lointaine. Aucun export final. Budget conservé après redémarrage.</li>
+</ul></details></details></section>
+<section id="api"><h2>07 · Restituer les résultats</h2>
+<ul>
+  <li><b>Entrée minimale pour curl ou Postman.</b> Mots-clés et limite de pages.</li>
+  <li><b>Réponse JSON.</b> Pages lues, références uniques, fiches, provenance et erreurs.</li>
+  <li><b>Interruption.</b> Indiquer le dernier point atteint.</li>
+</ul>
+<details><summary>Option pour les requêtes longues · Identifiant, suivi et commandes Postman</summary>
+<ul>
+  <li>Base proposée <code>/api/v1/workflows</code>.</li>
+  <li>Contrat v03 pour cinq pages sans pause <code>{"keywords":"CTO","pages":5,"arreterApresPremiere":false}</code>. Une page sélectionne trois profils au maximum. En multipage, la limite est de vingt profils par page. <a href="Mode-emploi-Postman.html#sans-pause">Requêtes prises en charge</a></li>
+  <li>Dédupliquer les lancements par clé d’idempotence.</li>
+</ul>
+<table><tr><th>Requête relative</th><th>Résultat attendu</th></tr>
+<tr><td>POST /</td><td>202 · identifiant, état initial et lien de suivi. Entrée invalide 400, même clé avec contenu différent 409.</td></tr>
+<tr><td>GET /{id}</td><td>Phase, pages validées, fiches, tentatives, erreur, prochaine échéance et état de l’export.</td></tr>
+<tr><td>GET /{id}/results</td><td>Instantané JSON à la demande. Pendant le traitement, isFinal vaut false.</td></tr>
+<tr><td>POST /{id}/pause, /resume, /cancel</td><td>Demander une transition. Ne pas recréer le workflow. Une annulation arrête les nouveaux départs.</td></tr>
+<tr><td>GET /{id}/export/json</td><td>200 · pièce jointe si prête. Sinon 409 avec motif et lien de suivi. Identifiant inconnu 404.</td></tr>
+<tr><td>POST /{id}/export/retry</td><td>202 · relancer uniquement la génération si elle a échoué.</td></tr></table>
+<div class="sample"><b>Indicateurs pendant la lecture des détails</b><p>Afficher les pages lues, les références, les doublons et les profils uniques. Après la recherche, ventiler les fiches en cours, réussies, indisponibles et restant à traiter.</p></div>
+<ul>
+  <li>Le Runner garde <code>workflowId</code> et interroge l’état toutes les deux secondes, avec un délai maximal. Le bouton Send envoie seulement la requête active.</li>
+  <li>Le suivi continue pendant les attentes automatiques. Il s’arrête sur fichier prêt, pause, erreur définitive ou délai dépassé.</li>
+  <li>Après fermeture, relancer uniquement « Suivre un identifiant ».</li>
+</ul>
+<details><summary>Livrables Postman prévus</summary><ul><li>Collection de lancement, suivi et export. Environnement du service local dans le périmètre autorisé.</li><li>Variables <code>baseUrl</code>, <code>keywords</code>, <code>pages</code>, <code>workflowId</code>.</li><li>Après accord de développement, documenter le même parcours avec curl.</li></ul></details></details></section>
+<section id="export"><h2>08 · Option · Export du résultat</h2>
+<details><summary>Si un téléchargement séparé est utile et autorisé · Génération et conservation</summary>
+<ul>
+  <li><b>Fin du traitement.</b> Après réussite, résultat partiel ou annulation, figer le bilan et créer la tâche d’export ensemble. Le client peut être fermé.</li>
+  <li><b>Pause.</b> Conserver le travail ouvert.</li>
+  <li><b>Échec total.</b> Publier un bilan d’erreur explicite.</li>
+</ul>
+<ol><li>Conserver séparément le résultat de collecte et l’état du fichier. Passer de <code>pending</code> à <code>writing</code>.</li><li>Écrire un JSON UTF-8 indenté dans un fichier temporaire du même répertoire. Vérifier la cohérence des compteurs et fermer le fichier.</li><li>Renommer en <code>captain-data-{id}.json</code> puis enregistrer <code>ready</code>, taille, date et URL. Le téléchargement sert toujours cette version.</li><li>Après une panne, vérifier le fichier déjà renommé ou régénérer depuis SQLite. Si le disque est plein, enregistrer <code>export_failed</code> dès que la base le permet et permettre une reprise de l’export seul.</li></ol>
+<details><summary>Contenu attendu du fichier final</summary><ul><li>Identifiant, source, état, requête, pages lues, compteurs, profils et erreurs.</li><li>Par profil, référence, pages d’origine et champs autorisés.</li><li>Vérifier le fichier et les valeurs contre le résultat observé.</li></ul></details>
+<ul>
+  <li>Un JSON pour ce volume. En cas de croissance, écriture en flux ou lots NDJSON avec manifeste.</li>
+  <li>CSV pour les tableurs si nécessaire.</li>
+  <li>Prévoir la purge des fichiers et de la base. Garder ces données hors dépôt et les sessions hors journaux.</li>
+</ul></details></section>
+<section id="qualite"><h2>09 · Fastify seul et organisation du code</h2>
+<ul>
+  <li><b>Exigence du mail.</b> TypeScript. Bibliothèques libres.</li>
+  <li><b>Choix proposé.</b> Fastify seul, cité dans l’<a href="https://www.welcometothejungle.com/fr/companies/captaindata/jobs/senior-software-engineer-typescript-apis-reverse-engineering_paris">offre</a>. Le serveur HTTP Node reste possible avec routage, validation et erreurs à gérer.</li>
+  <li><b>Structure minimale.</b> Une route, un service et deux fonctions typées. Centraliser les erreurs. Tester déduplication et provenance.</li>
+</ul>
+<details><summary>Exemple étendu pour une éventuelle exécution en arrière-plan avec persistance</summary>
+<pre>src/
+  main.ts                       démarrage, arrêt propre
+  app.ts                        construction et injection explicite
+  http/error-handler.ts         traduction des erreurs publiques
+  modules/workflows/
+    workflow.routes.ts          méthodes, chemins et schémas
+    workflow.dto.ts             contrats HTTP et types dérivés
+    workflow.controller.ts      entrée HTTP et réponse
+    workflow.service.ts         cas d’usage et transitions
+    workflow.types.ts           états et objets métier du module
+    workflow.repository.ts      interface des opérations persistantes
+    sqlite-workflow.repository.ts  requêtes et transactions
+    workflow.worker.ts          exécution différée et reprise
+    workflow.export.ts          génération du JSON
+migrations/001-workflows.sql
+tests/workflows/                unitaires et intégration
+scripts/qa/workflow.mjs         client HTTP réel</pre>
+<ul><li>Prévoir <code>package.json</code>, verrou, TypeScript strict, lint, <code>.gitignore</code> et README.</li><li>Créer les répertoires et modules à mesure qu’ils servent. Mutualiser uniquement les contrats réellement partagés.</li></ul>
+<details open><summary>DTO, interfaces et responsabilités</summary>
+<ul>
+  <li><code>workflow.dto.ts</code> · Création, paramètres et réponses. Types dérivés avec TypeBox et le fournisseur Fastify. Colonnes internes exclues des réponses.</li>
+  <li><code>workflow.types.ts</code> · États et invariants. Interface de persistance à côté de son implémentation.</li>
+  <li><b>Routes et controller.</b> Contrat HTTP, conversion des entrées, appel du service.</li>
+  <li><b>Service et worker.</b> Règles métier partagées, indépendantes de Fastify et SQL.</li>
+  <li><b>Repository.</b> Opérations atomiques.</li>
+  <li><code>app.ts</code> · Assemblage des dépendances et de l’adaptateur selon l’accès autorisé.</li>
+  <li>Éviter classes de base, interfaces de convention et copies entre objets identiques.</li>
+</ul></details>
+<h3>Erreurs centralisées à deux frontières</h3>
+<ul>
+  <li><b>Fastify.</b> Codes stables et <code>setErrorHandler</code> commun. Réponse publique <code>code, message, requestId</code> et détails de validation filtrés. Traiter les routes inconnues.</li>
+  <li><b>Erreur inattendue.</b> 500 générique. Cause expurgée journalisée une seule fois.</li>
+  <li><b>Worker après le 202.</b> Enregistrer phase, code et décision de reprise. Le suivi porte l’erreur ultérieure.</li>
+  <li><b>Classification partagée.</b> Intercepter localement pour enrichir la cause, récupérer une erreur prévue ou libérer une ressource.</li>
+  <li><b>Traces.</b> Corréler <code>requestId</code> et <code>workflowId</code>. Garder les profils hors journaux.</li>
+</ul>
+<p><a href="https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/">Validation et sérialisation Fastify</a> · <a href="https://fastify.dev/docs/latest/Reference/Errors/">Gestion des erreurs</a></p></details></section>
+<section id="pilote"><h2>10 · Pilote unique et revue obligatoire</h2>
+<p class="notice"><b>Avant le premier essai.</b> Établir le mode d’accès et le périmètre autorisés. Obtenir un GO distinct.</p>
+<ul>
+  <li><b>Résultat attendu.</b> Chaque fiche vient de la recherche. Chaque référence distincte a un résultat ou un motif d’échec.</li>
+  <li><b>Si blocage.</b> Expliquer la limite observée et l’option envisagée.</li>
+  <li><b>Revue Renaud.</b> Présenter arborescence, fichiers commentés, diff, résultats et limites. Attendre son accord explicite avant extension.</li>
+</ul>
+<table><tr><th>Contrôle</th><th>Preuve à remettre</th></tr>
+<tr><td>Tests unitaires</td><td>Vérifier les références distinctes, la provenance et les compteurs.</td></tr>
+<tr><td>Intégration</td><td>Vérifier que les détails correspondent aux liens trouvés et que les erreurs restent visibles.</td></tr>
+<tr><td>API avec curl ou Postman</td><td>Contrôle indépendant du JSON HTTP. Vérifier type, champs et concordance avec la source. Vérifier le fichier si un export est retenu.</td></tr>
+<tr><td>Reprise du traitement</td><td>Après accord distinct pour cet essai partiel, interrompre le processus après la première fiche enregistrée. Avec une session dédiée, autorisée et encore valide, vérifier la relance automatique avec le même identifiant et les mêmes critères. Vérifier la fiche conservée, les deux fiches restantes et les trois profils distincts du JSON.</td></tr>
+<tr><td>Session expirée</td><td>Aucun rétablissement autorisé et non interactif établi. Garder le point de reprise et signaler <code>auth_required</code>. Le diagnostic par connexion manuelle ne valide pas l’autonomie complète.</td></tr>
+<tr><td>QA par l’IA</td><td>Cas hors chemin nominal avant code. Revue indépendante des contrats et du diff. QA sur la version exacte et reproduction des anomalies. Conserver commandes, preuves et écarts. Renaud valide.</td></tr></table></section><section id="kit"><h2>11 · Kit Learn IA Agent et décisions</h2>
+<p>Le <a href="../agentic/decisions.md">registre des décisions</a> indique l’état du kit CD-00, les résultats des contrôles et les points ouverts. Il conserve l’historique des essais CLI et Desktop.</p>
+<p><a href="../agentic/kit-ia.html">Annexe · Le kit en bref, ouverture du projet et trois essais de recette</a> · <a href="../agentic/index.html">Guide quotidien</a></p>
+<p><b>Accords Renaud.</b> Validation du kit, GO séparé du pilote, revue du code et des preuves, puis accord avant extension.</p></section><section id="revue"><h2>12 · Suite après validation du pilote</h2>
+<ul>
+  <li><b>Étendre.</b> Après validation des fiches et de la reprise, traiter toutes les fiches distinctes des pages convenues. Noter les écarts et compléter le README. Export séparé facultatif.</li>
+  <li><b>Rejouer en revue.</b> Après accord, prendre une version identifiée et un échantillon LinkedIn autorisé. Comparer les compteurs, profils et champs entre recherche, fiches et JSON. Consigner les incidents observés et la preuve de reprise.</li>
+  <li><b>Capacité, en option.</b> Fixer les seuils sur l’accès et l’échantillon confirmés avant essai. Relever pages lues, références, profils uniques, champs exploitables, incidents, durée et débit. Aucune mesure effectuée.</li>
+  <li><b>Temps.</b> Réestimer après revue. Les 9 à 14 h précédentes excluaient kit et pilote. Noter le temps réel par étape, préparation incluse.</li>
+  <li><b>Remise.</b> README, limites et exemples curl dans un dépôt privé. Partager avant l’entretien avec skwidy, aegenet2 et mgervais93. Garder les notes personnelles hors dépôt.</li>
+</ul>
+<a href="Pistes-Test-Captain-Data.html">Annexe · Choix techniques, sources et retours d’expérience →</a></section><a class="return" href="Pistes-Test-Captain-Data.html">Annexe · Comparatif des solutions</a></main></body></html>
