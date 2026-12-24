@@ -1,3 +1,8 @@
+/* WARNING — RÈGLES DE STOCKAGE PROPRES À L’ÉTAT SOCIÉTÉS
+ * CE MODULE APPLIQUE SA PROPRE VALIDATION ET SA LIMITE DE TAILLE.
+ * LE RÉSUMÉ DERNIER-RUN UTILISE UNE LECTURE JSON DIRECTE.
+ */
+
 import { randomUUID } from "node:crypto";
 import { lstat, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -61,6 +66,10 @@ async function ecrireAtomique(dossier: string, nom: string, texte: string, verif
   }
 }
 
+/* WARNING — LECTURE VALIDÉE DE L’ÉTAT SOCIÉTÉS
+ * CE LECTEUR CONTRÔLE LE FICHIER ET VALIDE LES DONNÉES AVEC LE CONTRAT SOCIÉTÉS.
+ * SEULE L’ABSENCE DU FICHIER EST CONVERTIE EN RÉSULTAT NUL.
+ */
 export async function lireEtatSocietes(dossier: string): Promise<EtatSocietes | null> {
   const chemin = join(dossier, ETAT);
   try {
@@ -75,6 +84,10 @@ export async function lireEtatSocietes(dossier: string): Promise<EtatSocietes | 
   }
 }
 
+/* WARNING — ÉCRITURE DE L’ÉTAT SOCIÉTÉS
+ * LA STRUCTURE EST VALIDÉE AVANT ÉCRITURE. LE FICHIER TEMPORAIRE EST RENOMMÉ
+ * SANS LA SYNCHRONISATION DE FICHIER UTILISÉE POUR L’ÉTAT CONTACTS.
+ */
 export async function sauverEtatSocietes(dossier: string, etat: EtatSocietes, verifierVerrou?: () => void): Promise<void> {
   if (!valide(etat)) throw new Error("État sociétés invalide.");
   const texte = JSON.stringify(etat, null, 2) + "\n";

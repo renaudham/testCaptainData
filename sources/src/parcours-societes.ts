@@ -1,3 +1,8 @@
+/* WARNING — PRÉPARATION DES RATTACHEMENTS SOCIÉTÉS
+ * LA COLLECTE SOCIÉTÉS UTILISE UN FORMAT D’URL PLUS RESTRICTIF QUE LE
+ * RENDU PROFIL ET LE BILAN CONTACTS. LA PRÉPARATION UTILISE UN INSTANTANÉ DES FICHES.
+ */
+
 import type { Browser } from "puppeteer-core";
 import { Incident, urlProfilCanonique } from "./contrat.ts";
 import type { Etat } from "./contrat.ts";
@@ -5,6 +10,10 @@ import type { EtatSocietes } from "./contrat-societes.ts";
 import { attendre, navigation, surveiller429 } from "./navigation-commune.ts";
 import { lireRenduSociete } from "./societes-extraction.ts";
 
+/* WARNING — FORMATS D’URL SOCIÉTÉ DIVERGENTS
+ * CETTE FONCTION LIMITE LE SLUG À L’ASCII SANS POINT ET LE MET EN MINUSCULES.
+ * LE RENDU PROFIL CONSERVE LA CASSE ET ACCEPTE LES POINTS ET LES LETTRES UNICODE.
+ */
 export function urlSocieteCanonique(valeur: string): string | null {
   try {
     const url = new URL(valeur);
@@ -16,6 +25,10 @@ export function urlSocieteCanonique(valeur: string): string | null {
   }
 }
 
+/* WARNING — RATTACHEMENTS CALCULÉS À L’INITIALISATION
+ * LES URL REJETÉES PAR LA CANONICALISATION SONT IGNORÉES. LA FONCTION REPART
+ * DES FICHES LUES ET NE RÉCONCILIE PAS UN ÉTAT SOCIÉTÉS DÉJÀ ENREGISTRÉ.
+ */
 export function preparerSocietes(etat: Etat): EtatSocietes {
   const societes: EtatSocietes["societes"] = [];
   for (const fiche of etat.fiches) {
@@ -66,7 +79,15 @@ export async function executerSocietes(
   for (const societe of [...etat.societes]) {
     if (!etat.societes.includes(societe)) continue;
     if (societe.statut !== "a_traiter" && !societe.aReenrichir) continue;
-    const resultat = await lire(browser, societe.urlSource);
+    let resultat: Awaited<ReturnType<typeof lireSociete>>;
+    try {
+      resultat = await lire(browser, societe.urlSource);
+    } catch (erreur) {
+      if (!(erreur instanceof Incident) || erreur.code !== "unavailable" || erreur.etape !== "profil") throw erreur;
+      if (societe.statut === "a_traiter") societe.statut = "indisponible";
+      await sauvegarder(etat);
+      continue;
+    }
     const identique = etat.societes.find((autre) => autre !== societe && autre.urlFinale === resultat.urlFinale);
     if (identique) {
       identique.aliases = [...new Set([...(identique.aliases ?? []), societe.urlSource, ...(societe.aliases ?? [])])];

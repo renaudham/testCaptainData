@@ -133,6 +133,49 @@ test("une limitation HTTP arrête la lecture et conserve le dernier point", asyn
   }
 });
 
+test("les sociétés définitivement indisponibles n'arrêtent pas le lot et le point est durable", async () => {
+  const dossier = await mkdtemp(join(tmpdir(), "societes-indisponibles-"));
+  const entree = (cle: string) => ({ cle, urlSource: `https://www.linkedin.com/company/${cle}/`, urlFinale: null,
+    statut: "a_traiter" as const, profil: null, contacts: [] });
+  const profil: ProfilSociete = { nom: "Nom", slogan: "Ancien", secteur: null, description: null, site: null, taille: null,
+    membres: null, siege: null, type: null, fondation: null, specialites: null, abonnes: null, lieux: [] };
+  const absente = entree("absente");
+  const ancien = entree("ancienne");
+  const ancienne = { ...ancien, statut: "lue" as const, urlFinale: ancien.urlSource, profil, aReenrichir: true };
+  const suivante = entree("suivante");
+  const etat: EtatSocietes = { societes: structuredClone([absente, ancienne, suivante]) };
+  try {
+    await executerSocietes(etat, async (_browser, url) => {
+      if (url !== suivante.urlSource) throw new Incident("unavailable", "profil");
+      const point = await lireEtatSocietes(dossier);
+      assert.deepEqual(point?.societes, [{ ...absente, statut: "indisponible" }, ancienne, suivante]);
+      return { urlFinale: url, profil: { ...profil, nom: "Suivante" } };
+    }, {} as Browser, (valeur) => sauverEtatSocietes(dossier, valeur));
+    const sauvegarde = await lireEtatSocietes(dossier);
+    assert.deepEqual(sauvegarde?.societes, [{ ...absente, statut: "indisponible" }, ancienne,
+      { ...suivante, statut: "lue", urlFinale: suivante.urlSource, profil: { ...profil, nom: "Suivante" } }]);
+  } finally {
+    await rm(dossier, { recursive: true, force: true });
+  }
+});
+
+test("l'authentification, les restrictions et les incidents ambigus arrêtent le lot de sociétés", async () => {
+  const incidents = ["auth_required", "access_restricted", "temporarily_unavailable", "redirect_unexpected", "selector_mismatch"] as const;
+  const entree = (cle: string) => ({ cle, urlSource: `https://www.linkedin.com/company/${cle}/`, urlFinale: null,
+    statut: "a_traiter" as const, profil: null, contacts: [] });
+  const etat: EtatSocietes = { societes: [entree("a"), entree("b")] };
+  for (const code of incidents) {
+    let appels = 0;
+    const incident = new Incident(code, "profil");
+    await assert.rejects(executerSocietes(etat, async () => {
+      appels++;
+      throw incident;
+    }, {} as Browser, async () => assert.fail("Sauvegarde inattendue")), (erreur) => erreur === incident);
+    assert.equal(appels, 1);
+    assert.deepEqual(etat.societes, [entree("a"), entree("b")]);
+  }
+});
+
 test("le réenrichissement conserve le profil avant échec et les champs absents après succès", async () => {
   const ancien: ProfilSociete = { nom: "Nom", slogan: "Ancien", secteur: null, description: null, site: null, taille: null,
     membres: null, siege: null, type: null, fondation: null, specialites: null, abonnes: null, lieux: ["Paris"] };

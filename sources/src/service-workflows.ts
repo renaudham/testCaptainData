@@ -1,3 +1,8 @@
+/* WARNING — RATTACHEMENTS SOCIÉTÉS APRÈS REPRISE
+ * UN ÉTAT SOCIÉTÉS EXISTANT PRIME SUR LES FICHES CONTACTS DU RUN.
+ * LES NOUVELLES FICHES LUES APRÈS REPRISE PEUVENT RESTER SANS RATTACHEMENT.
+ */
+
 import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
@@ -73,13 +78,20 @@ export interface ServiceWorkflows {
 
 async function trouver(id: string, racine: string) {
   const entrees = await readdir(racine, { withFileTypes: true });
+  let lectureIncomplete = false;
   for (const entree of entrees) {
     if (!entree.isDirectory() || entree.isSymbolicLink() || !/^run-\d{2,}$/.test(entree.name)) continue;
     const dossier = join(racine, entree.name);
-    await dossierLocal(dossier);
-    const etat = await lireEtat(dossier);
-    if (etat?.identifiant === id) return { dossier, etat };
+    try {
+      await dossierLocal(dossier);
+      const etat = await lireEtat(dossier);
+      if (etat?.identifiant === id) return { dossier, etat };
+    } catch {
+      lectureIncomplete = true;
+      console.error("Un état de workflow n’a pas pu être lu.");
+    }
   }
+  if (lectureIncomplete) throw new ErreurWorkflow(500, "etat_workflow_illisible", "La recherche du workflow est incomplète.");
   throw new ErreurWorkflow(404, "workflow_introuvable", "Identifiant d’essai inconnu.");
 }
 
@@ -106,7 +118,7 @@ export function creerServiceWorkflows(executable?: string, racine = RUNS, option
   const profil = options.profil ?? PROFIL;
   const lancerParcours = options.executer ?? executer;
   const actifs = new Map<string, { interruption: AbortController; fin: Promise<void> }>();
-  const preparations = new Set<Promise<ReturnType<typeof resumer>>>();
+  const preparations = new Set<Promise<unknown>>();
   let fermeture = false;
 
   async function preparer(id?: string, arreterApresPremiere = false, nombrePages: NombrePages = 1) {
@@ -190,11 +202,14 @@ export function creerServiceWorkflows(executable?: string, racine = RUNS, option
     }
   }
 
-  function programmer(id?: string, arreterApresPremiere = false, nombrePages: NombrePages = 1) {
-    const preparation = preparer(id, arreterApresPremiere, nombrePages);
+  function suivrePreparation<T>(preparation: Promise<T>): Promise<T> {
     preparations.add(preparation);
     void preparation.then(() => preparations.delete(preparation), () => preparations.delete(preparation));
     return preparation;
+  }
+
+  function programmer(id?: string, arreterApresPremiere = false, nombrePages: NombrePages = 1) {
+    return suivrePreparation(preparer(id, arreterApresPremiere, nombrePages));
   }
 
   async function restaurerRelances() {
@@ -230,90 +245,115 @@ export function creerServiceWorkflows(executable?: string, racine = RUNS, option
     }
   }
 
+  async function preparerCollecteSocietes(id: string, reenrichir: boolean) {
+    if (!executable || fermeture) throw new ErreurWorkflow(503, "collecte_desactivee", "Collecte indisponible.");
+    const verifierServiceOuvert = () => {
+      if (fermeture) throw new ErreurWorkflow(503, "collecte_desactivee", "Le serveur est en cours de fermeture.");
+    };
+    if (actifs.size) throw new ErreurWorkflow(409, "workflow_actif", "Le profil navigateur est utilisé.");
+    const { dossier, etat } = await trouver(id, racine);
+    verifierServiceOuvert();
+    let perdu = false;
+    const interruption = new AbortController();
+    const verifier = () => { if (perdu) throw new Error("Verrou perdu."); };
+    const compromis = () => { perdu = true; interruption.abort(); };
+    const libererProfil = await verrouiller(profil, compromis);
+    let libererRun: (() => Promise<void>) | undefined;
+    const liberer = async () => {
+      try {
+        await libererRun?.();
+      } finally {
+        await libererProfil();
+      }
+    };
+    const nettoyerVerrous = () => liberer().catch(() => {
+      console.error("Un verrou de la collecte sociétés n’a pas pu être libéré immédiatement.");
+    });
+    try {
+      libererRun = await verrouiller(dossier, compromis);
+      /* WARNING — ÉTAT SOCIÉTÉS DÉJÀ CRÉÉ
+       * LE RATTACHEMENT À PARTIR DES FICHES CONTACTS NE SE FAIT QU’À L’INITIALISATION.
+       * RELANCER OU RÉENRICHIR CET ÉTAT NE RÉCONCILIE PAS LES FICHES LUES DEPUIS.
+       */
+      const entreprises = await lireEtatSocietes(dossier) ?? preparerSocietes(etat);
+      verifierServiceOuvert();
+      if (entreprises.blocage) throw new ErreurWorkflow(409, "societes_bloquees", "La collecte sociétés est bloquée.");
+      if (reenrichir) {
+        for (const societe of entreprises.societes) {
+          if (societe.statut === "lue") societe.aReenrichir = true;
+        }
+      }
+      await sauverEtatSocietes(dossier, entreprises, verifier);
+      verifierServiceOuvert();
+      const fin = (async () => {
+        let navigateur: Awaited<ReturnType<typeof ouvrirNavigateur>> | undefined;
+        const fermer = () => { void navigateur?.close().catch(() => undefined); };
+        interruption.signal.addEventListener("abort", fermer, { once: true });
+        try {
+          for (;;) {
+            if (entreprises.relance) {
+              let delai = Date.parse(entreprises.relance.prochaine) - Date.now();
+              while (delai > 0) {
+                await pause(Math.min(delai, 2_147_483_647), undefined, { signal: interruption.signal });
+                delai = Date.parse(entreprises.relance.prochaine) - Date.now();
+              }
+            }
+            try {
+              interruption.signal.throwIfAborted();
+              verifier();
+              navigateur = await (options.ouvrirSocietes ?? ouvrirNavigateur)(executable, profil, false);
+              interruption.signal.throwIfAborted();
+              verifier();
+              await executerSocietes(entreprises, options.lireSociete ?? lireSociete, navigateur, async () => {
+                verifier();
+                if (interruption.signal.aborted) throw new Error("Interruption");
+                await sauverEtatSocietes(dossier, entreprises, verifier);
+              });
+              interruption.signal.throwIfAborted();
+              delete entreprises.relance;
+              await sauverEtatSocietes(dossier, entreprises, verifier);
+              await ecrireBilan(dossier, etat);
+              break;
+            } catch (erreur) {
+              if (!(erreur instanceof Incident) || erreur.code !== "rate_limited" || interruption.signal.aborted) throw erreur;
+              const tentatives = (entreprises.relance?.tentatives ?? 0) + 1;
+              const delai = Math.max(30_000 * 2 ** (tentatives - 1), erreur.limitationHttp?.retryApresMs ?? 0);
+              const prochaine = new Date(Date.now() + delai);
+              if (tentatives > 6 || !Number.isFinite(prochaine.getTime())) {
+                delete entreprises.relance;
+                throw erreur;
+              }
+              entreprises.relance = { tentatives, prochaine: prochaine.toISOString() };
+              await sauverEtatSocietes(dossier, entreprises, verifier);
+            } finally {
+              await navigateur?.close().catch(() => undefined);
+              navigateur = undefined;
+            }
+          }
+        } catch (erreur) {
+          if (erreur instanceof Incident && ["auth_required", "access_restricted", "rate_limited"].includes(erreur.code)) {
+            entreprises.blocage = erreur.code as "auth_required" | "access_restricted" | "rate_limited";
+            await sauverEtatSocietes(dossier, entreprises, verifier);
+          }
+          console.error("Collecte sociétés interrompue.", erreur instanceof Incident ? erreur.code : "Erreur locale.");
+        } finally {
+          interruption.signal.removeEventListener("abort", fermer);
+          await navigateur?.close().catch(() => undefined);
+          await nettoyerVerrous();
+          actifs.delete(id);
+        }
+      })().catch(() => console.error("L’arrêt de la collecte sociétés n’a pas pu être enregistré."));
+      actifs.set(id, { interruption, fin });
+      return { statut: "en_cours" };
+    } catch (erreur) {
+      await nettoyerVerrous();
+      throw erreur;
+    }
+  }
+
   const service: ServiceWorkflows = {
     lancer: (arreterApresPremiere, nombrePages) => programmer(undefined, arreterApresPremiere, nombrePages),
-    async lancerSocietes(id, reenrichir = false) {
-      if (!executable || fermeture) throw new ErreurWorkflow(503, "collecte_desactivee", "Collecte indisponible.");
-      if (actifs.size) throw new ErreurWorkflow(409, "workflow_actif", "Le profil navigateur est utilisé.");
-      const { dossier, etat } = await trouver(id, racine);
-      let perdu = false;
-      const interruption = new AbortController();
-      const verifier = () => { if (perdu) throw new Error("Verrou perdu."); };
-      const compromis = () => { perdu = true; interruption.abort(); };
-      const libererProfil = await verrouiller(profil, compromis);
-      let libererRun: (() => Promise<void>) | undefined;
-      try {
-        libererRun = await verrouiller(dossier, compromis);
-        const entreprises = await lireEtatSocietes(dossier) ?? preparerSocietes(etat);
-        if (entreprises.blocage) throw new ErreurWorkflow(409, "societes_bloquees", "La collecte sociétés est bloquée.");
-        if (reenrichir) {
-          for (const societe of entreprises.societes) {
-            if (societe.statut === "lue") societe.aReenrichir = true;
-          }
-        }
-        await sauverEtatSocietes(dossier, entreprises, verifier);
-        const fin = (async () => {
-          let navigateur: Awaited<ReturnType<typeof ouvrirNavigateur>> | undefined;
-          const fermer = () => { void navigateur?.close().catch(() => undefined); };
-          interruption.signal.addEventListener("abort", fermer, { once: true });
-          try {
-            for (;;) {
-              if (entreprises.relance) {
-                let delai = Date.parse(entreprises.relance.prochaine) - Date.now();
-                while (delai > 0) {
-                  await pause(Math.min(delai, 2_147_483_647), undefined, { signal: interruption.signal });
-                  delai = Date.parse(entreprises.relance.prochaine) - Date.now();
-                }
-              }
-              try {
-                navigateur = await (options.ouvrirSocietes ?? ouvrirNavigateur)(executable, profil, false);
-                await executerSocietes(entreprises, options.lireSociete ?? lireSociete, navigateur, async () => {
-                  verifier();
-                  if (interruption.signal.aborted) throw new Error("Interruption");
-                  await sauverEtatSocietes(dossier, entreprises, verifier);
-                });
-                delete entreprises.relance;
-                await sauverEtatSocietes(dossier, entreprises, verifier);
-                await ecrireBilan(dossier, etat);
-                break;
-              } catch (erreur) {
-                if (!(erreur instanceof Incident) || erreur.code !== "rate_limited" || interruption.signal.aborted) throw erreur;
-                const tentatives = (entreprises.relance?.tentatives ?? 0) + 1;
-                const delai = Math.max(30_000 * 2 ** (tentatives - 1), erreur.limitationHttp?.retryApresMs ?? 0);
-                const prochaine = new Date(Date.now() + delai);
-                if (tentatives > 6 || !Number.isFinite(prochaine.getTime())) {
-                  delete entreprises.relance;
-                  throw erreur;
-                }
-                entreprises.relance = { tentatives, prochaine: prochaine.toISOString() };
-                await sauverEtatSocietes(dossier, entreprises, verifier);
-              } finally {
-                await navigateur?.close().catch(() => undefined);
-                navigateur = undefined;
-              }
-            }
-          } catch (erreur) {
-            if (erreur instanceof Incident && ["auth_required", "access_restricted", "rate_limited"].includes(erreur.code)) {
-              entreprises.blocage = erreur.code as "auth_required" | "access_restricted" | "rate_limited";
-              await sauverEtatSocietes(dossier, entreprises, verifier);
-            }
-            console.error("Collecte sociétés interrompue.", erreur instanceof Incident ? erreur.code : "Erreur locale.");
-          } finally {
-            interruption.signal.removeEventListener("abort", fermer);
-            await navigateur?.close().catch(() => undefined);
-            await libererRun?.();
-            await libererProfil();
-            actifs.delete(id);
-          }
-        })();
-        actifs.set(id, { interruption, fin });
-        return { statut: "en_cours" };
-      } catch (erreur) {
-        await libererRun?.();
-        await libererProfil();
-        throw erreur;
-      }
-    },
+    lancerSocietes: (id, reenrichir = false) => suivrePreparation(preparerCollecteSocietes(id, reenrichir)),
     async resultatsSocietes(id) {
       const { dossier } = await trouver(id, racine);
       const etat = await lireEtatSocietes(dossier);

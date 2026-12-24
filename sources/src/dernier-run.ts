@@ -1,3 +1,8 @@
+/* WARNING — LECTURE BRUTE DES ÉTATS DU DERNIER RUN
+ * CE RÉSUMÉ LIT LES JSON HORS DES LECTEURS VALIDÉS CONTACTS ET SOCIÉTÉS.
+ * IL PEUT INTERPRÉTER UN ÉTAT QUE CES LECTEURS REJETTERAIENT.
+ */
+
 import { randomUUID } from "node:crypto";
 import { access, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -14,6 +19,10 @@ export async function actualiserDernierRun(racine: string): Promise<void> {
     const nom = noms.at(-1);
     if (!nom) return;
     const dossier = join(racine, nom);
+    /* WARNING — LECTURE DIRECTE DES DEUX FICHIERS D’ÉTAT
+     * LES LIMITES DE TAILLE ET LA VALIDATION DE STRUCTURE NE SONT PAS APPLIQUÉES.
+     * UNE ERREUR DE LECTURE OU DE PARSAGE SOCIÉTÉS EST TRAITÉE COMME UNE ABSENCE.
+     */
     const etat = JSON.parse(await readFile(join(dossier, "etat.json"), "utf8"));
     const societes = await readFile(join(dossier, "etat-societes.json"), "utf8").then(JSON.parse).catch(() => null);
     const infos = { nom, statut: etat.statut, lues: etat.fiches.filter((fiche: { statut: string }) => fiche.statut === "lue").length,

@@ -1,3 +1,8 @@
+/* WARNING — RÈGLES DE STOCKAGE DES ÉTATS
+ * LES ÉTATS CONTACTS ET SOCIÉTÉS ONT DES RÈGLES DISTINCTES DE VALIDATION ET
+ * D’ÉCRITURE. LE RÉSUMÉ DERNIER-RUN RELIT LES DEUX FICHIERS DIRECTEMENT.
+ */
+
 import { compteur } from "./resultats.ts";
 export { compteur, incidentPour, resultatsPour } from "./resultats.ts";
 import { randomUUID } from "node:crypto";
@@ -45,6 +50,10 @@ export async function verrouiller(dossier: string, compromis: (erreur: Error) =>
   }
 }
 
+/* WARNING — LECTURE VALIDÉE DE L’ÉTAT CONTACTS
+ * CE CHEMIN CONTRÔLE LE FICHIER ET APPLIQUE LE CONTRAT P01.
+ * LA LECTURE DIRECTE DU RÉSUMÉ DERNIER-RUN N’APPLIQUE PAS CES CONTRÔLES.
+ */
 export async function lireEtat(dossier: string): Promise<Etat | null> {
   let texte: string;
   try {
@@ -119,6 +128,10 @@ function json(valeur: unknown): string {
   return JSON.stringify(valeur, null, 2) + "\n";
 }
 
+/* WARNING — ÉCRITURE DE L’ÉTAT CONTACTS
+ * CE CHEMIN CONTRÔLE LA TAILLE ET SYNCHRONISE LE FICHIER AVANT RENOMMAGE.
+ * L’ÉCRITURE DE L’ÉTAT SOCIÉTÉS VALIDE AUSSI LA STRUCTURE ET N’APPELLE PAS SYNC.
+ */
 export async function sauverEtat(dossier: string, etat: Etat, verifierVerrou?: () => void): Promise<void> {
   const contenu = json(etat);
   if (Buffer.byteLength(contenu, "utf8") > TAILLE_ETAT_MAX_OCTETS) {

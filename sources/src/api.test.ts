@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { mkdir, mkdtemp, readFile, rmdir, unlink } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rmdir, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import type { TestContext } from "node:test";
+import verrou from "proper-lockfile";
 import { creerApi } from "./api.ts";
 import { fusionnerPages, Incident, REQUETE, traitementComplet, urlRecherchePage } from "./contrat.ts";
 import type { NombrePages, Profil, RecherchePage } from "./contrat.ts";
@@ -46,7 +47,7 @@ async function preparerEssai(t: TestContext) {
   const dossier = join(racine, "run-01");
   await mkdir(dossier);
   t.after(async () => {
-    for (const nom of ["etat.json", "resultats.json", "bilan.md", "bilan.html"]) {
+    for (const nom of ["etat.json", "resultats.json", "bilan.md", "bilan.html", "etat-societes.json", "bilan-societes.html"]) {
       await unlink(join(dossier, nom)).catch(() => undefined);
     }
     for (const nom of ["bilans.md", "bilans.html", "dernier-run.js"]) {
@@ -65,6 +66,111 @@ async function preparerEssai(t: TestContext) {
   etat.fiches = cibles.map((cible) => ({ cible, statut: "a_traiter" }));
   return { racine, dossier, etat };
 }
+
+test("un état illisible ne masque pas un workflow valide et le diagnostic reste générique", async (t) => {
+  const { racine, dossier } = await preparerEssai(t);
+  const dossierValide = join(racine, "run-02");
+  await mkdir(dossierValide);
+  const etat = nouvelEtat();
+  await sauverEtat(dossierValide, etat);
+  const cheminInvalide = join(dossier, "etat.json");
+  const contenuInvalide = "contenu fixture invalide";
+  await writeFile(cheminInvalide, contenuInvalide);
+  const diagnostic = t.mock.method(console, "error", () => {});
+  const api = creerApi(creerServiceWorkflows(undefined, racine));
+  try {
+    const url = `${BASE}/${etat.identifiant}`;
+    const statut = await api.inject({ method: "GET", url });
+    assert.equal(statut.statusCode, 200);
+    assert.equal(statut.json().workflowId, etat.identifiant);
+    assert.equal((await api.inject({ method: "GET", url: url + "/results" })).statusCode, 200);
+    const urlInconnue = `${BASE}/${nouvelEtat().identifiant}`;
+    const incomplet = await api.inject({ method: "GET", url: urlInconnue });
+    assert.equal(incomplet.statusCode, 500);
+    assert.deepEqual(incomplet.json(), {
+      code: "etat_workflow_illisible", message: "La recherche du workflow est incomplète.",
+    });
+    assert.ok(diagnostic.mock.callCount() > 0);
+    for (const appel of diagnostic.mock.calls) {
+      assert.deepEqual(appel.arguments, ["Un état de workflow n’a pas pu être lu."]);
+    }
+    assert.equal(await readFile(cheminInvalide, "utf8"), contenuInvalide);
+    await unlink(cheminInvalide);
+    assert.equal((await api.inject({ method: "GET", url: urlInconnue })).statusCode, 404);
+  } finally {
+    await api.close();
+    await unlink(join(dossierValide, "etat.json"));
+    await rmdir(dossierValide);
+  }
+});
+
+test("la fermeture attend une préparation sociétés et libère ses verrous sans ouvrir le navigateur", { timeout: 5000 }, async (t) => {
+  const { racine, dossier, etat } = await preparerEssai(t);
+  await sauverEtat(dossier, etat);
+  const verrouEnCours = Promise.withResolvers<void>();
+  const poursuivre = Promise.withResolvers<void>();
+  const deverrouilles: string[] = [];
+  t.mock.method(verrou, "lock", async (chemin: string) => {
+    if (chemin === dossier) {
+      verrouEnCours.resolve();
+      await poursuivre.promise;
+    }
+    return async () => { deverrouilles.push(chemin); };
+  });
+  let ouvertures = 0;
+  const service = creerServiceWorkflows("inutilise", racine, {
+    profil: racine,
+    ouvrirSocietes: async () => { ouvertures++; return { async close() {} } as Browser; },
+  });
+  const lancement = service.lancerSocietes!(etat.identifiant);
+  const refus = assert.rejects(lancement, { statut: 503, code: "collecte_desactivee" });
+  await verrouEnCours.promise;
+  const fermeture = service.fermer();
+  try {
+    const terminee = await Promise.race([fermeture.then(() => true), new Promise<boolean>((resolve) => setImmediate(() => resolve(false)))]);
+    assert.equal(terminee, false);
+  } finally {
+    poursuivre.resolve();
+    await fermeture;
+  }
+  await refus;
+  assert.equal(ouvertures, 0);
+  assert.deepEqual(deverrouilles, [dossier, racine]);
+  await assert.rejects(readFile(join(dossier, "etat-societes.json")), { code: "ENOENT" });
+});
+
+test("le workflow sociétés devient inactif et libère le profil même si le verrou du run échoue", async (t) => {
+  const { racine, dossier, etat } = await preparerEssai(t);
+  await sauverEtat(dossier, etat);
+  const urlSociete = "https://www.linkedin.com/company/fixture/";
+  await writeFile(join(dossier, "etat-societes.json"), JSON.stringify({
+    societes: [{ cle: urlSociete, urlSource: urlSociete, urlFinale: null, statut: "a_traiter", profil: null, contacts: [] }],
+  }));
+  const deverrouilles: string[] = [];
+  t.mock.method(verrou, "lock", async (chemin: string) => async () => {
+    if (chemin === dossier || chemin === racine) deverrouilles.push(chemin);
+    if (chemin === dossier) throw new Error("Détail privé de la fixture");
+  });
+  const diagnostic = t.mock.method(console, "error", () => {});
+  const navigateur = Promise.withResolvers<Browser>();
+  let ferme = false;
+  let lectures = 0;
+  const service = creerServiceWorkflows("inutilise", racine, {
+    profil: racine,
+    ouvrirSocietes: async () => navigateur.promise,
+    lireSociete: async () => { lectures++; throw new Error("Lecture inattendue"); },
+  });
+  await service.lancerSocietes!(etat.identifiant);
+  assert.equal((await service.statut(etat.identifiant)).actif, true);
+  const fermeture = service.fermer();
+  navigateur.resolve({ async close() { ferme = true; } } as Browser);
+  await fermeture;
+  assert.equal(ferme, true);
+  assert.equal(lectures, 0);
+  assert.equal((await service.statut(etat.identifiant)).actif, false);
+  assert.deepEqual(deverrouilles, [dossier, racine]);
+  assert.ok(diagnostic.mock.calls.some((appel) => appel.arguments[0] === "Un verrou de la collecte sociétés n’a pas pu être libéré immédiatement."));
+});
 
 test("un 429 planifie une reprise durable respectant Retry-After et conserve les fiches", async (t) => {
   const { racine, dossier, etat } = await preparerEssai(t);

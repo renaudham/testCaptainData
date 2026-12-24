@@ -1,3 +1,8 @@
+/* WARNING — URL SOCIÉTÉ ET RESPONSABILITÉS DU BILAN CONTACTS
+ * LES URL AFFICHÉES PEUVENT DIVERGER DES URL ACCEPTÉES PAR LA COLLECTE.
+ * BILANHTML CALCULE DES INDICATEURS ET LES MET EN PAGE DANS LA MÊME FONCTION.
+ */
+
 import { STATUTS, CHAMPS, CHAMPS_DETAIL, decimal, pourcentage, echapper, duree, mesuresTemps } from "./bilan-commun.ts";
 export { bilanComparaisonCouvertureHtml } from "./bilan-couverture.ts";
 import { pageHtml } from "./page-bilan.ts";
@@ -76,6 +81,10 @@ function lienOuTexte(libelle: string | null, url: string | null): string {
   return url ? `<a href="${echapper(url)}">${texte}</a>` : texte;
 }
 
+/* WARNING — VALIDATION PROPRE AU LIEN DU BILAN CONTACTS
+ * LES URL ENCODÉES AVEC LETTRES UNICODE OU POINTS PEUVENT ÊTRE AFFICHÉES ICI
+ * ALORS QUE LA COLLECTE SOCIÉTÉS LES ÉCARTE. LA CASSE EST CONSERVÉE ICI.
+ */
 function urlSocieteValide(url?: string | null): string | null {
   const prefixe = ORIGINE + "/company/";
   if (!url?.startsWith(prefixe) || !url.endsWith("/")) return null;
@@ -174,6 +183,10 @@ export function bilanComparaisonSousPagesHtml(profils: LigneSousPages[], note?: 
   ${tableauSousPages(profils)}`);
 }
 
+/* WARNING — CALCUL ET RENDU COUPLÉS
+ * LES COMPTAGES PAR PAGE, LA COUVERTURE DES CHAMPS ET LA PROJECTION SONT
+ * PRÉPARÉS DANS LA FONCTION QUI CONSTRUIT LE HTML DU BILAN.
+ */
 export function bilanHtml(nom: string, etat: Etat, mesures: Mesures, fichiers: FichierBilan[], societes?: EtatSocietes | null): string {
   const titre = "Bilan " + echapper(nom);
   const fichesLues = etat.fiches.filter((fiche) => fiche.statut === "lue");
@@ -218,6 +231,10 @@ export function bilanHtml(nom: string, etat: Etat, mesures: Mesures, fichiers: F
     const urlProfil = urlProfilCanonique(cible.urlProfil) === cible.urlProfil ? cible.urlProfil : null;
     const urlSociete = urlSocieteValide(profil.urlEmployeurActuel);
     const employeur = profil.employeurActuel || (urlSociete ? "Fiche société" : null);
+    /* WARNING — LIEN VERS LE BILAN SOCIÉTÉ
+     * LE LIEN DÉPEND DES CONTACTS DÉJÀ RATTACHÉS DANS L’ÉTAT SOCIÉTÉS.
+     * UNE FICHE LUE APRÈS REPRISE PEUT MANQUER DANS CET ÉTAT.
+     */
     const societe = societes?.societes.find((element) => element.statut === "lue"
       && element.contacts.some((contact) => contact.urlProfil === urlProfil));
     const lienBilanSociete = societe
