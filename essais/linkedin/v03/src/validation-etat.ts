@@ -1,4 +1,4 @@
-import { fusionnerPages, MAX_TENTATIVES_FICHE, MOTIFS_LECTURE_PARTIELLE, nombrePagesValide, ORIGINE, PAGES_RECHERCHE, REQUETE, requetePour, urlProfilCanonique } from "./contrat.ts";
+import { DIAGNOSTICS_SELECTEUR, fusionnerPages, MAX_TENTATIVES_FICHE, MOTIFS_LECTURE_PARTIELLE, nombrePagesValide, ORIGINE, PAGES_RECHERCHE, REQUETE, requetePour, urlProfilCanonique } from "./contrat.ts";
 import type { Cible, Etat, NombrePages, RecherchePage } from "./contrat.ts";
 function objet(valeur: unknown): valeur is Record<string, unknown> {
   return typeof valeur === "object" && valeur !== null && !Array.isArray(valeur);
@@ -105,15 +105,23 @@ export function etatValide(valeur: unknown): valeur is Etat {
     || !Array.isArray(valeur.fiches) || valeur.fiches.length > valeur.requete.maximumFiches
     || !Array.isArray(valeur.incidents)
   ) return false;
+  if (valeur.relance !== undefined && (!objet(valeur.relance)
+    || !entier(valeur.relance.tentatives, 1) || valeur.relance.tentatives > 6
+    || typeof valeur.relance.prochaine !== "string" || !Number.isFinite(Date.parse(valeur.relance.prochaine))
+    || !["navigateur", "recherche", "profil"].includes(String(valeur.relance.etape))
+    || (valeur.relance.numeroPage !== undefined && (!nombrePagesValide(valeur.relance.numeroPage) || valeur.relance.numeroPage > nombrePages))
+    || !(valeur.relance.rang === null || entier(valeur.relance.rang, 1)))) return false;
   if (!valeur.incidents.every((incident: unknown) =>
-    objet(incident) && ["auth_required", "access_restricted", "unavailable", "navigation_error",
+    objet(incident) && ["auth_required", "access_restricted", "rate_limited", "unavailable", "navigation_error",
       "temporarily_unavailable", "attempts_exhausted", "selector_mismatch", "redirect_unexpected",
       "interrupted", "incomplete", "execution_error"].some((code) => code === incident.code)
     && ["navigateur", "recherche", "profil"].some((etape) => etape === incident.etape)
+    && (incident.diagnosticSelecteur === undefined || (incident.code === "selector_mismatch" && DIAGNOSTICS_SELECTEUR.some((valeur) => valeur === incident.diagnosticSelecteur)))
     && (incident.numeroPage === undefined || (nombrePagesValide(incident.numeroPage) && incident.numeroPage <= nombrePages))
     && ((incident.statutHttp === undefined && incident.typeRequete === undefined)
-      || (incident.code === "access_restricted" && incident.statutHttp === 429
+      || ((incident.code === "access_restricted" || incident.code === "rate_limited") && incident.statutHttp === 429
         && ["document", "fetch", "xhr"].some((type) => type === incident.typeRequete)))
+    && (incident.retryApresMs === undefined || (incident.statutHttp === 429 && entier(incident.retryApresMs)))
     && (incident.tentativeFiche === undefined || (incident.etape === "profil"
       && entier(incident.tentativeFiche, 1) && incident.tentativeFiche <= MAX_TENTATIVES_FICHE))
     && typeof incident.date === "string" && (incident.rang === null || entier(incident.rang, 1))

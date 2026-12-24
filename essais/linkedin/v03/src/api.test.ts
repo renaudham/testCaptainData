@@ -42,6 +42,49 @@ async function preparerEssai(t: TestContext) {
   return { racine, dossier, etat };
 }
 
+test("un 429 planifie une reprise durable respectant Retry-After et conserve les fiches", async (t) => {
+  const { racine, dossier, etat } = await preparerEssai(t);
+  const controleur = new AbortController();
+  let appels = 0;
+  const avant = Date.now();
+  const code = await executer(dossier, racine, "inutilise", etat, controleur.signal, false, () => {}, {
+    ouvrirNavigateur: async () => ({ async close() {} }) as Browser,
+    lireRecherche: async () => assert.fail("Recherche déjà lue"),
+    lireProfil: async () => {
+      appels++;
+      setTimeout(() => controleur.abort(), 50);
+      throw new Incident("rate_limited", "profil", { statutHttp: 429, typeRequete: "fetch", retryApresMs: 120_000 });
+    },
+  });
+  assert.equal(code, 130);
+  assert.equal(appels, 1);
+  const sauvegarde = await lireEtat(dossier);
+  assert.ok(sauvegarde?.relance);
+  assert.equal(sauvegarde.relance.tentatives, 1);
+  assert.ok(Date.parse(sauvegarde.relance.prochaine) >= avant + 120_000);
+  assert.equal(sauvegarde.fiches[0].statut, "a_traiter");
+  assert.equal(sauvegarde.fiches[0].tentatives, undefined);
+});
+
+test("le plafond de six relances arrête le workflow sans nouvelle attente", async (t) => {
+  const { racine, dossier, etat } = await preparerEssai(t);
+  etat.relance = { tentatives: 6, prochaine: new Date(0).toISOString(), etape: "profil", rang: 1, numeroPage: 1 };
+  let appels = 0;
+  const code = await executer(dossier, racine, "inutilise", etat, new AbortController().signal, false, () => {}, {
+    ouvrirNavigateur: async () => ({ async close() {} }) as Browser,
+    lireRecherche: async () => assert.fail("Recherche déjà lue"),
+    lireProfil: async () => {
+      appels++;
+      throw new Incident("rate_limited", "profil", { statutHttp: 429, typeRequete: "xhr" });
+    },
+  });
+  assert.equal(code, 2);
+  assert.equal(appels, 1);
+  const sauvegarde = await lireEtat(dossier);
+  assert.equal(sauvegarde?.relance?.tentatives, 6);
+  assert.equal(sauvegarde?.fiches[0].statut, "a_traiter");
+});
+
 test("une fiche relancée une fois puis bloquée par HTTP 429 conserve les résultats et interdit la reprise", async (t) => {
   const { racine, dossier, etat } = await preparerEssai(t);
   const rangsAppeles: number[] = [];
@@ -63,10 +106,10 @@ test("une fiche relancée une fois puis bloquée par HTTP 429 conserve les résu
   const sauvegarde = await lireEtat(dossier);
   assert.equal(sauvegarde?.statut, "bloque");
   assert.equal(sauvegarde?.fiches[0].statut, "lue");
-  assert.equal(sauvegarde?.fiches[1].tentatives, 2);
+  assert.equal(sauvegarde?.fiches[1].tentatives, 1);
   assert.equal(sauvegarde?.fiches[2].tentatives, undefined);
   assert.deepEqual(sauvegarde?.incidents.map(({ code, tentativeFiche }) => [code, tentativeFiche]), [
-    ["temporarily_unavailable", 1], ["access_restricted", 2],
+    ["temporarily_unavailable", 1], ["access_restricted", 1],
   ]);
   assert.match(await readFile(join(dossier, "bilan.md"), "utf8"), /HTTP 429 \(fetch\)/);
   assert.match(await readFile(join(dossier, "bilan.html"), "utf8"), /HTTP 429 · fetch/);
@@ -78,9 +121,9 @@ test("une fiche relancée une fois puis bloquée par HTTP 429 conserve les résu
   assert.equal(suivi.statusCode, 200);
   const resume = suivi.json();
   assert.equal(resume.statut, "bloque");
-  assert.equal(resume.tentatives, 1);
-  assert.equal(resume.mesures.tentativesFiches, 3);
-  assert.equal(resume.mesures.relancesFiches, 1);
+  assert.equal(resume.tentatives, 2);
+  assert.equal(resume.mesures.tentativesFiches, 2);
+  assert.equal(resume.mesures.relancesFiches, 0);
   assert.equal(resume.dernierIncident.statutHttp, 429);
   assert.equal(resume.dernierIncident.typeRequete, "fetch");
   const resultat = await api.inject({ url: adresse + "/results" });
@@ -208,6 +251,7 @@ test("des expirations avant la fiche ne consomment pas ses tentatives techniques
 
 test("une fiche partielle reste durable si sa reprise est temporairement indisponible", async (t) => {
   const { racine, dossier, etat } = await preparerEssai(t);
+  etat.relance = { tentatives: 6, prochaine: new Date(0).toISOString(), etape: "profil", rang: 1, numeroPage: 1 };
   etat.fiches[0] = {
     cible: etat.fiches[0].cible, statut: "lue", tentatives: 1,
     profil: { nom: "Fiche partielle", intitule: null, localisation: null, employeurActuel: null },
@@ -228,6 +272,25 @@ test("une fiche partielle reste durable si sa reprise est temporairement indispo
   assert.equal(sauvegarde.fiches[0].tentatives, 1);
 });
 
+test("une erreur temporaire de sous-page conserve le profil partiel et sa rubrique", async (t) => {
+  const { racine, dossier, etat } = await preparerEssai(t);
+  etat.relance = { tentatives: 6, prochaine: new Date(0).toISOString(), etape: "profil", rang: 1, numeroPage: 1 };
+  await executer(dossier, racine, "inutilise", etat, new AbortController().signal, false, () => {}, {
+    ouvrirNavigateur: async () => ({ async close() {} }) as Browser,
+    lireRecherche: async () => assert.fail("Recherche déjà lue"),
+    lireProfil: async () => {
+      const incident = new Incident("temporarily_unavailable", "profil");
+      incident.profilPartiel = { nom: "Fiche", intitule: null, localisation: null, employeurActuel: null };
+      incident.rubriquesEnAttente = ["competences"];
+      throw incident;
+    },
+  });
+  const sauvegarde = await lireEtat(dossier);
+  const fiche = sauvegarde?.fiches[0];
+  assert.equal(fiche?.statut, "lue");
+  assert.deepEqual(fiche?.statut === "lue" ? fiche.rubriquesEnAttente : null, ["competences"]);
+});
+
 test("une reprise respecte le plafond enregistré et ignore les fiches durables", async (t) => {
   const { racine, dossier, etat } = await preparerEssai(t);
   etat.tentatives = 1;
@@ -246,7 +309,7 @@ test("une reprise respecte le plafond enregistré et ignore les fiches durables"
     lireRecherche: async () => assert.fail("La page déjà sauvegardée ne doit pas être relue."),
     lireProfil: async (_navigateur, cible) => {
       rangsAppeles.push(cible.rang);
-      throw new Incident("temporarily_unavailable", "profil");
+      throw new Incident("unavailable", "profil");
     },
   });
   assert.equal(code, 2);
@@ -257,7 +320,7 @@ test("une reprise respecte le plafond enregistré et ignore les fiches durables"
     ["indisponible", 2], ["indisponible", 2], ["lue", 1],
   ]);
   assert.deepEqual(sauvegarde?.incidents.map(({ code, tentativeFiche }) => [code, tentativeFiche]), [
-    ["temporarily_unavailable", 2], ["attempts_exhausted", 2],
+    ["unavailable", 2], ["attempts_exhausted", 2],
   ]);
 });
 
@@ -271,22 +334,25 @@ test("un 429 XHR en recherche arrête avant tout traitement de fiche", async (t)
     close: async () => {},
   }) as unknown as Page;
   const navigateurLocal = { async newPage() { return onglet; }, async close() {} } as Browser;
-  const resultat = await executer(dossier, racine, "executable-inutilise", etat, new AbortController().signal, false, () => {}, {
+  const controleur = new AbortController();
+  const resultat = await executer(dossier, racine, "executable-inutilise", etat, controleur.signal, false, () => {}, {
     ouvrirNavigateur: async () => navigateurLocal,
     lireRecherche: async (_page, numeroPage) => {
       assert.equal(numeroPage, 1);
       reponses.emit("response", {
         status: () => 429,
+        headers: () => ({}),
         url: () => "https://www.linkedin.com/__fixture_locale",
         request: () => ({ resourceType: () => "xhr", frame: () => cadrePrincipal }),
       });
+      setTimeout(() => controleur.abort(), 50);
       return { numeroPage, liens: [], doublonsCartes: 0, pageSuivanteProposee: false, aucunResultatAffiche: true };
     },
     lireProfil: async () => assert.fail("Aucune fiche ne doit être ouverte après la limitation."),
   });
-  assert.equal(resultat, 2);
+  assert.equal(resultat, 130);
   const sauvegarde = await lireEtat(dossier);
-  assert.equal(sauvegarde?.statut, "bloque");
+  assert.equal(sauvegarde?.statut, "echec");
   assert.equal(sauvegarde?.recherche, null);
   assert.deepEqual(sauvegarde?.fiches, []);
   assert.ok(sauvegarde?.incidents[0]);
@@ -404,6 +470,7 @@ test("transmet le même identifiant et sert un JSON vide sans moteur navigateur"
     actualiseLe: etat.actualiseLe,
     dureeMs: etat.dureeMs,
     tentatives: etat.tentatives,
+    relance: null,
     mesures: compteur(etat),
     dernierIncident: null,
   };

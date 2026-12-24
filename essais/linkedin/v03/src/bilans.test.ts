@@ -8,6 +8,22 @@ import { fusionnerPages, MAX_FICHES_PAR_PAGE, PAGES_RECHERCHE } from "./contrat.
 import type { MesureSousPageProfil, NombrePages, RecherchePage } from "./contrat.ts";
 import { compteur, ecrireBilan, lireEtat, nouvelEtat, regenererBilans, resultatsPour, sauverEtat } from "./stockage.ts";
 
+test("le diagnostic de sélecteur reste lisible et visible dans les résultats et le bilan", async () => {
+  const dossier = await mkdtemp(join(await realpath(tmpdir()), "captain-data-diagnostic-"));
+  const etat = nouvelEtat(1);
+  etat.incidents.push({ code: "selector_mismatch", etape: "recherche", rang: null,
+    numeroPage: 1, date: new Date().toISOString(), diagnosticSelecteur: "pagination_transition" });
+  try {
+    await sauverEtat(dossier, etat);
+    const relu = await lireEtat(dossier);
+    assert.ok(relu);
+    assert.equal(resultatsPour(relu).incidents[0].diagnosticSelecteur, "pagination_transition");
+    assert.match(bilanHtml("run-01", relu, compteur(relu), []), /pagination_transition/);
+  } finally {
+    await rm(dossier, { recursive: true, force: true });
+  }
+});
+
 test("compare les taux globaux et communs sans exposer les fiches ni assimiler un champ non mesuré à zéro", () => {
   const fiche = (slug: string, employeurActuel: string | null, ville?: string | null) => ({
     cible: { rang: 1, urlProfil: `https://www.linkedin.com/in/${slug}/` },
@@ -182,6 +198,12 @@ test("les sous-pages sont mesurées et la projection JSON sépare zone et lieu d
     const html = bilanHtml("run-01", relu, mesures, []);
     assert.match(html, /Couverture des sous-pages/);
     assert.match(html, /id="bilan-sous-pages"/);
+    assert.match(html, /aria-label="Sections du bilan"/);
+    assert.match(html, /href="#provenance"/);
+    assert.match(html, /id="provenance"/);
+    assert.match(html, /href="#couverture-sous-pages"/);
+    assert.match(html, /id="couverture-sous-pages"/);
+    assert.match(html, /etat-sous-page etat-partielle/);
     assert.match(html, /274 ms/);
     assert.match(html, /1 → 2 \(\+1\)/);
     assert.match(html, /2 → 4 \(\+2\)/);
@@ -244,7 +266,9 @@ test("le tableau des profils échappe le texte et exige des liens canoniques", (
   assert.ok(html.includes("<li>École &amp; institut · Master</li>"));
   assert.match(html, /scope="row">Formations détaillées<\/th><td>1 \/ 1<\/td>/);
   assert.match(html, /scope="row">Compétences visibles<\/th><td>0 \/ 1<\/td>/);
-  assert.doesNotMatch(html, /<script>|href="https:\/\/example\.test|href="https:\/\/www\.linkedin\.com\/company\/|en-attente/);
+  assert.doesNotMatch(html, /<script>exemple|href="https:\/\/example\.test|href="https:\/\/www\.linkedin\.com\/company\/|en-attente/);
+  assert.match(html, /id="filtre-profils"/);
+  assert.match(html, /aria-sort/);
 });
 
 test("l’état durable peut relire dix pages de profils enrichis et reste borné", async () => {

@@ -7,8 +7,9 @@ import { creerApi } from "./api.ts";
 import { Incident, urlRecherchePage } from "./contrat.ts";
 import { navigateurChoisi } from "./installation.ts";
 import type { Browser, Page } from "puppeteer-core";
-import { completerProfil, lienSousPageValide, lireRecherche, lireRenduProfil, ouvrirNavigateur, surveiller429 } from "./navigateur.ts";
+import { completerProfil, lienSousPageValide, lireProfil, lireRecherche, lireRenduProfil, ouvrirNavigateur, surveiller429 } from "./navigateur.ts";
 import { creerServiceWorkflows } from "./service-workflows.ts";
+import { navigation } from "./navigation-commune.ts";
 
 async function lireEntetePage(page: Page) {
   return (await page.evaluate(lireRenduProfil)).profil;
@@ -37,6 +38,99 @@ async function avecNavigateurLocal<T>(verifier: (navigateur: Browser) => Promise
     await supprimerProfilTemporaire(profilTemporaire, racineTemporaire);
   }
 }
+
+for (const [annonce, statut] of [[30, "lue"], [31, "partielle"]] as const) test(`lit les compétences chargées au-delà de deux défilements (${statut})`, { timeout: 60_000 }, () =>
+  avecNavigateurLocal(async (navigateur) => {
+    const profil = "https://www.linkedin.com/in/profil-local/";
+    const page = await navigateur.newPage();
+    await page.setRequestInterception(true);
+    page.on("request", (requete) => {
+      if (requete.isInterceptResolutionHandled()) return;
+      const url = requete.url();
+      if (url !== profil && url !== profil + "details/skills/") {
+        void requete.abort().catch(() => undefined);
+        return;
+      }
+      const contenu = url === profil
+        ? `<main><section><h1>Profil local</h1></section><section><h2>Compétences (${annonce})</h2><a href="${profil}details/skills/">Voir les ${annonce} compétences</a></section></main>`
+        : `<main><section><p>Compétences</p><div id="liste"></div></section></main>
+          <script>
+            let nombre = 0;
+            function ajouter() {
+              if (nombre >= 30) return;
+              for (let i = 0; i < 10; i++) {
+                const ligne = document.createElement('p');
+                ligne.textContent = 'Compétence ' + (++nombre);
+                ligne.style.height = '180px';
+                document.querySelector('#liste').append(ligne);
+              }
+            }
+            ajouter();
+            window.addEventListener('scroll', () => {
+              if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 200) ajouter();
+            });
+          </script>`;
+      void requete.respond({ status: 200, contentType: "text/html; charset=utf-8", body: "<!doctype html>" + contenu }).catch(() => undefined);
+    });
+    await page.goto(profil);
+    const liensInitiaux = (await page.evaluate(lireRenduProfil)).liens;
+    assert.equal(liensInitiaux?.skills.url, profil + "details/skills/", await page.evaluate(() => document.body.innerText));
+    const navigateurFixture = new Proxy(navigateur, {
+      get(cible, propriete) {
+        if (propriete === "newPage") return async () => page;
+        return Reflect.get(cible, propriete, cible);
+      },
+    });
+    const resultat = await lireProfil(navigateurFixture, { numeroPage: 1, rang: 1, urlProfil: profil });
+    assert.equal(resultat.competences?.length, 30, JSON.stringify(resultat.lectureDetail));
+    assert.equal(resultat.lectureDetail?.competences.statut, statut);
+  }),
+);
+
+test("une sous-page temporairement indisponible conserve le profil pour reprise", { timeout: 60_000 }, () =>
+  avecNavigateurLocal(async (navigateur) => {
+    const profil = "https://www.linkedin.com/in/profil-local/";
+    const page = await navigateur.newPage();
+    await page.setRequestInterception(true);
+    page.on("request", (requete) => {
+      if (requete.isInterceptResolutionHandled()) return;
+      const url = requete.url();
+      if (url === profil) {
+        void requete.respond({ status: 200, contentType: "text/html; charset=utf-8", body: `<main><section><h1>Profil local</h1></section><section><h2>Compétences (30)</h2><a href="${profil}details/skills/">Voir les 30 compétences</a></section></main>` }).catch(() => undefined);
+      } else if (url === profil + "details/skills/") {
+        void requete.respond({ status: 503, contentType: "text/html; charset=utf-8", body: "<main>Temporairement indisponible</main>" }).catch(() => undefined);
+      } else {
+        void requete.abort().catch(() => undefined);
+      }
+    });
+    const navigateurFixture = new Proxy(navigateur, {
+      get(cible, propriete) {
+        if (propriete === "newPage") return async () => page;
+        return Reflect.get(cible, propriete, cible);
+      },
+    });
+    await assert.rejects(lireProfil(navigateurFixture, { numeroPage: 1, rang: 1, urlProfil: profil }), (erreur: unknown) =>
+      erreur instanceof Incident && erreur.code === "temporarily_unavailable"
+        && erreur.profilPartiel?.nom === "Profil local" && erreur.rubriquesEnAttente?.includes("competences") === true);
+  }),
+);
+
+test("les erreurs temporaires de recherche restent relançables", { timeout: 60_000 }, () =>
+  avecNavigateurLocal(async (navigateur) => {
+    for (const statut of [502, 503, 504]) {
+      const page = await navigateur.newPage();
+      await page.setRequestInterception(true);
+      page.on("request", (requete) => {
+        if (!requete.isInterceptResolutionHandled()) {
+          void requete.respond({ status: statut, contentType: "text/html", body: "<main>Indisponible</main>" }).catch(() => undefined);
+        }
+      });
+      await assert.rejects(navigation(page, urlRecherchePage(1), "recherche", false), (erreur: unknown) =>
+        erreur instanceof Incident && erreur.code === "temporarily_unavailable" && erreur.etape === "recherche");
+      await page.close();
+    }
+  }),
+);
 
 test("rouvre la page 9 consignée puis suit le bouton Page 10 et lit sa liste sémantique", { timeout: 60_000 }, () =>
   avecNavigateurLocal(async (navigateur) => {
@@ -176,7 +270,7 @@ test("Chrome arrête l’onglet sur un vrai 429 Fetch, XHR ou document de l’or
         verifierAutreOrigine();
         assert.throws(verifier, (erreur: unknown) => erreur instanceof Incident
           && erreur.etape === etape
-          && erreur.code === "access_restricted"
+          && erreur.code === "rate_limited"
           && erreur.limitationHttp?.statutHttp === 429
           && erreur.limitationHttp.typeRequete === typeRequete);
       }
@@ -353,6 +447,10 @@ test("le lecteur reconnaît la carte profil et ignore les titres visibles hors d
     assert.equal(sansMauvaiseAssociation?.urlEmployeurActuel, null);
     assert.equal(sansMauvaiseAssociation?.degreRelation, null);
 
+    await page.setContent(`<title>Mathieu Flamant | LinkedIn</title><main><section><a><h2>Mathieu (Mat) Flamant</h2></a></section></main>`);
+    assert.equal((await lireEntetePage(page))?.nom, "Mathieu (Mat) Flamant");
+    await page.setContent(`<title>Mathieu Flamant | LinkedIn</title><main><section><h2>Mathieu (Mat) Flamant</h2><h2>Mathieu Flamant</h2></section></main>`);
+    assert.equal(await lireEntetePage(page), null);
     await page.setContent(`<title>Une autre section | LinkedIn</title><main>
       <h2>Une autre section</h2>
       <section data-view-name="profile-top-card"><h2>Activité</h2></section>

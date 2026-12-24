@@ -6,6 +6,30 @@ import { PROFIL, VERSION } from "./installation.ts";
 import { executer } from "./parcours.ts";
 import { compteur, dossierLocal, ecrireBilan, ErreurTailleEtat, incidentPour, lireEtat, nouvelEtat, resultatsPour, sauverEtat, verrouiller } from "./stockage.ts";
 
+async function enregistrerEchec(erreur: unknown, dossier: string, verifierVerrou: () => void): Promise<void> {
+  const code = (erreur as NodeJS.ErrnoException | undefined)?.code;
+  if (erreur instanceof ErreurTailleEtat) {
+    console.error(erreur.message);
+  } else if (typeof code === "string" && /^[A-Z][A-Z0-9_]{1,39}$/.test(code)) {
+    console.error("Échec du traitement (" + code + ").");
+  }
+  // Une erreur de stockage peut elle-même empêcher l'écriture. Le dernier point reste exploitable.
+  try {
+    verifierVerrou();
+    const dernierPoint = await lireEtat(dossier);
+    if (dernierPoint?.statut !== "en_cours") return;
+    dernierPoint.statut = compteur(dernierPoint).fichesLues > 0 ? "partiel" : "echec";
+    dernierPoint.actualiseLe = new Date().toISOString();
+    dernierPoint.incidents.push({
+      code: "execution_error", etape: "navigateur", rang: null, date: dernierPoint.actualiseLe,
+    });
+    await sauverEtat(dossier, dernierPoint, verifierVerrou);
+    await ecrireBilan(dossier, dernierPoint);
+  } catch {
+    console.error("Échec du traitement ou de l’écriture de l’état.");
+  }
+}
+
 export class ErreurWorkflow extends Error {
   readonly statut: number;
   readonly code: string;
@@ -26,6 +50,7 @@ function resumer(etat: Etat, actif: boolean) {
     actualiseLe: etat.actualiseLe,
     dureeMs: etat.dureeMs,
     tentatives: etat.tentatives,
+    relance: etat.relance ?? null,
     mesures: compteur(etat),
     dernierIncident: incident ? incidentPour(incident) : null,
   };
@@ -80,7 +105,7 @@ export function creerServiceWorkflows(executable?: string, racine = VERSION): Se
     if (ancien?.etat.statut === "termine") {
       throw new ErreurWorkflow(409, "workflow_termine", "Cet essai est terminé.");
     }
-    if (ancien?.etat.statut === "bloque" && ancien.etat.incidents.at(-1)?.code === "access_restricted") {
+    if (ancien?.etat.statut === "bloque" && ["access_restricted", "rate_limited"].includes(ancien.etat.incidents.at(-1)?.code ?? "")) {
       throw new ErreurWorkflow(409, "acces_restreint", "Cet essai s’est arrêté sur une restriction d’accès.");
     }
     try {
@@ -121,7 +146,7 @@ export function creerServiceWorkflows(executable?: string, racine = VERSION): Se
       if (etat.statut === "termine") {
         throw new ErreurWorkflow(409, "workflow_termine", "Cet essai est terminé.");
       }
-      if (etat.statut === "bloque" && etat.incidents.at(-1)?.code === "access_restricted") {
+      if (etat.statut === "bloque" && ["access_restricted", "rate_limited"].includes(etat.incidents.at(-1)?.code ?? "")) {
         throw new ErreurWorkflow(409, "acces_restreint", "Cet essai s’est arrêté sur une restriction d’accès.");
       }
       if (fermeture) throw new ErreurWorkflow(503, "collecte_desactivee", "Le serveur est en cours de fermeture.");
@@ -137,29 +162,7 @@ export function creerServiceWorkflows(executable?: string, racine = VERSION): Se
       if (fermeture) interruption.abort();
       const fin = executer(dossier, PROFIL, executable, etat, interruption.signal, arreterApresPremiere, verifierVerrou)
         .then(() => undefined)
-        .catch(async (erreur: unknown) => {
-          const code = (erreur as NodeJS.ErrnoException | undefined)?.code;
-          if (erreur instanceof ErreurTailleEtat) {
-            console.error(erreur.message);
-          } else if (typeof code === "string" && /^[A-Z][A-Z0-9_]{1,39}$/.test(code)) {
-            console.error("Échec du traitement (" + code + ").");
-          }
-          // Une erreur de stockage peut elle-même empêcher l'écriture. Le dernier point reste exploitable.
-          try {
-            verifierVerrou();
-            const dernierPoint = await lireEtat(dossier);
-            if (dernierPoint?.statut !== "en_cours") return;
-            dernierPoint.statut = compteur(dernierPoint).fichesLues > 0 ? "partiel" : "echec";
-            dernierPoint.actualiseLe = new Date().toISOString();
-            dernierPoint.incidents.push({
-              code: "execution_error", etape: "navigateur", rang: null, date: dernierPoint.actualiseLe,
-            });
-            await sauverEtat(dossier, dernierPoint, verifierVerrou);
-            await ecrireBilan(dossier, dernierPoint);
-          } catch {
-            console.error("Échec du traitement ou de l’écriture de l’état.");
-          }
-        })
+        .catch((erreur: unknown) => enregistrerEchec(erreur, dossier, verifierVerrou))
         .finally(async () => {
           await liberer().catch(() => console.error("Le verrou d’exécution n’a pas pu être libéré immédiatement."));
           actifs.delete(etat.identifiant);

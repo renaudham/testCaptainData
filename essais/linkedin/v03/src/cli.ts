@@ -109,7 +109,7 @@ async function principal(): Promise<number> {
         if (commande === "reprendre" && (!precedent || options.values.id !== precedent.identifiant)) {
           throw new Error("La reprise exige l’identifiant exact donné par statut pour ce dossier.");
         }
-        if (precedent?.statut === "bloque" && precedent.incidents.at(-1)?.code === "access_restricted") {
+        if (precedent?.statut === "bloque" && ["access_restricted", "rate_limited"].includes(precedent.incidents.at(-1)?.code ?? "")) {
           throw new Error("Cet essai s’est arrêté sur une restriction d’accès.");
         }
         const etat = precedent ?? nouvelEtat(pages);

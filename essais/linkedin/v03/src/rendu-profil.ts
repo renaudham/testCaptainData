@@ -128,9 +128,14 @@ export function lireRenduProfil(rubrique?: RubriqueProfil, cliquer = false): Ren
   const titreOnglet = /^(?:\(\d+\)\s*)?(.+?)\s*\|\s*LinkedIn\s*$/i.exec(document.title)?.[1]
     ?.replace(/\s+/g, " ").trim();
   // Certains rendus ont le même en-tête visible sans les attributs de la carte.
-  const titreConcordant = titreOnglet
-    ? [...((carte ?? principal)?.querySelectorAll("h2") ?? [])].find((element) => texte(element) === titreOnglet)
-    : undefined;
+  const normaliserNom = (valeur: string) => valeur.replace(/\s*\([^()]*\)\s*/g, " ").replace(/\s+/g, " ").trim().toLocaleLowerCase();
+  const titresConcordants = titreOnglet
+    ? [...((carte ?? principal)?.querySelectorAll("h2") ?? [])].filter((element) => {
+      const nomAffiche = texte(element);
+      return nomAffiche && normaliserNom(nomAffiche) === normaliserNom(titreOnglet);
+    })
+    : [];
+  const titreConcordant = titresConcordants.length === 1 ? titresConcordants[0] : undefined;
   const titre = titres.find((element) => texte(element)) ?? titreConcordant;
   const nom = texte(titre);
   if (!titre || !nom) return { profil: null };

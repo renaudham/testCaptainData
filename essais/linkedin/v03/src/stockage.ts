@@ -1,3 +1,5 @@
+import { compteur } from "./resultats.ts";
+export { compteur, incidentPour, resultatsPour } from "./resultats.ts";
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, open, readdir, readFile, rename, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
@@ -5,11 +7,8 @@ import { setTimeout as pause } from "node:timers/promises";
 import verrou from "proper-lockfile";
 import { bilanHtml, comparaisonHtml, comparaisonMarkdown, FICHIERS_BILAN } from "./bilans-html.ts";
 import type { LigneComparaison } from "./bilans-html.ts";
-import {
-  pagesDemandees, pagesLues, REQUETE, requetePour, urlRecherchePage,
-} from "./contrat.ts";
-import type { Etat, IncidentConsigne, MesureSousPageProfil, NombrePages } from "./contrat.ts";
-import { mesurerEnrichissement } from "./enrichissement.ts";
+import { requetePour } from "./contrat.ts";
+import type { Etat, NombrePages } from "./contrat.ts";
 import { etatValide } from "./validation-etat.ts";
 
 // Pour 200 profils, les deux budgets de 12 Kio d’ajout par rubrique représentent
@@ -126,94 +125,6 @@ export async function sauverEtat(dossier: string, etat: Etat, verifierVerrou?: (
   await fichierAtomique(dossier, "etat.json", contenu, verifierVerrou);
 }
 
-export function compteur(etat: Etat) {
-  return {
-    pagesDemandees: pagesDemandees(etat),
-    pagesLues: pagesLues(etat),
-    liensDistincts: etat.recherche?.liensDistincts ?? null,
-    doublonsCartes: etat.recherche?.doublonsCartes ?? null,
-    doublonsEntrePages: etat.recherche ? etat.recherche.doublonsEntrePages ?? 0 : null,
-    fichesSelectionnees: etat.fiches.length,
-    fichesLues: etat.fiches.filter((fiche) => fiche.statut === "lue").length,
-    fichesIndisponibles: etat.fiches.filter((fiche) => fiche.statut === "indisponible").length,
-    fichesRestantes: etat.fiches.filter((fiche) => fiche.statut === "a_traiter").length,
-    tentativesFiches: etat.fiches.reduce((total, fiche) => total + (fiche.tentatives ?? 0), 0),
-    relancesFiches: etat.fiches.reduce((total, fiche) => total + Math.max(0, (fiche.tentatives ?? 0) - 1), 0),
-    enrichissement: mesurerEnrichissement(etat.fiches),
-  };
-}
-
-export function incidentPour({ date, code, etape, rang, numeroPage, statutHttp, typeRequete, tentativeFiche }: IncidentConsigne) {
-  return { date, code, etape, rang, numeroPage, statutHttp, typeRequete, tentativeFiche };
-}
-
-function mesureSousPagePour({
-  statut, dureeMs, entreesAvant, entreesApres, champsAjoutes, doublonsEcartes, totalAnnonce, motifPartiel,
-}: MesureSousPageProfil): MesureSousPageProfil {
-  return { statut, dureeMs, entreesAvant, entreesApres, champsAjoutes, doublonsEcartes, totalAnnonce,
-    ...(motifPartiel ? { motifPartiel } : {}) };
-}
-
-export function resultatsPour(etat: Etat) {
-  const mesures = compteur(etat);
-  const details = etat.fiches.flatMap((fiche) => {
-    if (fiche.statut !== "lue") return [];
-    const numeroPage = fiche.cible.numeroPage ?? 1;
-    const lectureDetail = fiche.profil.lectureDetail;
-    return [{
-      provenance: {
-        motCle: REQUETE.motCle,
-        urlRecherche: urlRecherchePage(numeroPage),
-        numeroPage,
-        rang: fiche.cible.rang,
-        urlProfil: fiche.cible.urlProfil,
-      },
-      nom: fiche.profil.nom,
-      rubriquesEnAttente: fiche.rubriquesEnAttente ?? [],
-      intitule: fiche.profil.intitule,
-      employeurActuel: fiche.profil.employeurActuel,
-      localisation: fiche.profil.localisation,
-      urlEmployeurActuel: fiche.profil.urlEmployeurActuel ?? null,
-      posteActuel: fiche.profil.posteActuel ?? null,
-      formation: fiche.profil.formation ?? null,
-      aPropos: fiche.profil.aPropos ?? null,
-      degreRelation: fiche.profil.degreRelation ?? null,
-      ville: fiche.profil.ville ?? null,
-      region: fiche.profil.region ?? null,
-      pays: fiche.profil.pays ?? null,
-      zoneLocalisation: fiche.profil.zoneLocalisation ?? null,
-      experiences: fiche.profil.experiences?.map(({ poste, employeur, periode, lieuTravail, typeContrat, description }) => ({
-        poste, employeur, periode,
-        ...(lieuTravail !== undefined ? { lieuTravail } : {}),
-        ...(typeContrat !== undefined ? { typeContrat } : {}),
-        ...(description !== undefined ? { description } : {}),
-      })) ?? null,
-      formations: fiche.profil.formations?.map(({ etablissement, diplomeDomaine, periode }) => ({
-        etablissement, diplomeDomaine, periode,
-      })) ?? null,
-      competences: fiche.profil.competences ?? null,
-      lectureDetail: lectureDetail ? {
-        ficheMs: lectureDetail.ficheMs,
-        experiences: mesureSousPagePour(lectureDetail.experiences),
-        competences: mesureSousPagePour(lectureDetail.competences),
-      } : null,
-    }];
-  });
-  return {
-    identifiant: etat.identifiant,
-    statut: etat.statut,
-    actualiseLe: etat.actualiseLe,
-    requete: etat.requete,
-    pageSuivanteProposee: etat.recherche?.pageSuivanteProposee ?? null,
-    aucunResultatAffiche: etat.recherche?.aucunResultatAffiche ?? null,
-    dureeMs: etat.dureeMs,
-    tentatives: etat.tentatives,
-    mesures,
-    details,
-    incidents: etat.incidents.map(incidentPour),
-  };
-}
-
 export async function ecrireBilan(dossier: string, etat: Etat): Promise<void> {
   const mesures = compteur(etat);
   const archives = await fichiersBilan(dossier);
@@ -239,8 +150,9 @@ export async function ecrireBilan(dossier: string, etat: Etat): Promise<void> {
     "",
     "## Incidents",
     "",
-    ...etat.incidents.map(({ date, code, etape, rang, numeroPage, statutHttp, typeRequete, tentativeFiche }) =>
+    ...etat.incidents.map(({ date, code, etape, rang, numeroPage, statutHttp, typeRequete, tentativeFiche, diagnosticSelecteur }) =>
       ["- " + date, etape, numeroPage ? "page " + numeroPage : "", rang ? "rang " + rang : "", code,
+        diagnosticSelecteur ?? "",
         statutHttp ? "HTTP " + statutHttp + " (" + typeRequete + ")" : "",
         tentativeFiche ? "tentative de fiche " + tentativeFiche : ""].filter(Boolean).join(" · ")),
     ...(etat.incidents.length === 0 ? ["- Aucun incident consigné"] : []),

@@ -54,7 +54,7 @@ ul.notice{padding-left:34px}
     <a href="docs/agentic/kit-ia.html">Vérifier le kit de travail</a>
   </div>
 </nav><header class="topbar"><a href="essais/linkedin/v03/bilans.html">Comparatif des exécutions</a><a href="#revisions">Révisions</a></header>
-<main><nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane">Dossier principal</div><details open><summary>Dossier</summary><ul><li><a href="index.html" aria-current="page">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><a href="essais/linkedin/v03/bilans.html">Historique des essais</a></li><li><a href="essais/linkedin/v03/comparaison-run-12.html">Comparaison runs 12 et 13</a></li><li><a href="essais/linkedin/v03/comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></details><details><summary>Documents</summary><ul><li><a href="docs/poc/Mode-emploi-Postman.html">Postman</a></li><li><a href="docs/poc/Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="docs/poc/Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="docs/poc/Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="docs/poc/Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="docs/poc/Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="docs/poc/Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="docs/agentic/index.html">État du kit</a></li><li><a href="docs/agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav><section class="hero">
+<main><section class="hero">
   <div class="eyebrow">Captain Data · Dossier privé de Renaud</div>
   <h1>Dossier du test technique</h1>
   <aside class="access-callout" aria-labelledby="access-scope">
@@ -62,6 +62,22 @@ ul.notice{padding-left:34px}
     <p>Le test utilise LinkedIn Premium Career. Le bilan couvre les profils et les champs que la recherche CTO affiche dans la session de Renaud.</p>
     <p>Sales Navigator propose plus de 50 filtres avancés, notamment par fonction, ancienneté et entreprise. <a href="https://business.linkedin.com/sell/sales-navigator/advanced-search-filters">Consulter les filtres officiels</a></p>
   </aside>
+</section>
+<section id="demarrer">
+  <h2>Commencer ici</h2>
+  <p>Le projet lance une recherche de profils LinkedIn, lit les fiches trouvées et restitue les résultats par une API locale.</p>
+  <div class="grid">
+    <article><h3>1 · Trouver le code</h3><p>La source active est dans <code>essais/linkedin/v03/</code>. Les autres dossiers conservent les étapes précédentes.</p></article>
+    <article><h3>2 · Lancer le serveur</h3><p>Avec Node.js 24 et Chrome installés, ouvre un terminal dans <code>essais/linkedin/v03/</code>, puis lance <code>npm ci</code>. Le guide détaille la configuration de Chrome, le démarrage et les requêtes Postman.</p><a class="bilan-cta" href="docs/poc/Mode-emploi-Postman.html">Ouvrir le guide de lancement</a></article>
+    <article><h3>3 · Consulter les résultats</h3><p>Le suivi et le JSON sont accessibles par l’API. Chaque exécution conserve aussi un bilan HTML et un état de reprise dans son dossier <code>run-NN/</code>.</p><a href="essais/linkedin/v03/bilans.html">Voir l’historique des essais</a></article>
+  </div>
+</section>
+<section id="dernier-run">
+  <h2>Dernier essai · run 17</h2>
+  <p><strong>10 pages et 97 profils lus sur 97</strong> en 13 min 42 s cumulées. Le workflow a nécessité des reprises après des incidents de pagination et de lecture de profil. Le résultat indique 86 profils avec compétences.</p>
+  <a class="bilan-cta" href="essais/linkedin/v03/run-17/bilan.html">Ouvrir le bilan du run 17</a>
+  <p><a href="essais/linkedin/v03/bilans.html">Comparer toutes les exécutions</a> · Le JSON du run est accessible par l’API depuis son identifiant indiqué dans le bilan.</p>
+  <p>Ces résultats contiennent des données personnelles et restent sur le poste où ils ont été produits. Ils ne sont pas inclus dans le dépôt GitHub. Après clonage, lance un essai pour créer tes propres bilans locaux. Le run 17 historique n’est pas fourni.</p>
 </section>
 <section id="parcours"><h2>01 · Deux parcours de recherche distincts</h2>
 <div class="grid"><article><h3>Profils · demande de Captain Data</h3><p class="flow">Recherche de personnes → pages de résultats → fiches de profils → JSON</p><p>Exemple « CTO ». Chaque fiche doit provenir de la liste de résultats.</p></article>
@@ -426,7 +442,7 @@ ul.notice{padding-left:34px}
 <tbody>
 <tr><th scope="row">Contenu ajouté par JavaScript</th><td><ul><li>Le rendu Puppeteer a été vérifié sur cinq pages.</li><li>HTML initial · optimisation différée. Vérifier la présence des champs avant toute comparaison.</li></ul></td></tr>
 <tr><th scope="row">Connexion exigée en cours d’essai ou pagination limitée</th><td><ul><li>Noter les pages accessibles. Vérifier si l’accès approuvé couvre recherche et fiches.</li><li>Si l’accès expire après l’ouverture de session, conserver l’état et consigner <code>auth_required</code>.</li></ul></td></tr>
-<tr><th scope="row">HTTP 429, refus ou CAPTCHA</th><td>Arrêter la collecte et conserver les fiches lues. L’état et les bilans consignent un <code>429</code> détecté sur le document principal ou par Fetch/XHR sur l’origine suivie. <a href="docs/poc/Pistes-Test-Captain-Data.html#risque-429">Signaux surveillés et limites de détection</a></td></tr>
+<tr><th scope="row">HTTP 429, refus ou CAPTCHA</th><td>Un <code>429</code> détecté met la collecte en attente et peut déclencher une relance espacée. Les fiches lues restent conservées. Une restriction ou un CAPTCHA reconnu bloque le workflow. <a href="docs/poc/Mode-emploi-Postman.html#relances">Fonctionnement des relances</a></td></tr>
 <tr><th scope="row">Champs absents ou mise en page variable</th><td>Comparer à la fiche visible. Corriger une lecture erronée ou signaler un champ indisponible.</td></tr>
 <tr><th scope="row">Doublons ou fiches indisponibles</th><td>Regrouper les doublons en gardant les pages d’origine. Signaler les fiches manquantes dans la réponse partielle.</td></tr>
 </tbody></table>
@@ -454,13 +470,13 @@ ul.notice{padding-left:34px}
   <li>Source active · faire évoluer <code>essais/linkedin/v03/</code> tant que l’approche Node.js, Postman et Puppeteer reste la même. Réserver un nouveau dossier à une piste qui diverge réellement.</li>
   <li>Preuve du code exécuté · relever son empreinte ou sa référence immuable au moment de l’essai, ainsi que l’échantillon autorisé. Si nécessaire, conserver une copie expurgée des sources et du verrou. Exclure les secrets et les dépendances installées.</li>
   <li>Nouvelle exécution · nouvel identifiant et dossier de répétition distinct, par exemple <code>run-02</code>. Consigner le résultat et l’empreinte du code dans le bilan.</li>
-  <li>Relance automatique après interruption · même identifiant de workflow, mêmes critères et même journal dans le dossier du <code>run</code> en cours. Conserver les preuves d’interruption et de reprise.</li>
+  <li>Après redémarrage du serveur · utiliser <code>POST /resume</code> avec le même identifiant. Le point enregistré et les délais de relance sont conservés.</li>
 </ul>
 <h3>Dossier local du premier essai P01</h3>
 <p>Le code et le guide de lancement se trouvent dans le projet. Le premier essai a été exécuté depuis le dossier v03 du projet.</p>
 <ul>
   <li><code>essais/linkedin/v03/</code> dans le projet · source et fiche actives. Associer au bilan la commande, la configuration non sensible et la référence du code exécuté. <a href="docs/poc/fiche-essai.md">Modèle de fiche</a></li>
-  <li><code>essais/linkedin/v03/run-NN/</code> contient le JSON des résultats, l’état de reprise et les bilans HTML et Markdown. Consigner les écarts, les erreurs, la durée de l’exécution et le temps humain. Garder les essais en échec.</li>
+  <li><code>essais/linkedin/v03/run-NN/</code> contient l’état de reprise et les bilans HTML et Markdown. L’API restitue le JSON des résultats à partir de cet état. Consigner aussi les écarts et le temps humain.</li>
   <li><code>captures/</code> dans le dossier de la répétition · preuves visuelles anonymisées si utiles. Conserver les JSON contenant des données réelles dans un espace local privé hors dépôt, selon les droits d’usage. Partager uniquement des preuves expurgées.</li>
 </ul></div></details></section>
 <section id="comparaison"><h2>11 · Conclure et comparer si nécessaire</h2>
@@ -489,6 +505,7 @@ ul.notice{padding-left:34px}
   </ul>
   <p>Historique de conception. Aucune version de code à ce stade.</p>
 </details></section>
+<nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane">Dossier principal</div><details open><summary>Dossier</summary><ul><li><a href="index.html" aria-current="page">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><a href="essais/linkedin/v03/bilans.html">Historique des essais</a></li><li><a href="essais/linkedin/v03/comparaison-run-12.html">Comparaison runs 12 et 13</a></li><li><a href="essais/linkedin/v03/comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></details><details><summary>Documents</summary><ul><li><a href="docs/poc/Mode-emploi-Postman.html">Postman</a></li><li><a href="docs/poc/Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="docs/poc/Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="docs/poc/Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="docs/poc/Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="docs/poc/Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="docs/poc/Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="docs/agentic/index.html">État du kit</a></li><li><a href="docs/agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav>
 <section id="docs"><h2>12 · Documents de référence</h2>
   <ul>
     <li><a href="docs/poc/Mode-emploi-Postman.html">Mode d’emploi Postman v03</a></li>

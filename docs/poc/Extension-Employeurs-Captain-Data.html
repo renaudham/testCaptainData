@@ -44,6 +44,8 @@
     <a href="#json-attendu">JSON attendu</a>
     <a href="#dedoublonnage">Dédoublonnage</a>
     <a href="#donnees">Données de société</a>
+    <a href="#observation">Champs observés</a>
+    <a href="#restitution">Restitution et validation</a>
     <a href="#chiffrage">Mesures</a>
   </nav>
   <section id="perimetre">
@@ -54,7 +56,7 @@
   </section>
   <section id="essai-cinq-societes">
     <h2>Premier essai sur cinq sociétés</h2>
-    <p class="notice"><b>Protocole préparé.</b> Les noms et les liens ci-dessous viennent des profils lus dans le run 12. Les fiches société restent à consulter après accord sur l’essai.</p>
+    <p class="notice"><b>Protocole préparé.</b> Les noms et liens ci-dessous viennent du run 12. Trois fiches liées aux profils du run 17 ont depuis été observées manuellement. Cet essai automatisé de cinq sociétés reste à réaliser.</p>
     <p>Parcourir les cinq pages du run 12 dans l’ordre et prendre, sur chacune, le lien employeur canonique du premier rang qui en fournit un et qui n’a pas déjà été retenu. Ce choix donne une provenance par page. <a href="../../essais/linkedin/v03/run-12/resultats.json">JSON source du run 12</a></p>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Sociétés retenues et provenance">
       <table>
@@ -120,6 +122,33 @@
     <h2>Champs utiles à relever</h2>
     <p>Nom affiché, secteur, taille, siège, site web et court résumé, selon les champs visibles et le périmètre autorisé. Conserver l’URL source et la date du relevé. Les champs absents ou ambigus restent à <code>null</code>.</p>
     <p class="notice">Sur restriction reconnue ou HTTP <code>429</code>, arrêter l’enrichissement, conserver les résultats déjà enregistrés et consigner le motif dans le bilan. <a href="Pistes-Test-Captain-Data.html#risque-429">Règles d’arrêt de la v03</a></p>
+  </section>
+  <section id="observation">
+    <h2>Champs observés sur trois sociétés</h2>
+    <p>Observation manuelle dans Edge connecté, sur les onglets Accueil et À propos. Ces constats décrivent les pages vues, pas encore leur extraction par le crawler.</p>
+    <div class="table-scroll"><table><thead><tr><th>Champs</th><th>Source observée</th><th>Traitement prévu</th></tr></thead><tbody>
+      <tr><td>Nom, lien LinkedIn, slogan, logo et couverture</td><td>En-tête · slogan présent sur 2 fiches sur 3</td><td>Conserver le lien source et l’identité affichée. Les images et le slogan sont facultatifs.</td></tr>
+      <tr><td>Secteur, abonnés, description</td><td>En-tête et Accueil / À propos</td><td>Conserver la valeur affichée et la date. Les abonnés peuvent être arrondis.</td></tr>
+      <tr><td>Site web, tranche d’effectif, nombre de membres associés</td><td>À propos</td><td>Stocker séparément la taille déclarée et les membres associés. Le site passe par une redirection LinkedIn.</td></tr>
+      <tr><td>Siège, lieux et adresses, type de société</td><td>À propos</td><td>Prévoir plusieurs lieux, avec indication du lieu principal lorsqu’elle est visible.</td></tr>
+      <tr><td>Année de fondation, domaines et spécialités</td><td>À propos · fondation sur 2 fiches sur 3, domaines sur 1 sur 3</td><td>Champs facultatifs. Conserver les domaines sous forme de liste.</td></tr>
+      <tr><td>Page vérifiée et date de vérification</td><td>En-tête et À propos · 2 fiches sur 3</td><td>Enregistrer la mention lorsqu’elle est affichée. Ne pas déduire une absence de vérification d’un champ non visible.</td></tr>
+      <tr><td>Maison mère et pages affiliées</td><td>Bloc latéral · observé sur une fiche</td><td>Relations facultatives. Une maison mère, une vitrine et une société similaire ont des rôles différents.</td></tr>
+    </tbody></table></div>
+    <p>Les publications, événements, emplois, personnes et tendances sont accessibles depuis certaines pages. Leur contenu et leur extraction automatisée restent à étudier. Les champs visibles varient selon la société et la session.</p>
+    <p><b>Lecture prévue.</b> Accueil puis, si disponible, À propos. Repérer les libellés de chaque bloc dans le DOM rendu et attendre le contenu avant lecture. Les sélecteurs exacts et le fonctionnement en script restent à confirmer par essai.</p>
+    <p><b>Valeurs manquantes.</b> Utiliser <code>null</code> si un champ n’est pas observé ou reste ambigu. Conserver séparément le statut de la page, la provenance de chaque champ et la date du relevé.</p>
+  </section>
+  <section id="restitution">
+    <h2>Restitution et contrôles envisagés</h2>
+    <ul>
+      <li><b>Modèle.</b> Une entrée société avec identifiant interne, URL source, URL finale et alias confirmés, statut, date, champs facultatifs et liste des lieux. Une liste de liens relie chaque profil à cette entrée avec poste et provenance.</li>
+      <li><b>Identité.</b> Une URL numérique peut rediriger vers un nom d’URL. Conserver les deux et ne les associer qu’après constat de la même fiche. Ne jamais fusionner des sociétés sur leur nom seul.</li>
+      <li><b>Bilan futur.</b> Une page sociétés avec une ancre stable par entreprise et ses contacts liés. Depuis chaque contact, un lien pointe vers cette ancre. Renommer le bilan actuel « Contacts » est proposé pour faciliter la navigation.</li>
+      <li><b>Mesures.</b> Compter liens issus des contacts, sociétés distinctes, alias confirmés, fiches lues et manquantes, champs renseignés, incidents et durée.</li>
+      <li><b>Recette.</b> Vérifier champs présents et absents, société à plusieurs contacts, alias et homonymes, plusieurs lieux, liens d’ancre, interruption et reprise sans doublon. Comparer les fiches aux pages réellement visibles.</li>
+    </ul>
+    <p>Ces modèles et bilans sont proposés pour une future extension. Aucun collecteur de sociétés n’est lancé par cette page.</p>
   </section>
   <section id="chiffrage">
     <h2>Estimer le volume à traiter</h2>

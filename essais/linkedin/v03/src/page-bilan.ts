@@ -1,0 +1,86 @@
+export function pageHtml(titre: string, navigation: string, contenu: string, sections = ""): string {
+  const profondeur = navigation.includes("../../../../index.html") || navigation.includes("../bilans.html") ? "../" : "";
+  const racine = profondeur ? "../../../../index.html" : "../../../index.html";
+  const historique = profondeur + "bilans.html";
+  const comparaison = profondeur + "comparaison-run-12.html";
+  const sousPages = profondeur + "comparaison-sous-pages/bilan.html";
+  const estHistorique = titre === "Comparatif des essais v03";
+  const estComparaison = titre === "Comparaison de couverture et de durée · v03";
+  const estSousPages = titre === "Comparaison des sous-pages de profils · v03";
+  const lienMenu = (url: string, texte: string, actif: boolean) =>
+    `<li><a href="${url}"${actif ? ' aria-current="page"' : ""}>${texte}</a></li>`;
+  const menu = lienMenu(racine, "Dossier principal", false)
+    + lienMenu(historique, "Historique des essais", estHistorique)
+    + lienMenu(comparaison, "Comparaison des runs 12 et 13", estComparaison)
+    + lienMenu(sousPages, "Sous-pages de profils", estSousPages)
+    + (!estHistorique && !estComparaison && !estSousPages ? `<li><span aria-current="page">${titre}</span></li>` : "");
+  return `<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Captain Data · ${titre}</title>
+  <style>
+    :root{color-scheme:light;--papier:#f5f7fb;--encre:#17243b;--marine:#18395d;--trait:#e2e8f0}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.6 system-ui,sans-serif}
+    main{width:min(1120px,calc(100% - 32px));margin:28px auto 60px}
+    a{color:#155da8;text-underline-offset:3px}
+    nav ul{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;padding:0}
+    .menu-pages a[aria-current="page"],.menu-pages span[aria-current="page"]{background:var(--marine);color:white;padding:5px 10px;border-radius:6px;text-decoration:none}
+    .ariane ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+    .ariane li+li::before{content:"›";margin-right:8px;color:#465a76}
+    header,section{background:white;border:1px solid var(--trait);border-radius:16px;padding:clamp(16px,3vw,26px);margin-top:16px}
+    h1,h2{color:var(--marine);margin:0 0 8px;line-height:1.2}
+    p{margin:8px 0}
+    .defilement{overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:.94rem}
+    th,td{padding:10px 12px;border-bottom:1px solid var(--trait);text-align:left;vertical-align:top}
+    thead th{background:var(--marine);color:white}
+    tbody tr:nth-child(odd){background:#f4f8fc}
+    .comparaison{min-width:960px}
+    .enrichissement{min-width:760px}
+    .profils{width:max-content;min-width:100%;table-layout:fixed;overflow-wrap:break-word}
+    .profils th,.profils td{min-width:200px;width:200px}
+    .profils th:nth-child(2),.profils td:nth-child(2),.profils th:nth-child(3),.profils td:nth-child(3){min-width:75px;width:75px}
+    .profils .infos,.profils th:nth-child(10){min-width:260px;width:260px;white-space:pre-line}
+    .profils .details-profil,.profils th:nth-child(n+12){min-width:300px;width:300px}
+    .profils .details-profil ul{margin:0;padding-inline-start:1.15em}
+    .defilement-profils{width:100%;max-width:100%;max-height:calc(100vh - 50px);overflow:auto;scrollbar-gutter:stable;border:1px solid var(--trait)}
+    .profils thead th{position:sticky;top:0;z-index:1}
+    .profils thead button{color:inherit;background:transparent;border:0;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+    .profils thead button:focus-visible{outline:2px solid white;outline-offset:3px}
+    .profils summary{cursor:pointer;color:#155da8}
+    .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:12px 0 2px}
+    .chiffres div{background:#eaf3ff;padding:10px 12px;border-radius:10px}
+    .chiffres dd{margin:0;font-weight:700;color:var(--marine)}
+    .rythme{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+    .rythme div{border:1px solid #b7d2ef}
+    .rythme dd{font-size:1.55rem;line-height:1.3}
+    .fichiers{display:flex;flex-wrap:wrap;gap:0 10px}
+    small{color:#465a76}
+    code{overflow-wrap:anywhere}
+    .bilan-avec-menu{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+    .menu-sections{position:sticky;top:16px;background:white;border:1px solid var(--trait);border-radius:12px;padding:14px}
+    .menu-sections ol{display:block;list-style:decimal;padding-left:22px;margin:0}
+    .menu-sections li{padding:4px 0}.menu-sections a{text-decoration:none}
+    .contenu-bilan{min-width:0;counter-reset:sections}
+    .contenu-bilan>section>h2::before{counter-increment:sections;content:counter(sections) ". ";}
+    .etat-sous-page strong{display:inline-block;border-radius:6px;padding:2px 8px}
+    .etat-lue strong{background:#d9f3e5;color:#145333}.etat-partielle strong{background:#fff0d6;color:#7a4300}
+    .etat-echec strong{background:#fde2e2;color:#8a2020}.etat-absente strong,.etat-non_tentee strong{background:#e5effb;color:#194e7d}
+    @media(max-width:800px){.bilan-avec-menu{display:block}.menu-sections{position:static;margin-top:16px}}
+    @media print{body{background:white}main{width:100%;margin:0}.bilan-avec-menu{display:block}.menu-sections{display:none}.comparaison,.enrichissement,.profils,.profils th[scope="row"],.profils .infos,.profils .details-profil{min-width:0}}
+  </style>
+</head>
+<body>
+<main>
+  <nav class="ariane" aria-label="Fil d’Ariane"><ol><li><a href="${racine}">Dossier</a></li>${estHistorique ? "" : `<li><a href="${historique}">Historique des essais</a></li>`}<li aria-current="page">${titre}</li></ol></nav>
+  <nav class="menu-pages" aria-label="Pages du dossier"><ul>${menu}</ul></nav>
+  <nav aria-label="Dans cette page et fichiers"><ul>${navigation}</ul></nav>
+${sections ? `<div class="bilan-avec-menu"><nav class="menu-sections" aria-label="Sections du bilan"><strong>Dans ce bilan</strong><ol>${sections}</ol></nav><div class="contenu-bilan">${contenu}</div></div>` : contenu}
+</main>
+</body>
+</html>
+`;
+}

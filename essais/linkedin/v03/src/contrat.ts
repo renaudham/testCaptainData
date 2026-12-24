@@ -78,11 +78,12 @@ export type Profil = {
 
 export type Etape = "recherche" | "profil" | "navigateur";
 export type TypeRequete = "document" | "fetch" | "xhr";
-type LimitationHttp = { statutHttp: 429; typeRequete: TypeRequete };
+type LimitationHttp = { statutHttp: 429; typeRequete: TypeRequete; retryApresMs?: number };
 
 export type CodeIncident =
   | "auth_required"
   | "access_restricted"
+  | "rate_limited"
   | "unavailable"
   | "temporarily_unavailable"
   | "attempts_exhausted"
@@ -93,10 +94,14 @@ export type CodeIncident =
   | "interrupted"
   | "incomplete";
 
+export const DIAGNOSTICS_SELECTEUR = ["pagination_cartes", "pagination_bouton", "pagination_bouton_absent", "pagination_bouton_desactive", "pagination_bouton_ambigu", "pagination_bouton_clic_impossible", "pagination_transition", "recherche_cartes", "profil_initial_absent"] as const;
+export type DiagnosticSelecteur = typeof DIAGNOSTICS_SELECTEUR[number];
+
 export class Incident extends Error {
   code: CodeIncident;
   etape: Etape;
   limitationHttp?: LimitationHttp;
+  diagnosticSelecteur?: DiagnosticSelecteur;
   profilPartiel?: Profil;
   rubriquesEnAttente?: ("experiences" | "competences")[];
 
@@ -115,6 +120,7 @@ export type IncidentConsigne = {
   date: string;
   numeroPage?: NombrePages;
   tentativeFiche?: number;
+  diagnosticSelecteur?: DiagnosticSelecteur;
 } & Partial<LimitationHttp>;
 
 export function urlProfilCanonique(lien: string): string | null {
@@ -200,6 +206,7 @@ export type Etat = {
   recherche: Recherche | null;
   fiches: EtatFiche[];
   incidents: IncidentConsigne[];
+  relance?: { tentatives: number; prochaine: string; etape: Etape; numeroPage?: NombrePages; rang: number | null };
 };
 
 export function pagesDemandees(etat: Etat): NombrePages {
