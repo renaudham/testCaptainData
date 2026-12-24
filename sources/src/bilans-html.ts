@@ -166,7 +166,7 @@ function tableauSousPages(lignes: LigneSousPages[]): string {
 
 export function bilanComparaisonSousPagesHtml(profils: LigneSousPages[], note?: string): string {
   const titre = "Comparaison des sous-pages de profils · v03";
-  return pageHtml(titre, '<li><a href="../../../../index.html#bilan">Dossier du test technique</a></li>', `  <header>
+  return pageHtml(titre, '<li><a href="../../index.html#bilan">Dossier du test technique</a></li>', `  <header>
     <h1>${titre}</h1>
     <p>Échantillon fixe de profils · fiche seule, puis Expériences, puis Compétences.</p>
     ${note ? `<p>${echapper(note)}</p>` : ""}
@@ -361,7 +361,7 @@ export function comparaisonHtml(lignes: LigneComparaison[]): string {
     const cellules = cellulesComparaison(ligne).map((cellule) => `<td>${cellule}</td>`).join("");
     return `<tr><th scope="row">${nom}${date}</th>${cellules}${fichiers}</tr>`;
   });
-  return pageHtml("Comparatif des essais v03", '<li><a href="../../../index.html#bilan">Dossier du test technique</a></li><li><a href="bilans.md">Comparatif Markdown</a></li>', `  <header>
+  return pageHtml("Comparatif des essais v03", '<li><a href="../index.html#bilan">Dossier du test technique</a></li><li><a href="bilans.md">Comparatif Markdown</a></li>', `  <header>
     <h1>Comparatif des essais v03</h1>
     <p>${lignes.length} exécution(s) locale(s). Les essais peuvent couvrir les mêmes personnes avec des critères ou des sélecteurs différents. Les chiffres s’interprètent par exécution.</p>
     <p>Les liens ouvrent les bilans et les preuves locales disponibles. Les fichiers JSON peuvent contenir des données personnelles.</p>

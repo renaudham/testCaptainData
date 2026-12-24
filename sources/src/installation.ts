@@ -3,6 +3,7 @@ import { basename, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const VERSION = fileURLToPath(new URL("../", import.meta.url));
+export const RUNS = fileURLToPath(new URL("../../runs/", import.meta.url));
 export const PROFIL = join(VERSION, ".browser-profile");
 
 export async function navigateurChoisi(chemin?: string): Promise<string> {

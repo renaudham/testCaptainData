@@ -53,7 +53,7 @@ ul.notice{padding-left:34px}
     <a href="docs/poc/Cadrage-Test-Captain-Data.html">Conception technique</a>
     <a href="docs/agentic/kit-ia.html">Vérifier le kit de travail</a>
   </div>
-</nav><header class="topbar"><a href="essais/linkedin/v03/bilans.html">Comparatif des exécutions</a><a href="#revisions">Révisions</a></header>
+</nav><header class="topbar"><a href="runs/bilans.html">Comparatif des exécutions</a><a href="#revisions">Révisions</a></header>
 <main><section class="hero">
   <div class="eyebrow">Captain Data · Dossier privé de Renaud</div>
   <h1>Dossier du test technique</h1>
@@ -67,15 +67,15 @@ ul.notice{padding-left:34px}
   <h2>Commencer ici</h2>
   <p>Le projet lance une recherche de profils LinkedIn, lit les fiches trouvées et restitue les résultats par une API locale.</p>
   <div class="grid">
-    <article><h3>1 · Trouver le code</h3><p>La source active est dans <code>essais/linkedin/v03/</code>. Les autres dossiers conservent les étapes précédentes.</p></article>
-    <article><h3>2 · Lancer le serveur</h3><p>Avec Node.js 24 et Chrome installés, ouvre un terminal dans <code>essais/linkedin/v03/</code>, puis lance <code>npm ci</code>. Le guide détaille la configuration de Chrome, le démarrage et les requêtes Postman.</p><a class="bilan-cta" href="docs/poc/Mode-emploi-Postman.html">Ouvrir le guide de lancement</a></article>
-    <article><h3>3 · Consulter les résultats</h3><p>Le suivi et le JSON sont accessibles par l’API. Chaque exécution conserve aussi un bilan HTML et un état de reprise dans son dossier <code>run-NN/</code>.</p><a href="essais/linkedin/v03/bilans.html">Voir l’historique des essais</a></article>
+    <article><h3>1 · Trouver le code</h3><p>La source active est dans <code>sources/</code>. Les autres dossiers conservent les étapes précédentes.</p></article>
+    <article><h3>2 · Lancer le serveur</h3><p>Avec Node.js 24 et Chrome installés, ouvre un terminal dans <code>sources/</code>, puis lance <code>npm ci</code>. Le guide détaille la configuration de Chrome, le démarrage et les requêtes Postman.</p><a class="bilan-cta" href="docs/poc/Mode-emploi-Postman.html">Ouvrir le guide de lancement</a></article>
+    <article><h3>3 · Consulter les résultats</h3><p>Le suivi et le JSON sont accessibles par l’API. Chaque exécution conserve aussi un bilan HTML et un état de reprise dans son dossier <code>run-NN/</code>.</p><a href="runs/bilans.html">Voir l’historique des essais</a></article>
   </div>
 </section>
 <section id="dernier-run">
   <h2>Dernier essai local</h2>
   <div data-dernier-run><p>Aucun bilan local disponible. Lance un essai pour afficher ses résultats ici.</p></div>
-  <p><a href="essais/linkedin/v03/bilans.html">Comparer toutes les exécutions</a> · Le JSON du run est accessible par l’API depuis son identifiant indiqué dans le bilan.</p>
+  <p><a href="runs/bilans.html">Comparer toutes les exécutions</a> · Le JSON du run est accessible par l’API depuis son identifiant indiqué dans le bilan.</p>
   <p>Ces résultats restent sur le poste où ils ont été produits et ne sont pas inclus dans le dépôt GitHub.</p>
 </section>
 <section id="parcours"><h2>01 · Deux parcours de recherche distincts</h2>
@@ -243,7 +243,7 @@ ul.notice{padding-left:34px}
     <li><b>Modèles et effort.</b> GPT‑6.1 Terra, effort moyen, pour la revue et la QA courantes. GPT‑6.2 Sol, effort moyen, pour le cadrage ou le développement complexe de la reprise, selon l’accord prévu au guide. Effort élevé si un problème de concurrence ou de reprise le justifie. Luna est réservé à Git, aux services et aux images.</li>
     <li><b>v01.</b> Reviewer et QA lancés en parallèle avec GPT‑6.1 Terra, effort moyen. Le coordinateur a assigné les rôles. L’activation native des profils nommés reste à prouver. L’essai réel reste non exécuté.</li>
   </ul>
-  <p><a href="essais/linkedin/v03/fiche-essai.md">Fiche active v03</a> · <a href="docs/agentic/index.html#roles">Guide des rôles et skills</a> · <a href="essais/linkedin/v01/fiche-essai.md">Historique du plan v01</a></p>
+  <p><a href="sources/fiche-essai.md">Fiche active v03</a> · <a href="docs/agentic/index.html#roles">Guide des rôles et skills</a> · <a href="docs/poc/historique/fiche-v01.md">Historique du plan v01</a></p>
 </section>
 <section id="pilote">
   <h2>07 · Premier essai du crawler</h2>
@@ -339,16 +339,16 @@ ul.notice{padding-left:34px}
 <h3>Dernière exécution locale</h3>
 <div data-dernier-run><p>Aucun bilan local disponible. Lance un essai pour afficher ses résultats ici.</p></div>
 <p>Le comparatif rassemble les mesures des exécutions v03, leurs bilans HTML et Markdown et l’état de reprise. Les résultats JSON à jour sont produits par l’API à partir de cet état. Les anciens exports restent accessibles comme archives.</p>
-<a class="bilan-cta" href="essais/linkedin/v03/bilans.html">Ouvrir le comparatif des exécutions</a>
+<a class="bilan-cta" href="runs/bilans.html">Ouvrir le comparatif des exécutions</a>
 <p><strong>Historique des essais précédents</strong></p>
 <h3 id="bilan-dix-pages">Dix pages CTO · v03 enrichie</h3>
 <p>Le run 13 a lu 97 profils distincts sur dix pages en 800,5 s, soit 8,25 s par profil. Il a terminé après correction de la pagination et reprise des fiches en cours. Le comparatif détaille les taux globaux et ceux des 44 profils communs avec le run 12.</p>
-<a class="bilan-cta" href="essais/linkedin/v03/comparaison-run-12.html">Comparer les runs 12 et 13</a>
+<a class="bilan-cta" href="runs/comparaison-run-12.html">Comparer les runs 12 et 13</a>
 <p>Une recette ciblée sur quatre profils du run 13 vérifie la lecture du lieu de travail, du type de contrat et de la description depuis les cartes d’expérience.</p>
-<a class="bilan-cta" href="essais/linkedin/v03/comparaison-experiences/bilan.html">Ouvrir le bilan des champs d’expérience</a>
+<a class="bilan-cta" href="runs/comparaison-experiences/bilan.html">Ouvrir le bilan des champs d’expérience</a>
 <h3 id="bilan-sous-pages">Expériences et compétences · trois profils</h3>
 <p>Sur les trois mêmes fiches, les sous-pages ajoutent 6 expériences et 42 compétences en 18,2 s. Deux listes de compétences restent partielles, avec 20 entrées lues sur 50 et 99 annoncées.</p>
-<a class="bilan-cta" href="essais/linkedin/v03/comparaison-sous-pages/bilan.html">Ouvrir le bilan des sous-pages</a>
+<a class="bilan-cta" href="runs/comparaison-sous-pages/bilan.html">Ouvrir le bilan des sous-pages</a>
 <h3 id="bilan-cinq-pages">Cinq pages CTO · v03</h3>
 <p>Le <code>run-10</code> a terminé en continu via l’API avec <code>pages: 5</code> et <code>arreterApresPremiere: false</code>. Le JSON répond <code>isFinal: true</code>. <a href="docs/poc/Mode-emploi-Postman.html#sans-pause">Relancer le lot</a></p>
 <table aria-label="Résultats de la recette sur cinq pages">
@@ -362,7 +362,7 @@ ul.notice{padding-left:34px}
     <tr><th scope="row">Reprise</th><td><code>run-11</code>. Arrêt contrôlé du serveur de test après 12 fiches. Le POST de reprise a répondu <code>202</code> avec le même identifiant. Les 12 fiches sont identiques et leurs compteurs de tentatives sont inchangés. Les 37 restantes ont été ajoutées et le JSON final contient 49 URL distinctes.</td></tr>
   </tbody>
 </table>
-<p><b>Contrôle après ajout du suivi des 429.</b> Le <code>run-12</code> a terminé cinq pages CTO sans pause, avec 49 profils uniques en 129,6 s. Le JSON et le bilan HTML concordent sur 49 tentatives et 0 relance de fiche. Aucun <code>429</code> n’a été détecté. <a href="essais/linkedin/v03/run-12/bilan.html">Bilan du run 12</a></p>
+<p><b>Contrôle après ajout du suivi des 429.</b> Le <code>run-12</code> a terminé cinq pages CTO sans pause, avec 49 profils uniques en 129,6 s. Le JSON et le bilan HTML concordent sur 49 tentatives et 0 relance de fiche. Aucun <code>429</code> n’a été détecté. <a href="runs/run-12/bilan.html">Bilan du run 12</a></p>
 <h3 id="projection-volume">Projection du temps machine</h3>
 <p><b>Base observée.</b> 49 fiches uniques en 126,955 s sur cinq pages, soit 23,2 fiches par minute. Le temps projeté est le volume cible multiplié par la durée mesurée, divisé par 49.</p>
 <table aria-label="Estimation du temps à débit constant">
@@ -478,7 +478,7 @@ ul.notice{padding-left:34px}
 <p>Après accord, consigner le périmètre, les résultats, les échecs et le temps passé.</p>
 <details><summary>Source active et preuves par exécution</summary><div class="answer"><ul>
   <li>Avant l’essai · hypothèse, témoin, facteur modifié et critère de rejet. Noter les temps de préparation, de réalisation et de vérification.</li>
-  <li>Source active · faire évoluer <code>essais/linkedin/v03/</code> tant que l’approche Node.js, Postman et Puppeteer reste la même. Réserver un nouveau dossier à une piste qui diverge réellement.</li>
+  <li>Source active · faire évoluer <code>sources/</code> tant que l’approche Node.js, Postman et Puppeteer reste la même. Réserver un nouveau dossier à une piste qui diverge réellement.</li>
   <li>Preuve du code exécuté · relever son empreinte ou sa référence immuable au moment de l’essai, ainsi que l’échantillon autorisé. Si nécessaire, conserver une copie expurgée des sources et du verrou. Exclure les secrets et les dépendances installées.</li>
   <li>Nouvelle exécution · nouvel identifiant et dossier de répétition distinct, par exemple <code>run-02</code>. Consigner le résultat et l’empreinte du code dans le bilan.</li>
   <li>Après redémarrage du serveur · utiliser <code>POST /resume</code> avec le même identifiant. Le point enregistré et les délais de relance sont conservés.</li>
@@ -486,8 +486,8 @@ ul.notice{padding-left:34px}
 <h3>Dossier local du premier essai P01</h3>
 <p>Le code et le guide de lancement se trouvent dans le projet. Le premier essai a été exécuté depuis le dossier v03 du projet.</p>
 <ul>
-  <li><code>essais/linkedin/v03/</code> dans le projet · source et fiche actives. Associer au bilan la commande, la configuration non sensible et la référence du code exécuté. <a href="docs/poc/fiche-essai.md">Modèle de fiche</a></li>
-  <li><code>essais/linkedin/v03/run-NN/</code> contient l’état de reprise et les bilans HTML et Markdown. L’API restitue le JSON des résultats à partir de cet état. Consigner aussi les écarts et le temps humain.</li>
+  <li><code>sources/</code> dans le projet · source et fiche actives. Associer au bilan la commande, la configuration non sensible et la référence du code exécuté. <a href="docs/poc/fiche-essai.md">Modèle de fiche</a></li>
+  <li><code>runs/run-NN/</code> contient l’état de reprise et les bilans HTML et Markdown. L’API restitue le JSON des résultats à partir de cet état. Consigner aussi les écarts et le temps humain.</li>
   <li><code>captures/</code> dans le dossier de la répétition · preuves visuelles anonymisées si utiles. Conserver les JSON contenant des données réelles dans un espace local privé hors dépôt, selon les droits d’usage. Partager uniquement des preuves expurgées.</li>
 </ul></div></details></section>
 <section id="comparaison"><h2>11 · Conclure et comparer si nécessaire</h2>
@@ -516,7 +516,7 @@ ul.notice{padding-left:34px}
   </ul>
   <p>Historique de conception. Aucune version de code à ce stade.</p>
 </details></section>
-<nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane">Dossier principal</div><details open><summary>Dossier</summary><ul><li><a href="index.html" aria-current="page">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><a href="essais/linkedin/v03/bilans.html">Historique des essais</a></li><li><a href="essais/linkedin/v03/comparaison-run-12.html">Comparaison runs 12 et 13</a></li><li><a href="essais/linkedin/v03/comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></details><details><summary>Documents</summary><ul><li><a href="docs/poc/Mode-emploi-Postman.html">Postman</a></li><li><a href="docs/poc/Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="docs/poc/Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="docs/poc/Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="docs/poc/Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="docs/poc/Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="docs/poc/Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="docs/agentic/index.html">État du kit</a></li><li><a href="docs/agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav>
+<nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane">Dossier principal</div><details open><summary>Dossier</summary><ul><li><a href="index.html" aria-current="page">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><a href="runs/bilans.html">Historique des essais</a></li><li><a href="runs/comparaison-run-12.html">Comparaison runs 12 et 13</a></li><li><a href="runs/comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></details><details><summary>Documents</summary><ul><li><a href="docs/poc/Mode-emploi-Postman.html">Postman</a></li><li><a href="docs/poc/Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="docs/poc/Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="docs/poc/Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="docs/poc/Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="docs/poc/Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="docs/poc/Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="docs/agentic/index.html">État du kit</a></li><li><a href="docs/agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav>
 <section id="docs"><h2>12 · Documents de référence</h2>
   <ul>
     <li><a href="docs/poc/Mode-emploi-Postman.html">Mode d’emploi Postman v03</a></li>
@@ -544,4 +544,4 @@ ul.notice{padding-left:34px}
   <h2>13 · Extension envisagée · employeurs des profils CTO</h2>
   <p>Consulter les champs de société utiles, la méthode de dédoublonnage et les mesures à relever pour un futur essai.</p>
   <a class="bilan-cta" href="docs/poc/Extension-Employeurs-Captain-Data.html">Ouvrir l’annexe sur les employeurs</a>
-</section></main><script src="essais/linkedin/v03/dernier-run.js"></script></body></html>
+</section></main><script src="runs/dernier-run.js"></script></body></html>

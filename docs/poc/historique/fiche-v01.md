@@ -11,7 +11,7 @@
 
 ## Plan d’exécution des sous-agents
 
-Le coordinateur applique le [guide du projet](../../../docs/agentic/index.html#roles). Il fixe le mandat, les chemins et les contrôles, puis annonce le rôle, la mission, le modèle et l’effort de chaque lancement. Il organise jusqu’à trois lots indépendants en parallèle. Chaque fichier modifié a un seul auteur à la fois. Les spécialistes exécutent directement leur mandat.
+Le coordinateur applique le [guide du projet](../../agentic/index.html#roles). Il fixe le mandat, les chemins et les contrôles, puis annonce le rôle, la mission, le modèle et l’effort de chaque lancement. Il organise jusqu’à trois lots indépendants en parallèle. Chaque fichier modifié a un seul auteur à la fois. Les spécialistes exécutent directement leur mandat.
 
 | Quand | Rôle et modèle prévus | Travail et preuve attendue |
 |---|---|---|
@@ -24,7 +24,7 @@ Skills par étape : `cadrage-tache` et `analyse-impact-technique` pour fixer le 
 
 Terra couvre aussi une retouche courante de conception ou d’implémentation. Une course d’écriture, une perte de checkpoint ou un doublon difficile à reproduire justifie de soumettre un lot Sol à effort élevé, avec l’accord prévu au guide. Le coordinateur signale un modèle indisponible ou hérité avant de poursuivre. Luna est réservé aux opérations Git, aux services et aux images.
 
-**Trace de v01.** Le cadrage, l’implémentation et la QA indépendante ont été effectués par trois sous-agents avec GPT‑6.2 Sol hérité. L’effort exact n’a pas été exposé. L’activation des profils locaux nommés et la sélection native des skills restent des [contrôles ouverts du kit](../../../docs/agentic/decisions.md). Le crawler s’exécute sans LLM.
+**Trace de v01.** Le cadrage, l’implémentation et la QA indépendante ont été effectués par trois sous-agents avec GPT‑6.2 Sol hérité. L’effort exact n’a pas été exposé. L’activation des profils locaux nommés et la sélection native des skills restent des [contrôles ouverts du kit](../../agentic/decisions.md). Le crawler s’exécute sans LLM.
 
 **Essai réel.** Après un accord distinct couvrant le lancement et un accès autorisé, la QA vérifie la recherche, les trois fiches, la reprise et le JSON sur la version gelée. Le coordinateur soumet les observations et les écarts à Renaud avant toute extension.
 

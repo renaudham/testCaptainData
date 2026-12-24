@@ -1,6 +1,6 @@
 # Essai P01 · v02 avec API Postman
 
-v02 reprend le moteur TypeScript de [v01](../v01/fiche-essai.md) pour une page CTO et jusqu’à trois profils distincts. Postman déclenche les opérations par HTTP. La lecture des pages rendues, l’état local et la reprise sont gérés par le code Node.js et Puppeteer.
+v02 reprend le moteur TypeScript de [v01](fiche-v01.md) pour une page CTO et jusqu’à trois profils distincts. Postman déclenche les opérations par HTTP. La lecture des pages rendues, l’état local et la reprise sont gérés par le code Node.js et Puppeteer.
 
 ## Utilisation locale
 

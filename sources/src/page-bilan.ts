@@ -1,6 +1,6 @@
 export function pageHtml(titre: string, navigation: string, contenu: string, sections = ""): string {
-  const profondeur = navigation.includes("../../../../index.html") || navigation.includes("../bilans.html") ? "../" : "";
-  const racine = profondeur ? "../../../../index.html" : "../../../index.html";
+  const profondeur = navigation.includes("../../index.html") || navigation.includes("../bilans.html") ? "../" : "";
+  const racine = profondeur ? "../../index.html" : "../index.html";
   const historique = profondeur + "bilans.html";
   const comparaison = profondeur + "comparaison-run-12.html";
   const sousPages = profondeur + "comparaison-sous-pages/bilan.html";

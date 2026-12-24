@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { Incident, traitementComplet } from "./contrat.ts";
 import type { Etat, NombrePages } from "./contrat.ts";
-import { PROFIL, VERSION } from "./installation.ts";
+import { PROFIL, RUNS } from "./installation.ts";
 import { executer } from "./parcours.ts";
 import { ouvrirNavigateur } from "./navigation-commune.ts";
 import { executerSocietes, lireSociete, preparerSocietes } from "./parcours-societes.ts";
@@ -84,6 +84,7 @@ async function trouver(id: string, racine: string) {
 }
 
 async function reserverDossier(racine: string): Promise<string> {
+  await mkdir(racine, { recursive: true });
   for (let numero = 1; numero <= 9999; numero++) {
     const dossier = join(racine, "run-" + String(numero).padStart(2, "0"));
     try {
@@ -96,7 +97,7 @@ async function reserverDossier(racine: string): Promise<string> {
   throw new ErreurWorkflow(409, "aucun_dossier_disponible", "Tous les numéros d’essai sont occupés.");
 }
 
-export function creerServiceWorkflows(executable?: string, racine = VERSION, options: {
+export function creerServiceWorkflows(executable?: string, racine = RUNS, options: {
   profil?: string;
   executer?: typeof executer;
   ouvrirSocietes?: typeof ouvrirNavigateur;
@@ -198,6 +199,7 @@ export function creerServiceWorkflows(executable?: string, racine = VERSION, opt
 
   async function restaurerRelances() {
     if (!executable || fermeture) return;
+    await mkdir(racine, { recursive: true });
     const entrees = await readdir(racine, { withFileTypes: true });
     for (const entree of entrees) {
       if (fermeture) break;

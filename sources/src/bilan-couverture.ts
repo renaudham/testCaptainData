@@ -76,7 +76,7 @@ export function bilanComparaisonCouvertureHtml(reference: EssaiCouverture, essai
     </div>`;
   };
   const titre = "Comparaison de couverture et de durée · v03";
-  return pageHtml(titre, '<li><a href="bilans.html">Historique des essais</a></li><li><a href="../../../index.html#bilan">Dossier du test technique</a></li>', `  <header>
+  return pageHtml(titre, '<li><a href="bilans.html">Historique des essais</a></li><li><a href="../index.html#bilan">Dossier du test technique</a></li>', `  <header>
     <h1>${titre}</h1>
     <p>Les taux portent sur les fiches lues. Le temps par profil inclut la recherche et les reprises. Le volume et les profils peuvent différer entre les deux essais.</p>
   </header>
