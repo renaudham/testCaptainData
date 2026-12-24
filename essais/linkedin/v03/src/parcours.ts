@@ -196,6 +196,9 @@ export async function executer(
             delete etat.relance;
             etat.statut = "bloque";
           }
+        } else if (erreur.code === "rate_limited" || erreur.code === "selector_mismatch" || erreur.code === "temporarily_unavailable") {
+          // Aucune reprise automatique ne doit survivre à l'épuisement du budget.
+          delete etat.relance;
         }
       }
     }

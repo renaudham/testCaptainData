@@ -12,7 +12,7 @@
     "api:dev": "node --watch --watch-preserve-output src/serveur.ts",
     "bilans": "node src/generer-bilans.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/api.test.ts src/bilans.test.ts",
+    "test": "node --test src/api.test.ts src/bilans.test.ts src/societes.test.ts src/societes-api.test.ts",
     "test:navigateur-local": "node --test src/navigateur-local.test.ts",
     "test:complet": "npm test && npm run test:navigateur-local",
     "lint": "eslint src --max-warnings 0"

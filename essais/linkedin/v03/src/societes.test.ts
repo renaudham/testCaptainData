@@ -1,0 +1,182 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Browser } from "puppeteer-core";
+import { nouvelEtat, sauverEtat } from "./stockage.ts";
+import { creerServiceWorkflows } from "./service-workflows.ts";
+import { compteur } from "./resultats.ts";
+import { bilanHtml } from "./bilans-html.ts";
+import { ancreSociete, bilanSocietesHtml } from "./bilan-societes.ts";
+import { Incident } from "./contrat.ts";
+import { executerSocietes, preparerSocietes, urlSocieteCanonique } from "./parcours-societes.ts";
+import type { ProfilSociete } from "./societes-extraction.ts";
+import type { EtatSocietes } from "./contrat-societes.ts";
+import { lireEtatSocietes, sauverEtatSocietes } from "./stockage-societes.ts";
+
+test("une limite 429 société survit au redémarrage et respecte Retry-After", async () => {
+  const racine = await mkdtemp(join(tmpdir(), "societes-reprise-"));
+  const dossier = join(racine, "run-01");
+  const profil = join(racine, "profil");
+  await mkdir(dossier);
+  await mkdir(profil);
+  const contacts = nouvelEtat();
+  const entreprises: EtatSocietes = { societes: [{ cle: "https://www.linkedin.com/company/acme/",
+    urlSource: "https://www.linkedin.com/company/acme/", urlFinale: null, statut: "a_traiter", profil: null, contacts: [] }] };
+  await sauverEtat(dossier, contacts);
+  await sauverEtatSocietes(dossier, entreprises);
+  let appels = 0;
+  const options = {
+    profil,
+    ouvrirSocietes: async () => ({ async close() {} }) as Browser,
+    lireSociete: async () => {
+      appels++;
+      throw new Incident("rate_limited", "profil", { statutHttp: 429, typeRequete: "document", retryApresMs: 120_000 });
+    },
+  };
+  const premier = creerServiceWorkflows("local", racine, options);
+  try {
+    const avant = Date.now();
+    await premier.lancerSocietes!(contacts.identifiant);
+    let sauvegarde: EtatSocietes | null = null;
+    for (let i = 0; i < 100; i++) {
+      sauvegarde = await lireEtatSocietes(dossier);
+      if (sauvegarde?.relance) break;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    assert.ok(sauvegarde?.relance);
+    assert.ok(Date.parse(sauvegarde.relance.prochaine) >= avant + 120_000);
+    await premier.fermer();
+    const second = creerServiceWorkflows("local", racine, options);
+    const restauration = second.restaurerRelances!();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(appels, 1);
+    await second.fermer();
+    await restauration;
+    assert.equal(appels, 1);
+    assert.ok((await lireEtatSocietes(dossier))?.relance);
+  } finally {
+    await premier.fermer();
+    await rm(racine, { recursive: true, force: true });
+  }
+});
+
+test("les contacts partagent une société et les URL étrangères sont refusées", () => {
+  const etat = nouvelEtat();
+  const profil = { nom: "Nom", intitule: null, employeurActuel: null, localisation: null, urlEmployeurActuel: "https://www.linkedin.com/company/acme/?trk=test" };
+  etat.fiches = [1, 2].map((rang) => ({
+    statut: "lue" as const, profil, cible: { rang, numeroPage: 1 as const, urlProfil: `https://www.linkedin.com/in/personne-${rang}/` },
+  }));
+  const selection = preparerSocietes(etat);
+  assert.equal(selection.societes.length, 1);
+  assert.equal(selection.societes[0].contacts.length, 2);
+  assert.equal(selection.societes[0].urlSource, "https://www.linkedin.com/company/acme/");
+  assert.equal(urlSocieteCanonique("https://www.linkedin.com/company/acme/home/"), "https://www.linkedin.com/company/acme/");
+  assert.equal(urlSocieteCanonique("https://www.linkedin.com/company/acme/about/"), "https://www.linkedin.com/company/acme/");
+  assert.equal(urlSocieteCanonique("https://www.linkedin.com/company/acme/posts/"), null);
+  assert.equal(urlSocieteCanonique("https://autre.example/company/acme/"), null);
+});
+
+test("la lecture enregistre chaque société et réunit les alias confirmés", async () => {
+  const entree = (cle: string) => ({ cle, urlSource: `https://www.linkedin.com/company/${cle}/`, urlFinale: null,
+    statut: "a_traiter" as const, profil: null, contacts: [{ urlProfil: `https://www.linkedin.com/in/${cle}/`, numeroPage: 1, rang: 1 }] });
+  const etat: EtatSocietes = { societes: [entree("123"), entree("acme"), entree("autre")] };
+  const profil: ProfilSociete = { nom: "Nom", slogan: null, secteur: null, description: null, site: null, taille: null, membres: null,
+    siege: null, type: null, fondation: null, specialites: null, abonnes: null, lieux: [] };
+  let sauvegardes = 0;
+  await executerSocietes(etat, async (_browser, url) => ({
+    urlFinale: url.includes("autre") ? url : "https://www.linkedin.com/company/acme/", profil,
+  }), {} as Browser, async () => { sauvegardes++; });
+  assert.equal(sauvegardes, 3);
+  assert.equal(etat.societes.length, 2);
+  assert.equal(etat.societes[0].contacts.length, 2);
+  assert.deepEqual(etat.societes[0].aliases, ["https://www.linkedin.com/company/acme/"]);
+  assert.equal(etat.societes[1].statut, "lue");
+});
+
+test("l'état sociétés et le bilan restent relisibles après sauvegarde", async () => {
+  const dossier = await mkdtemp(join(tmpdir(), "societes-test-"));
+  const etat = preparerSocietes(nouvelEtat());
+  try {
+    await sauverEtatSocietes(dossier, etat);
+    assert.deepEqual(await lireEtatSocietes(dossier), etat);
+    assert.match(await readFile(join(dossier, "bilan-societes.html"), "utf8"), /Bilan sociétés/);
+    await assert.rejects(sauverEtatSocietes(dossier, etat, () => { throw new Error("verrou perdu"); }));
+    assert.deepEqual(await lireEtatSocietes(dossier), etat);
+  } finally {
+    await rm(dossier, { recursive: true, force: true });
+  }
+});
+
+test("une limitation HTTP arrête la lecture et conserve le dernier point", async () => {
+  const dossier = await mkdtemp(join(tmpdir(), "societes-limite-"));
+  const entree = (cle: string) => ({ cle, urlSource: `https://www.linkedin.com/company/${cle}/`, urlFinale: null,
+    statut: "a_traiter" as const, profil: null, contacts: [] });
+  const etat = { societes: [entree("a"), entree("b")] };
+  const profil: ProfilSociete = { nom: "Nom", slogan: null, secteur: null, description: null, site: null, taille: null, membres: null,
+    siege: null, type: null, fondation: null, specialites: null, abonnes: null, lieux: [] };
+  let appels = 0;
+  try {
+    await sauverEtatSocietes(dossier, etat);
+    await assert.rejects(executerSocietes(etat, async (_browser, url) => {
+      appels++;
+      if (appels === 2) throw new Incident("rate_limited", "profil", { statutHttp: 429, typeRequete: "document" });
+      return { urlFinale: url, profil };
+    }, {} as Browser, (valeur) => sauverEtatSocietes(dossier, valeur)));
+    const sauvegarde = await lireEtatSocietes(dossier);
+    assert.equal(sauvegarde?.societes[0].statut, "lue");
+    assert.equal(sauvegarde?.societes[1].statut, "a_traiter");
+    assert.equal(appels, 2);
+  } finally {
+    await rm(dossier, { recursive: true, force: true });
+  }
+});
+
+test("le réenrichissement conserve le profil avant échec et les champs absents après succès", async () => {
+  const ancien: ProfilSociete = { nom: "Nom", slogan: "Ancien", secteur: null, description: null, site: null, taille: null,
+    membres: null, siege: null, type: null, fondation: null, specialites: null, abonnes: null, lieux: ["Paris"] };
+  const url = "https://www.linkedin.com/company/acme/";
+  const etat: EtatSocietes = { societes: [{ cle: url, urlSource: url, urlFinale: url, statut: "lue",
+    profil: ancien, contacts: [], aReenrichir: true }] };
+  await assert.rejects(executerSocietes(etat, async () => { throw new Incident("rate_limited", "profil"); }, {} as Browser, async () => {}));
+  assert.equal(etat.societes[0].profil?.slogan, "Ancien");
+  assert.equal(etat.societes[0].aReenrichir, true);
+  await executerSocietes(etat, async () => ({ urlFinale: url, profil: { ...ancien, slogan: null, secteur: "Logiciel", lieux: [] } }),
+    {} as Browser, async () => {});
+  assert.equal(etat.societes[0].profil?.slogan, "Ancien");
+  assert.deepEqual(etat.societes[0].profil?.lieux, ["Paris"]);
+  assert.equal(etat.societes[0].profil?.secteur, "Logiciel");
+  assert.equal(etat.societes[0].aReenrichir, undefined);
+});
+
+test("le contact pointe vers l'ancre de sa société lue", () => {
+  const etat = nouvelEtat();
+  const urlProfil = "https://www.linkedin.com/in/contact/";
+  etat.fiches = [{ statut: "lue", cible: { rang: 1, numeroPage: 1, urlProfil }, profil: {
+    nom: "Nom", intitule: null, employeurActuel: "Acme", localisation: null,
+  } }];
+  const cle = "https://www.linkedin.com/company/acme/";
+  const societes: EtatSocietes = { societes: [{ cle, urlSource: cle, urlFinale: cle, statut: "lue",
+    profil: { nom: "Acme", slogan: null, secteur: null, description: null, site: null, taille: null, membres: null,
+      siege: null, type: null, fondation: null, specialites: null, abonnes: null, lieux: [] },
+    contacts: [{ urlProfil, rang: 1, numeroPage: 1 }] }] };
+  const bilan = bilanHtml("run-01", etat, compteur(etat), [], societes);
+  assert.ok(bilan.includes(`href="bilan-societes.html#${encodeURIComponent(ancreSociete(cle))}"`));
+  assert.ok(bilanSocietesHtml(societes).includes(`id="${ancreSociete(cle)}"`));
+  assert.doesNotMatch(bilanHtml("run-01", etat, compteur(etat), []), /bilan-societes\.html#/);
+});
+
+test("le bilan distingue les fiches à réenrichir et signale les blocages", () => {
+  const url = "https://www.linkedin.com/company/acme/";
+  const profil: ProfilSociete = { nom: "Acme", slogan: null, secteur: null, description: null, site: null, taille: null,
+    membres: null, siege: null, type: null, fondation: null, specialites: null, abonnes: null, lieux: [] };
+  const fiche = { cle: url, urlSource: url, urlFinale: url, statut: "lue" as const, profil, contacts: [] };
+  const ancien: EtatSocietes = { societes: [fiche] };
+  assert.doesNotMatch(bilanSocietesHtml(ancien), /Collecte sociétés incomplète/);
+  const partiel: EtatSocietes = { societes: [fiche, { ...fiche, aReenrichir: true }] };
+  assert.match(bilanSocietesHtml(partiel), /1 fiche\(s\) lue\(s\) à jour sur 2 · 1 à traiter ou à réenrichir/);
+  assert.match(bilanSocietesHtml(partiel), /données précédentes/);
+  assert.match(bilanSocietesHtml({ ...partiel, blocage: "rate_limited" }), /HTTP 429/);
+  assert.match(bilanSocietesHtml({ ...partiel, blocage: "auth_required" }), /collecte est bloquée/);
+});

@@ -46,9 +46,21 @@ export function pageHtml(titre: string, navigation: string, contenu: string, sec
     .profils .infos,.profils th:nth-child(10){min-width:260px;width:260px;white-space:pre-line}
     .profils .details-profil,.profils th:nth-child(n+12){min-width:300px;width:300px}
     .profils .details-profil ul{margin:0;padding-inline-start:1.15em}
-    .defilement-profils{width:100%;max-width:100%;max-height:calc(100vh - 50px);overflow:auto;scrollbar-gutter:stable;border:1px solid var(--trait)}
+    .defilement-profils{width:100%;max-width:100%;max-height:calc(100vh - 150px);overflow:auto;scrollbar-gutter:stable;border:1px solid var(--trait)}
+    .outils-profils{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0}
+    .outils-profils label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;font-weight:600}
+    .outils-profils input,.outils-profils select{font:inherit;font-weight:400;padding:7px 9px;border:1px solid #aebed0;border-radius:6px;max-width:100%}
+    .outils-profils #nombre-profils{padding:7px 0}
+    .aide-profils{position:relative;align-self:center}
+    .aide-profils summary{display:grid;place-items:center;width:25px;height:25px;border:1px solid #155da8;border-radius:50%;color:#155da8;font-weight:700;cursor:pointer;list-style:none}
+    .aide-profils summary::-webkit-details-marker{display:none}
+    .aide-profils div{position:absolute;z-index:4;right:0;top:32px;width:min(280px,80vw);padding:12px;background:white;border:1px solid #aebed0;border-radius:8px;box-shadow:0 4px 12px #17243b26;font-size:.9rem}
+    .visuellement-masque{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     .profils thead th{position:sticky;top:0;z-index:1}
     .profils thead button{color:inherit;background:transparent;border:0;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+    .profils thead button::after{content:" ↕";color:#c3ddff}
+    .profils thead th[aria-sort="ascending"] button::after{content:" ▲";color:white}
+    .profils thead th[aria-sort="descending"] button::after{content:" ▼";color:white}
     .profils thead button:focus-visible{outline:2px solid white;outline-offset:3px}
     .profils summary{cursor:pointer;color:#155da8}
     .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:12px 0 2px}

@@ -165,11 +165,12 @@ node -e 'console.log(require("node:fs").existsSync(process.env.P01_NAVIGATEUR))'
     <h2>5. Comprendre l’arrêt et vérifier la reprise</h2>
     <h3 id="restriction">Restriction côté LinkedIn</h3>
     <p>Le GET de suivi peut répondre <code>200 OK</code> même si la collecte est arrêtée. Un <code>429</code> détecté produit l’incident <code>rate_limited</code> et une relance différée si le budget le permet. Les fiches enregistrées restent disponibles. Un <code>403</code> du document principal ou une restriction reconnue bloque le workflow. <a href="Pistes-Test-Captain-Data.html#risque-429">Signaux surveillés et limites</a></p>
+    <p class="notice"><strong>Attention au volume.</strong> Des 429 répétés ont ralenti l’enrichissement sociétés. Les attentes peuvent devenir longues et le fonctionnement à grande échelle n’est pas établi. LinkedIn indique que l’activité automatisée peut entraîner une restriction temporaire ou permanente du compte. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte · LinkedIn</a></p>
     <h3 id="relances">Relance d’une fiche et reprise d’un workflow</h3>
     <ul>
       <li><strong>Relances automatiques.</strong> Jusqu’à six pour l’ensemble du workflow, avec des délais croissants, pour un <code>429</code>, une indisponibilité temporaire comme <code>502</code>, <code>503</code> ou <code>504</code>, ou un <code>selector_mismatch</code>. Pour un <code>429</code>, le délai <code>Retry-After</code> reçu est respecté s’il est plus long.</li>
       <li><strong>Reprise d’un workflow.</strong> Le POST de reprise utilise le même identifiant pour un arrêt admissible. Les profils déjà lus et les tentatives déjà engagées restent comptabilisés.</li>
-      <li><strong>Après redémarrage du serveur.</strong> Envoie le POST de reprise avec le même identifiant et <code>{}</code>. L’échéance enregistrée reste respectée. Une connexion expirée ou une restriction reconnue bloque le workflow.</li>
+      <li><strong>Après redémarrage du serveur.</strong> Une relance en attente est restaurée automatiquement lorsque les verrous sont disponibles. Si elle ne repart pas, vérifier son état avant d’envoyer le POST de reprise avec le même identifiant et <code>{}</code>. L’échéance enregistrée reste respectée.</li>
       <li><strong>Suivi.</strong> <code>tentatives</code> compte les exécutions du workflow. <code>mesures.tentativesFiches</code> compte les tentatives de lecture engagées. <code>mesures.relancesFiches</code> compte celles qui suivent une première tentative sur la même fiche, y compris après reprise. Si le numéro est connu, l’incident indique aussi <code>tentativeFiche</code>.</li>
     </ul>
     <details>

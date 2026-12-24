@@ -73,11 +73,10 @@ ul.notice{padding-left:34px}
   </div>
 </section>
 <section id="dernier-run">
-  <h2>Dernier essai · run 17</h2>
-  <p><strong>10 pages et 97 profils lus sur 97</strong> en 13 min 42 s cumulées. Le workflow a nécessité des reprises après des incidents de pagination et de lecture de profil. Le résultat indique 86 profils avec compétences.</p>
-  <a class="bilan-cta" href="essais/linkedin/v03/run-17/bilan.html">Ouvrir le bilan du run 17</a>
+  <h2>Dernier essai local</h2>
+  <div data-dernier-run><p>Aucun bilan local disponible. Lance un essai pour afficher ses résultats ici.</p></div>
   <p><a href="essais/linkedin/v03/bilans.html">Comparer toutes les exécutions</a> · Le JSON du run est accessible par l’API depuis son identifiant indiqué dans le bilan.</p>
-  <p>Ces résultats contiennent des données personnelles et restent sur le poste où ils ont été produits. Ils ne sont pas inclus dans le dépôt GitHub. Après clonage, lance un essai pour créer tes propres bilans locaux. Le run 17 historique n’est pas fourni.</p>
+  <p>Ces résultats restent sur le poste où ils ont été produits et ne sont pas inclus dans le dépôt GitHub.</p>
 </section>
 <section id="parcours"><h2>01 · Deux parcours de recherche distincts</h2>
 <div class="grid"><article><h3>Profils · demande de Captain Data</h3><p class="flow">Recherche de personnes → pages de résultats → fiches de profils → JSON</p><p>Exemple « CTO ». Chaque fiche doit provenir de la liste de résultats.</p></article>
@@ -136,6 +135,15 @@ ul.notice{padding-left:34px}
     <li><b>Recette sur cinq pages.</b> La v03 a lu 49 fiches distinctes avec leur page d’origine. La reprise a conservé les fiches déjà enregistrées. <a href="#bilan-cinq-pages">Bilan de l’essai</a></li>
   </ul>
   <p><strong><a href="docs/poc/Pistes-Test-Captain-Data.html#choix">Comparatif technique · avantages, limites et décision</a></strong> · <a href="docs/poc/Pistes-Test-Captain-Data.html#risque-429">Risque de HTTP 429 et réaction de la v03</a></p>
+  <div class="notice" role="note" style="background:#fff1df;border-left:5px solid #c46b00;padding:1rem">
+    <strong>Attention · limitations LinkedIn et risque pour le compte</strong>
+    <ul>
+      <li>Des réponses HTTP 429 répétées ont été observées pendant l’enrichissement des sociétés. Elles ralentissent et peuvent interrompre la collecte.</li>
+      <li>La v03 conserve les fiches enregistrées et prévoit jusqu’à six relances espacées, en respectant <code>Retry-After</code> lorsqu’il est fourni. Le délai augmente après chaque limitation.</li>
+      <li>La collecte en grand volume n’est pas validée. Les temps et les interruptions observés empêchent de garantir son exploitation à grande échelle.</li>
+      <li>LinkedIn indique que les outils automatisés peuvent entraîner une restriction temporaire ou permanente du compte. Le risque existe, sans certitude qu’il se produise pour cet essai. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte · LinkedIn</a></li>
+    </ul>
+  </div>
   <table aria-label="Options de lecture et conditions de décision">
     <thead><tr><th scope="col">Option</th><th scope="col">Faisabilité et impact</th><th scope="col">Décision</th></tr></thead>
     <tbody>
@@ -328,8 +336,11 @@ ul.notice{padding-left:34px}
   </ul>
 </section>
 <section id="bilan"><h2>08 · Bilan de l’essai</h2>
+<h3>Dernière exécution locale</h3>
+<div data-dernier-run><p>Aucun bilan local disponible. Lance un essai pour afficher ses résultats ici.</p></div>
 <p>Le comparatif rassemble les mesures des exécutions v03, leurs bilans HTML et Markdown et l’état de reprise. Les résultats JSON à jour sont produits par l’API à partir de cet état. Les anciens exports restent accessibles comme archives.</p>
 <a class="bilan-cta" href="essais/linkedin/v03/bilans.html">Ouvrir le comparatif des exécutions</a>
+<p><strong>Historique des essais précédents</strong></p>
 <h3 id="bilan-dix-pages">Dix pages CTO · v03 enrichie</h3>
 <p>Le run 13 a lu 97 profils distincts sur dix pages en 800,5 s, soit 8,25 s par profil. Il a terminé après correction de la pagination et reprise des fiches en cours. Le comparatif détaille les taux globaux et ceux des 44 profils communs avec le run 12.</p>
 <a class="bilan-cta" href="essais/linkedin/v03/comparaison-run-12.html">Comparer les runs 12 et 13</a>
@@ -533,4 +544,4 @@ ul.notice{padding-left:34px}
   <h2>13 · Extension envisagée · employeurs des profils CTO</h2>
   <p>Consulter les champs de société utiles, la méthode de dédoublonnage et les mesures à relever pour un futur essai.</p>
   <a class="bilan-cta" href="docs/poc/Extension-Employeurs-Captain-Data.html">Ouvrir l’annexe sur les employeurs</a>
-</section></main></body></html>
+</section></main><script src="essais/linkedin/v03/dernier-run.js"></script></body></html>

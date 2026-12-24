@@ -7,6 +7,22 @@ import { bilanComparaisonCouvertureHtml, bilanComparaisonSousPagesHtml, bilanHtm
 import { fusionnerPages, MAX_FICHES_PAR_PAGE, PAGES_RECHERCHE } from "./contrat.ts";
 import type { MesureSousPageProfil, NombrePages, RecherchePage } from "./contrat.ts";
 import { compteur, ecrireBilan, lireEtat, nouvelEtat, regenererBilans, resultatsPour, sauverEtat } from "./stockage.ts";
+import { actualiserDernierRun } from "./dernier-run.ts";
+
+test("l'accueil local conserve le numéro de run le plus récent après une reprise ancienne", async () => {
+  const racine = await mkdtemp(join(await realpath(tmpdir()), "captain-data-dernier-"));
+  try {
+    for (const nom of ["run-09", "run-17"]) {
+      await mkdir(join(racine, nom));
+      await writeFile(join(racine, nom, "etat.json"), JSON.stringify({ statut: "termine", fiches: [{ statut: "lue" }] }));
+    }
+    await actualiserDernierRun(racine);
+    assert.match(await readFile(join(racine, "dernier-run.js"), "utf8"), /run-17/);
+    await writeFile(join(racine, "run-17", "etat-societes.json"), JSON.stringify({ societes: [{}, {}] }));
+    await actualiserDernierRun(racine);
+    assert.match(await readFile(join(racine, "dernier-run.js"), "utf8"), /"societes":2/);
+  } finally { await rm(racine, { recursive: true, force: true }); }
+});
 
 test("le diagnostic de sélecteur reste lisible et visible dans les résultats et le bilan", async () => {
   const dossier = await mkdtemp(join(await realpath(tmpdir()), "captain-data-diagnostic-"));

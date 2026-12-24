@@ -4,6 +4,8 @@ import { pageHtml } from "./page-bilan.ts";
 import { ORIGINE, pagesLues, urlProfilCanonique } from "./contrat.ts";
 import type { Etat, ExperienceProfil, MesureSousPageProfil, Profil } from "./contrat.ts";
 import type { compteur } from "./stockage.ts";
+import type { EtatSocietes } from "./contrat-societes.ts";
+import { ancreSociete } from "./bilan-societes.ts";
 
 export const FICHIERS_BILAN = ["bilan.html", "bilan.md", "resultats.json", "etat.json"] as const;
 export type FichierBilan = typeof FICHIERS_BILAN[number];
@@ -172,7 +174,7 @@ export function bilanComparaisonSousPagesHtml(profils: LigneSousPages[], note?: 
   ${tableauSousPages(profils)}`);
 }
 
-export function bilanHtml(nom: string, etat: Etat, mesures: Mesures, fichiers: FichierBilan[]): string {
+export function bilanHtml(nom: string, etat: Etat, mesures: Mesures, fichiers: FichierBilan[], societes?: EtatSocietes | null): string {
   const titre = "Bilan " + echapper(nom);
   const fichesLues = etat.fiches.filter((fiche) => fiche.statut === "lue");
   const { moyenne, projection } = mesuresTemps(etat.dureeMs, mesures.fichesLues);
@@ -216,6 +218,10 @@ export function bilanHtml(nom: string, etat: Etat, mesures: Mesures, fichiers: F
     const urlProfil = urlProfilCanonique(cible.urlProfil) === cible.urlProfil ? cible.urlProfil : null;
     const urlSociete = urlSocieteValide(profil.urlEmployeurActuel);
     const employeur = profil.employeurActuel || (urlSociete ? "Fiche société" : null);
+    const societe = societes?.societes.find((element) => element.statut === "lue"
+      && element.contacts.some((contact) => contact.urlProfil === urlProfil));
+    const lienBilanSociete = societe
+      ? `<br><a href="bilan-societes.html#${encodeURIComponent(ancreSociete(societe.cle))}">Bilan société</a>` : "";
     const degre = profil.degreRelation ? DEGRES[profil.degreRelation] : "—";
     const lieu = [profil.ville, profil.region, profil.pays].filter(Boolean).join(" · ");
     const zone = profil.zoneLocalisation ? `<small>Zone du profil</small> ${echapper(profil.zoneLocalisation)}` : "";
@@ -225,9 +231,9 @@ export function bilanHtml(nom: string, etat: Etat, mesures: Mesures, fichiers: F
         <td class="details-profil">${listeExperiences(profil.experiences ?? [])}</td>
         <td class="details-profil">${listeDetails((profil.formations ?? []).map(({ etablissement, diplomeDomaine, periode }) => [etablissement, diplomeDomaine, periode]))}</td>
         <td class="details-profil">${listeDetails((profil.competences ?? []).map((competence) => [competence]), true)}</td>` : "";
-    return `<tr>
+    return `<tr data-ville="${echapper(profil.ville ?? "")}">
         <th scope="row">${lienOuTexte(profil.nom, urlProfil)}</th><td>${cible.numeroPage ?? 1}</td><td>${cible.rang}</td>
-        <td>${texteOuTiret(profil.intitule)}</td><td>${texteOuTiret(profil.posteActuel)}</td><td>${lienOuTexte(employeur, urlSociete)}</td>
+        <td>${texteOuTiret(profil.intitule)}</td><td>${texteOuTiret(profil.posteActuel)}</td><td>${lienOuTexte(employeur, urlSociete)}${lienBilanSociete}</td>
         <td>${texteOuTiret(profil.localisation)}</td><td>${texteOuTiret(profil.formation)}</td><td>${degre}</td>
         <td class="infos">${texteOuTiret(profil.aPropos)}</td>${detail}
       </tr>`;
@@ -289,9 +295,15 @@ export function bilanHtml(nom: string, etat: Etat, mesures: Mesures, fichiers: F
   <section id="profils-collectes">
     <h2>Profils collectés</h2>
     ${profils.length ? `<p>${profils.length} fiche${profils.length > 1 ? "s" : ""} dans l’ordre des résultats. Le tiret indique un champ absent.</p>
-    <label for="filtre-profils">Filtrer les profils</label> <input type="search" id="filtre-profils" placeholder="Rechercher dans le tableau">
-    <p id="nombre-profils" aria-live="polite"></p>
-    <p>Fais défiler le tableau horizontalement pour voir les autres colonnes.</p>
+    <div class="outils-profils">
+      <label>Rechercher <input type="search" id="filtre-profils" placeholder="Nom, poste, compétence…"></label>
+      <label>Ville <select id="filtre-ville"><option value="">Toutes les villes</option></select></label>
+      <span id="nombre-profils" aria-live="polite"></span>
+      <details class="aide-profils"><summary aria-label="Aide sur le tableau">i</summary><div>
+        Clique sur un en-tête pour trier. Clique à nouveau pour inverser le tri. Fais défiler le tableau horizontalement pour voir les autres colonnes.
+      </div></details>
+      <span id="tri-profils" class="visuellement-masque" aria-live="polite">Tri : ordre des résultats.</span>
+    </div>
     <div class="defilement defilement-profils" tabindex="0" role="region" aria-label="Tableau des profils collectés">
       <table class="profils" aria-label="Détail des profils collectés">
         <thead><tr><th scope="col">Nom</th><th scope="col">Page</th><th scope="col">Rang</th><th scope="col">Intitulé professionnel</th><th scope="col">Poste actuel</th><th scope="col">Employeur actuel</th><th scope="col">Localisation</th><th scope="col">Formation</th><th scope="col">Degré</th><th scope="col">Infos</th>${champsDetail.length ? '<th scope="col">Ville, région, pays</th><th scope="col">Expériences</th><th scope="col">Formations détaillées</th><th scope="col">Compétences visibles</th>' : ""}</tr></thead>
@@ -302,17 +314,22 @@ export function bilanHtml(nom: string, etat: Etat, mesures: Mesures, fichiers: F
       (() => {
         const table = document.querySelector('.profils');
         const filtre = document.getElementById('filtre-profils');
+        const ville = document.getElementById('filtre-ville');
+        const tri = document.getElementById('tri-profils');
         const compteur = document.getElementById('nombre-profils');
         const corps = table.tBodies[0];
         const lignes = Array.from(corps.rows);
         const normaliser = valeur => valeur.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('fr');
+        const villes = [...new Set(lignes.map(ligne => ligne.dataset.ville).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+        villes.forEach(nom => { const option = document.createElement('option'); option.value = nom; option.textContent = nom; ville.appendChild(option); });
         const appliquerFiltre = () => {
           const recherche = normaliser(filtre.value.trim());
           let visibles = 0;
-          lignes.forEach(ligne => { ligne.hidden = !normaliser(ligne.textContent).includes(recherche); if (!ligne.hidden) visibles++; });
+          lignes.forEach(ligne => { ligne.hidden = !normaliser(ligne.textContent).includes(recherche) || (ville.value && ligne.dataset.ville !== ville.value); if (!ligne.hidden) visibles++; });
           compteur.textContent = visibles + ' profil(s) affiché(s) sur ' + lignes.length;
         };
         filtre.addEventListener('input', appliquerFiltre);
+        ville.addEventListener('change', appliquerFiltre);
         table.tHead.rows[0].querySelectorAll('th').forEach((entete, index) => {
           const bouton = document.createElement('button');
           bouton.type = 'button'; bouton.textContent = entete.textContent; bouton.setAttribute('aria-label', 'Trier par ' + entete.textContent);
@@ -321,6 +338,7 @@ export function bilanHtml(nom: string, etat: Etat, mesures: Mesures, fichiers: F
             const ordre = entete.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
             table.tHead.querySelectorAll('th').forEach(cellule => cellule.removeAttribute('aria-sort'));
             entete.setAttribute('aria-sort', ordre);
+            tri.textContent = 'Tri : ' + bouton.textContent + (ordre === 'ascending' ? ' croissant' : ' décroissant');
             lignes.sort((a, b) => {
               const gauche = a.cells[index].textContent.trim(); const droite = b.cells[index].textContent.trim();
               return (ordre === 'ascending' ? 1 : -1) * gauche.localeCompare(droite, 'fr', { numeric: true, sensitivity: 'base' });

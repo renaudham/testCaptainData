@@ -10,6 +10,8 @@ import type { LigneComparaison } from "./bilans-html.ts";
 import { requetePour } from "./contrat.ts";
 import type { Etat, NombrePages } from "./contrat.ts";
 import { etatValide } from "./validation-etat.ts";
+import { lireEtatSocietes } from "./stockage-societes.ts";
+import { actualiserDernierRun } from "./dernier-run.ts";
 
 // Pour 200 profils, les deux budgets de 12 Kio d’ajout par rubrique représentent
 // jusqu’à 4,7 Mio de contenu. Le reste couvre les fiches de base et la mise en forme JSON.
@@ -194,7 +196,7 @@ async function lireLigneComparaison(racine: string, nom: string): Promise<LigneC
 }
 
 async function ecrireBilanHtml(dossier: string, etat: Etat) {
-  const contenu = bilanHtml(basename(dossier), etat, compteur(etat), await fichiersBilan(dossier));
+  const contenu = bilanHtml(basename(dossier), etat, compteur(etat), await fichiersBilan(dossier), await lireEtatSocietes(dossier));
   await fichierAtomique(dossier, "bilan.html", contenu);
 }
 
@@ -209,6 +211,7 @@ async function actualiserComparaison(racine: string) {
     const lignes = await Promise.all((await dossiersEssais(racine)).map((nom) => lireLigneComparaison(racine, nom)));
     await fichierAtomique(racine, "bilans.md", comparaisonMarkdown(lignes));
     await fichierAtomique(racine, "bilans.html", comparaisonHtml(lignes));
+    await actualiserDernierRun(racine).catch(() => console.error("Mise à jour du dernier run indisponible."));
   } finally {
     await liberer();
   }

@@ -10,6 +10,7 @@ import type { Browser, Page } from "puppeteer-core";
 import { completerProfil, lienSousPageValide, lireProfil, lireRecherche, lireRenduProfil, ouvrirNavigateur, surveiller429 } from "./navigateur.ts";
 import { creerServiceWorkflows } from "./service-workflows.ts";
 import { navigation } from "./navigation-commune.ts";
+import { lireRenduSociete } from "./societes-extraction.ts";
 
 async function lireEntetePage(page: Page) {
   return (await page.evaluate(lireRenduProfil)).profil;
@@ -38,6 +39,40 @@ async function avecNavigateurLocal<T>(verifier: (navigateur: Browser) => Promise
     await supprimerProfilTemporaire(profilTemporaire, racineTemporaire);
   }
 }
+
+test("lit les champs disponibles d'une société et conserve les champs absents à null", () =>
+  avecNavigateurLocal(async (navigateur) => {
+    const page = await navigateur.newPage();
+    try {
+      await page.setContent(`<main><h1>Entreprise test</h1><section><h2>Présentation</h2><p>Description test</p></section>
+        <dl><dt>Secteur</dt><dd>Logiciel</dd><dt>Siège social</dt><dd>Paris</dd><dt>Fondée en</dt><dd>2010</dd></dl></main>`);
+      const societe = await page.evaluate(lireRenduSociete);
+      assert.equal(societe?.nom, "Entreprise test");
+      assert.equal(societe?.description, "Description test");
+      assert.equal(societe?.secteur, "Logiciel");
+      assert.equal(societe?.siege, "Paris");
+      assert.equal(societe?.fondation, "2010");
+      assert.equal(societe?.site, null);
+      await page.setContent(`<title>Entreprise test : À propos | LinkedIn</title><main><h2>Entreprise test</h2>
+        <div><div><h2>Vue d’ensemble</h2></div><div><div><p>Description réelle</p>
+        <div><div><p>Secteur</p></div><div><p>Logiciel</p></div></div>
+        <div><div><p>Fondé</p></div><div><p>2019</p></div></div>
+        <div><div><p>Site web</p></div><div><a>https://example.com/</a></div></div></div></div></div></main>`);
+      const rendu = await page.evaluate(lireRenduSociete);
+      assert.equal(rendu?.description, "Description réelle");
+      assert.equal(rendu?.secteur, "Logiciel");
+      assert.equal(rendu?.fondation, "2019");
+      assert.equal(rendu?.site, "https://example.com/");
+      await page.setContent("<title>Entreprise test : À propos | LinkedIn</title><main><h2>Entreprise test</h2><h2>Vue d’ensemble</h2></main>");
+      assert.equal((await page.evaluate(lireRenduSociete))?.nom, "Entreprise test");
+      await page.setContent("<title>Entreprise test : À propos | LinkedIn</title><main><h2>Entreprise test</h2><h2>Entreprise test</h2></main>");
+      assert.equal(await page.evaluate(lireRenduSociete), null);
+      await page.setContent("<main><p>En attente</p></main>");
+      assert.equal(await page.evaluate(lireRenduSociete), null);
+    } finally {
+      await page.close();
+    }
+  }));
 
 for (const [annonce, statut] of [[30, "lue"], [31, "partielle"]] as const) test(`lit les compétences chargées au-delà de deux défilements (${statut})`, { timeout: 60_000 }, () =>
   avecNavigateurLocal(async (navigateur) => {

@@ -73,7 +73,7 @@
     <ol>
       <li><b>Périmètre.</b> Traiter uniquement ces cinq liens, dans cet ordre. Une seule lecture par clé société. Conserver la ligne d’état et le rattachement au profil qui a fourni le lien dès la préparation du lot.</li>
       <li><b>Lecture.</b> Vérifier l’identité de la fiche et relever le nom affiché, l’URL source et l’heure du relevé. Ajouter secteur, taille, siège, site web et court résumé lorsque ces champs sont visibles. Un champ optionnel absent ou ambigu reste à <code>null</code>.</li>
-      <li><b>Arrêt.</b> Sur une restriction, dont un <code>429</code>, enregistrer l’incident et conserver les fiches déjà lues. Laisser les suivantes à <code>a_traiter</code>. En cas de redirection ambiguë, consigner le cas et écarter la fusion.</li>
+      <li><b>Limitation.</b> Un <code>429</code> met la collecte en attente et peut déclencher une relance espacée. Les fiches déjà lues sont conservées. Une restriction reconnue bloque le workflow. En cas de redirection ambiguë, consigner le cas et écarter la fusion.</li>
       <li><b>Contrôle.</b> Comparer le JSON aux cinq liens de départ. Vérifier l’unicité des clés société, l’existence de la cible de chaque rattachement et les compteurs. Le lot complet attend cinq fiches lues. Si la collecte s’arrête, le JSON indique le motif et les éléments restants.</li>
     </ol>
   </section>
@@ -121,7 +121,7 @@
   <section id="donnees">
     <h2>Champs utiles à relever</h2>
     <p>Nom affiché, secteur, taille, siège, site web et court résumé, selon les champs visibles et le périmètre autorisé. Conserver l’URL source et la date du relevé. Les champs absents ou ambigus restent à <code>null</code>.</p>
-    <p class="notice">Sur restriction reconnue ou HTTP <code>429</code>, arrêter l’enrichissement, conserver les résultats déjà enregistrés et consigner le motif dans le bilan. <a href="Pistes-Test-Captain-Data.html#risque-429">Règles d’arrêt de la v03</a></p>
+    <p class="notice"><strong>Attention · 429 observés.</strong> L’enrichissement a subi plusieurs limitations et des attentes croissantes. La v03 conserve les fiches, respecte <code>Retry-After</code> et prévoit au maximum six relances. La capacité à traiter un grand volume reste à démontrer. Une restriction reconnue bloque le workflow. LinkedIn indique qu’une activité automatisée peut entraîner une restriction temporaire ou permanente du compte. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte · LinkedIn</a> · <a href="Pistes-Test-Captain-Data.html#risque-429">Limites HTTP</a></p>
   </section>
   <section id="observation">
     <h2>Champs observés sur trois sociétés</h2>

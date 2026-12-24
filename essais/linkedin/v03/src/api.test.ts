@@ -17,6 +17,30 @@ import { compteur, lireEtat, nouvelEtat, resultatsPour, sauverEtat } from "./sto
 const BASE = "/api/v1/workflows";
 const SESSION = "/api/v1/session";
 
+test("les routes sociétés transmettent l'identifiant et protègent le corps", async () => {
+  const id = nouvelEtat().identifiant;
+  const appels: string[] = [];
+  const service: ServiceWorkflows = {
+    lancer: async () => { throw new Error("inutilisé"); },
+    statut: async () => { throw new Error("inutilisé"); },
+    resultats: async () => { throw new Error("inutilisé"); },
+    reprendre: async () => { throw new Error("inutilisé"); },
+    lancerSocietes: async (valeur) => { appels.push(valeur); return { statut: "en_cours" }; },
+    resultatsSocietes: async (valeur) => { appels.push(valeur); return { societes: [], actif: false }; },
+    fermer: async () => {},
+  };
+  const api = creerApi(service, true);
+  try {
+    const chemin = `${BASE}/${id}/companies`;
+    assert.equal((await api.inject({ method: "POST", url: chemin, payload: { inconnu: 1 } })).statusCode, 400);
+    assert.equal((await api.inject({ method: "POST", url: chemin, payload: {} })).statusCode, 202);
+    const resultat = await api.inject({ method: "GET", url: chemin });
+    assert.equal(resultat.statusCode, 200);
+    assert.deepEqual(resultat.json().societes, []);
+    assert.deepEqual(appels, [id, id]);
+  } finally { await api.close(); }
+});
+
 async function preparerEssai(t: TestContext) {
   const racine = await mkdtemp(join(tmpdir(), "captain-data-429-"));
   const dossier = join(racine, "run-01");
@@ -25,7 +49,7 @@ async function preparerEssai(t: TestContext) {
     for (const nom of ["etat.json", "resultats.json", "bilan.md", "bilan.html"]) {
       await unlink(join(dossier, nom)).catch(() => undefined);
     }
-    for (const nom of ["bilans.md", "bilans.html"]) {
+    for (const nom of ["bilans.md", "bilans.html", "dernier-run.js"]) {
       await unlink(join(racine, nom)).catch(() => undefined);
     }
     await rmdir(dossier);
@@ -66,6 +90,38 @@ test("un 429 planifie une reprise durable respectant Retry-After et conserve les
   assert.equal(sauvegarde.fiches[0].tentatives, undefined);
 });
 
+test("au redémarrage une relance enregistrée attend son échéance et conserve le workflow", async (t) => {
+  const { racine, dossier, etat } = await preparerEssai(t);
+  const profil = await mkdtemp(join(tmpdir(), "captain-data-profil-"));
+  t.after(() => rmdir(profil));
+  const echeance = Date.now() + 1200;
+  etat.statut = "partiel";
+  etat.relance = { tentatives: 1, prochaine: new Date(echeance).toISOString(), etape: "profil", rang: 1, numeroPage: 1 };
+  await sauverEtat(dossier, etat);
+  let ouvert = 0;
+  const lancer: typeof executer = (dossier, profil, executable, etat, signal, arreter, verifier) => executer(dossier, profil, executable, etat, signal, arreter, verifier, {
+    ouvrirNavigateur: async () => { ouvert++; return { async close() {} } as Browser; },
+    lireRecherche: async () => assert.fail("Recherche déjà lue"),
+    lireProfil: async () => ({ nom: "Fixture locale", intitule: null, localisation: null, employeurActuel: null }),
+  });
+  const premier = creerServiceWorkflows("local", racine, { profil, executer: lancer });
+  const attente = premier.restaurerRelances!();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.equal(ouvert, 0);
+  await premier.fermer();
+  await attente;
+  assert.equal(ouvert, 0);
+  assert.ok((await lireEtat(dossier))?.relance);
+  const second = creerServiceWorkflows("local", racine, { profil, executer: lancer });
+  await second.restaurerRelances!();
+  assert.equal(ouvert, 1);
+  assert.ok(Date.now() >= echeance);
+  const resultat = await lireEtat(dossier);
+  assert.equal(resultat?.identifiant, etat.identifiant);
+  assert.equal(resultat?.statut, "termine");
+  await second.fermer();
+});
+
 test("le plafond de six relances arrête le workflow sans nouvelle attente", async (t) => {
   const { racine, dossier, etat } = await preparerEssai(t);
   etat.relance = { tentatives: 6, prochaine: new Date(0).toISOString(), etape: "profil", rang: 1, numeroPage: 1 };
@@ -81,7 +137,7 @@ test("le plafond de six relances arrête le workflow sans nouvelle attente", asy
   assert.equal(code, 2);
   assert.equal(appels, 1);
   const sauvegarde = await lireEtat(dossier);
-  assert.equal(sauvegarde?.relance?.tentatives, 6);
+  assert.equal(sauvegarde?.relance, undefined);
   assert.equal(sauvegarde?.fiches[0].statut, "a_traiter");
 });
 

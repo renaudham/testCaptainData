@@ -1,9 +1,13 @@
 import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { traitementComplet } from "./contrat.ts";
+import { setTimeout as pause } from "node:timers/promises";
+import { Incident, traitementComplet } from "./contrat.ts";
 import type { Etat, NombrePages } from "./contrat.ts";
 import { PROFIL, VERSION } from "./installation.ts";
 import { executer } from "./parcours.ts";
+import { ouvrirNavigateur } from "./navigation-commune.ts";
+import { executerSocietes, lireSociete, preparerSocietes } from "./parcours-societes.ts";
+import { lireEtatSocietes, sauverEtatSocietes } from "./stockage-societes.ts";
 import { compteur, dossierLocal, ecrireBilan, ErreurTailleEtat, incidentPour, lireEtat, nouvelEtat, resultatsPour, sauverEtat, verrouiller } from "./stockage.ts";
 
 async function enregistrerEchec(erreur: unknown, dossier: string, verifierVerrou: () => void): Promise<void> {
@@ -61,6 +65,9 @@ export interface ServiceWorkflows {
   statut(id: string): Promise<ReturnType<typeof resumer>>;
   resultats(id: string): Promise<ReturnType<typeof resultatsPour> & { isFinal: boolean }>;
   reprendre(id: string): Promise<ReturnType<typeof resumer>>;
+  restaurerRelances?(): Promise<void>;
+  lancerSocietes?(id: string, reenrichir?: boolean): Promise<{ statut: string }>;
+  resultatsSocietes?(id: string): Promise<unknown>;
   fermer(): Promise<void>;
 }
 
@@ -89,7 +96,14 @@ async function reserverDossier(racine: string): Promise<string> {
   throw new ErreurWorkflow(409, "aucun_dossier_disponible", "Tous les numéros d’essai sont occupés.");
 }
 
-export function creerServiceWorkflows(executable?: string, racine = VERSION): ServiceWorkflows {
+export function creerServiceWorkflows(executable?: string, racine = VERSION, options: {
+  profil?: string;
+  executer?: typeof executer;
+  ouvrirSocietes?: typeof ouvrirNavigateur;
+  lireSociete?: typeof lireSociete;
+} = {}): ServiceWorkflows {
+  const profil = options.profil ?? PROFIL;
+  const lancerParcours = options.executer ?? executer;
   const actifs = new Map<string, { interruption: AbortController; fin: Promise<void> }>();
   const preparations = new Set<Promise<ReturnType<typeof resumer>>>();
   let fermeture = false;
@@ -109,7 +123,7 @@ export function creerServiceWorkflows(executable?: string, racine = VERSION): Se
       throw new ErreurWorkflow(409, "acces_restreint", "Cet essai s’est arrêté sur une restriction d’accès.");
     }
     try {
-      await dossierLocal(PROFIL);
+      await dossierLocal(profil);
     } catch {
       throw new ErreurWorkflow(409, "session_dediee_absente", "Le profil navigateur dédié doit être préparé localement.");
     }
@@ -126,7 +140,7 @@ export function creerServiceWorkflows(executable?: string, racine = VERSION): Se
     const verrouillerOuRefuser = (dossier: string) => verrouiller(dossier, signalerPerte).catch(() => {
       throw new ErreurWorkflow(409, "dossier_verrouille", "Un dossier de l’essai est verrouillé ou inaccessible.");
     });
-    const libererProfil = await verrouillerOuRefuser(PROFIL);
+    const libererProfil = await verrouillerOuRefuser(profil);
     let libererRun: (() => Promise<void>) | undefined;
     let priseEnCharge = false;
     const liberer = async () => {
@@ -160,7 +174,7 @@ export function creerServiceWorkflows(executable?: string, racine = VERSION): Se
         throw erreur;
       }
       if (fermeture) interruption.abort();
-      const fin = executer(dossier, PROFIL, executable, etat, interruption.signal, arreterApresPremiere, verifierVerrou)
+      const fin = lancerParcours(dossier, profil, executable, etat, interruption.signal, arreterApresPremiere, verifierVerrou)
         .then(() => undefined)
         .catch((erreur: unknown) => enregistrerEchec(erreur, dossier, verifierVerrou))
         .finally(async () => {
@@ -182,8 +196,128 @@ export function creerServiceWorkflows(executable?: string, racine = VERSION): Se
     return preparation;
   }
 
-  return {
+  async function restaurerRelances() {
+    if (!executable || fermeture) return;
+    const entrees = await readdir(racine, { withFileTypes: true });
+    for (const entree of entrees) {
+      if (fermeture) break;
+      if (!entree.isDirectory() || entree.isSymbolicLink() || !/^run-\d{2,}$/.test(entree.name)) continue;
+      try {
+        const dossier = join(racine, entree.name);
+        await dossierLocal(dossier);
+        const etat = await lireEtat(dossier);
+        const entreprises = await lireEtatSocietes(dossier);
+        const relanceContacts = etat?.relance && etat.statut !== "termine" && etat.statut !== "bloque";
+        if (!relanceContacts && (!entreprises?.relance || entreprises.blocage)) continue;
+        if (actifs.size > 0) {
+          console.error("Reprise automatique différée : un autre workflow utilise le navigateur.");
+          break;
+        }
+        if (!etat) continue;
+        if (relanceContacts) {
+          await programmer(etat.identifiant);
+          await actifs.get(etat.identifiant)?.fin;
+        }
+        if (!fermeture && entreprises?.relance && !entreprises.blocage) {
+          await service.lancerSocietes!(etat.identifiant);
+          await actifs.get(etat.identifiant)?.fin;
+        }
+      } catch {
+        console.error("Une relance enregistrée n’a pas pu être reprise automatiquement.");
+      }
+    }
+  }
+
+  const service: ServiceWorkflows = {
     lancer: (arreterApresPremiere, nombrePages) => programmer(undefined, arreterApresPremiere, nombrePages),
+    async lancerSocietes(id, reenrichir = false) {
+      if (!executable || fermeture) throw new ErreurWorkflow(503, "collecte_desactivee", "Collecte indisponible.");
+      if (actifs.size) throw new ErreurWorkflow(409, "workflow_actif", "Le profil navigateur est utilisé.");
+      const { dossier, etat } = await trouver(id, racine);
+      let perdu = false;
+      const interruption = new AbortController();
+      const verifier = () => { if (perdu) throw new Error("Verrou perdu."); };
+      const compromis = () => { perdu = true; interruption.abort(); };
+      const libererProfil = await verrouiller(profil, compromis);
+      let libererRun: (() => Promise<void>) | undefined;
+      try {
+        libererRun = await verrouiller(dossier, compromis);
+        const entreprises = await lireEtatSocietes(dossier) ?? preparerSocietes(etat);
+        if (entreprises.blocage) throw new ErreurWorkflow(409, "societes_bloquees", "La collecte sociétés est bloquée.");
+        if (reenrichir) {
+          for (const societe of entreprises.societes) {
+            if (societe.statut === "lue") societe.aReenrichir = true;
+          }
+        }
+        await sauverEtatSocietes(dossier, entreprises, verifier);
+        const fin = (async () => {
+          let navigateur: Awaited<ReturnType<typeof ouvrirNavigateur>> | undefined;
+          const fermer = () => { void navigateur?.close().catch(() => undefined); };
+          interruption.signal.addEventListener("abort", fermer, { once: true });
+          try {
+            for (;;) {
+              if (entreprises.relance) {
+                let delai = Date.parse(entreprises.relance.prochaine) - Date.now();
+                while (delai > 0) {
+                  await pause(Math.min(delai, 2_147_483_647), undefined, { signal: interruption.signal });
+                  delai = Date.parse(entreprises.relance.prochaine) - Date.now();
+                }
+              }
+              try {
+                navigateur = await (options.ouvrirSocietes ?? ouvrirNavigateur)(executable, profil, false);
+                await executerSocietes(entreprises, options.lireSociete ?? lireSociete, navigateur, async () => {
+                  verifier();
+                  if (interruption.signal.aborted) throw new Error("Interruption");
+                  await sauverEtatSocietes(dossier, entreprises, verifier);
+                });
+                delete entreprises.relance;
+                await sauverEtatSocietes(dossier, entreprises, verifier);
+                await ecrireBilan(dossier, etat);
+                break;
+              } catch (erreur) {
+                if (!(erreur instanceof Incident) || erreur.code !== "rate_limited" || interruption.signal.aborted) throw erreur;
+                const tentatives = (entreprises.relance?.tentatives ?? 0) + 1;
+                const delai = Math.max(30_000 * 2 ** (tentatives - 1), erreur.limitationHttp?.retryApresMs ?? 0);
+                const prochaine = new Date(Date.now() + delai);
+                if (tentatives > 6 || !Number.isFinite(prochaine.getTime())) {
+                  delete entreprises.relance;
+                  throw erreur;
+                }
+                entreprises.relance = { tentatives, prochaine: prochaine.toISOString() };
+                await sauverEtatSocietes(dossier, entreprises, verifier);
+              } finally {
+                await navigateur?.close().catch(() => undefined);
+                navigateur = undefined;
+              }
+            }
+          } catch (erreur) {
+            if (erreur instanceof Incident && ["auth_required", "access_restricted", "rate_limited"].includes(erreur.code)) {
+              entreprises.blocage = erreur.code as "auth_required" | "access_restricted" | "rate_limited";
+              await sauverEtatSocietes(dossier, entreprises, verifier);
+            }
+            console.error("Collecte sociétés interrompue.", erreur instanceof Incident ? erreur.code : "Erreur locale.");
+          } finally {
+            interruption.signal.removeEventListener("abort", fermer);
+            await navigateur?.close().catch(() => undefined);
+            await libererRun?.();
+            await libererProfil();
+            actifs.delete(id);
+          }
+        })();
+        actifs.set(id, { interruption, fin });
+        return { statut: "en_cours" };
+      } catch (erreur) {
+        await libererRun?.();
+        await libererProfil();
+        throw erreur;
+      }
+    },
+    async resultatsSocietes(id) {
+      const { dossier } = await trouver(id, racine);
+      const etat = await lireEtatSocietes(dossier);
+      if (!etat) throw new ErreurWorkflow(404, "societes_introuvables", "Aucune collecte sociétés pour cet essai.");
+      return { ...etat, actif: actifs.has(id) };
+    },
     async statut(id) {
       const { etat } = await trouver(id, racine);
       return resumer(etat, actifs.has(id));
@@ -197,6 +331,7 @@ export function creerServiceWorkflows(executable?: string, racine = VERSION): Se
       };
     },
     reprendre: (id) => programmer(id),
+    restaurerRelances,
     async fermer() {
       fermeture = true;
       for (const actif of actifs.values()) actif.interruption.abort();
@@ -205,4 +340,5 @@ export function creerServiceWorkflows(executable?: string, racine = VERSION): Se
       await Promise.allSettled([...actifs.values()].map(({ fin }) => fin));
     },
   };
+  return service;
 }

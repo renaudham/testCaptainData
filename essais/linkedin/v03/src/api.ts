@@ -107,6 +107,23 @@ export function creerApi(service: ServiceWorkflows, collecteActive = false, sess
     return reponse.code(202).header("Location", statusUrl).send({ ...etat, statusUrl });
   });
 
+  api.post<{ Params: Parametres }>(BASE + "/:id/companies", {
+    schema: { params: PARAMETRES, body: { type: "object", maxProperties: 0 } },
+  }, async (requete, reponse) => {
+    if (!service.lancerSocietes) throw new ErreurWorkflow(503, "collecte_desactivee", "Collecte sociétés indisponible.");
+    return reponse.code(202).send(await service.lancerSocietes(requete.params.id));
+  });
+  api.post<{ Params: Parametres }>(BASE + "/:id/companies/refresh", {
+    schema: { params: PARAMETRES, body: { type: "object", maxProperties: 0 } },
+  }, async (requete, reponse) => {
+    if (!service.lancerSocietes) throw new ErreurWorkflow(503, "collecte_desactivee", "Collecte sociétés indisponible.");
+    return reponse.code(202).send(await service.lancerSocietes(requete.params.id, true));
+  });
+  api.get<{ Params: Parametres }>(BASE + "/:id/companies", { schema: { params: PARAMETRES } }, async (requete) => {
+    if (!service.resultatsSocietes) throw new ErreurWorkflow(503, "collecte_desactivee", "Collecte sociétés indisponible.");
+    return service.resultatsSocietes(requete.params.id);
+  });
+
   api.addHook("onClose", async () => { await Promise.all([service.fermer(), session?.fermer()]); });
   return api;
 }
