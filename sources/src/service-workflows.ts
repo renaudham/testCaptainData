@@ -1,8 +1,3 @@
-/* WARNING — RATTACHEMENTS SOCIÉTÉS APRÈS REPRISE
- * UN ÉTAT SOCIÉTÉS EXISTANT PRIME SUR LES FICHES CONTACTS DU RUN.
- * LES NOUVELLES FICHES LUES APRÈS REPRISE PEUVENT RESTER SANS RATTACHEMENT.
- */
-
 import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
@@ -11,7 +6,7 @@ import type { Etat, NombrePages } from "./contrat.ts";
 import { PROFIL, RUNS } from "./installation.ts";
 import { executer } from "./parcours.ts";
 import { ouvrirNavigateur } from "./navigation-commune.ts";
-import { executerSocietes, lireSociete, preparerSocietes } from "./parcours-societes.ts";
+import { executerSocietes, lireSociete, reconcilierSocietes } from "./parcours-societes.ts";
 import { lireEtatSocietes, sauverEtatSocietes } from "./stockage-societes.ts";
 import { compteur, dossierLocal, ecrireBilan, ErreurTailleEtat, incidentPour, lireEtat, nouvelEtat, resultatsPour, sauverEtat, verrouiller } from "./stockage.ts";
 
@@ -251,7 +246,7 @@ export function creerServiceWorkflows(executable?: string, racine = RUNS, option
       if (fermeture) throw new ErreurWorkflow(503, "collecte_desactivee", "Le serveur est en cours de fermeture.");
     };
     if (actifs.size) throw new ErreurWorkflow(409, "workflow_actif", "Le profil navigateur est utilisé.");
-    const { dossier, etat } = await trouver(id, racine);
+    const { dossier } = await trouver(id, racine);
     verifierServiceOuvert();
     let perdu = false;
     const interruption = new AbortController();
@@ -271,13 +266,17 @@ export function creerServiceWorkflows(executable?: string, racine = RUNS, option
     });
     try {
       libererRun = await verrouiller(dossier, compromis);
-      /* WARNING — ÉTAT SOCIÉTÉS DÉJÀ CRÉÉ
-       * LE RATTACHEMENT À PARTIR DES FICHES CONTACTS NE SE FAIT QU’À L’INITIALISATION.
-       * RELANCER OU RÉENRICHIR CET ÉTAT NE RÉCONCILIE PAS LES FICHES LUES DEPUIS.
-       */
-      const entreprises = await lireEtatSocietes(dossier) ?? preparerSocietes(etat);
+      const etat = await lireEtat(dossier);
+      if (!etat || etat.identifiant !== id) {
+        throw new ErreurWorkflow(409, "etat_modifie", "Le point de reprise de cet essai a changé.");
+      }
+      const entreprisesEnregistrees = await lireEtatSocietes(dossier);
       verifierServiceOuvert();
-      if (entreprises.blocage) throw new ErreurWorkflow(409, "societes_bloquees", "La collecte sociétés est bloquée.");
+      if (entreprisesEnregistrees?.blocage) {
+        throw new ErreurWorkflow(409, "societes_bloquees", "La collecte sociétés est bloquée.");
+      }
+      const entreprises = entreprisesEnregistrees ?? { societes: [] };
+      const rattachementsModifies = reconcilierSocietes(etat, entreprises);
       if (reenrichir) {
         for (const societe of entreprises.societes) {
           if (societe.statut === "lue") societe.aReenrichir = true;
@@ -290,7 +289,12 @@ export function creerServiceWorkflows(executable?: string, racine = RUNS, option
         const fermer = () => { void navigateur?.close().catch(() => undefined); };
         interruption.signal.addEventListener("abort", fermer, { once: true });
         try {
-          for (;;) {
+          const aTraiter = entreprises.societes.some((societe) => societe.statut === "a_traiter" || societe.aReenrichir);
+          if (aTraiter && entreprisesEnregistrees && rattachementsModifies) {
+            // Publier les rattachements acquis, même si les nouvelles sociétés restent à traiter.
+            await ecrireBilan(dossier, etat);
+          }
+          while (aTraiter) {
             if (entreprises.relance) {
               let delai = Date.parse(entreprises.relance.prochaine) - Date.now();
               while (delai > 0) {
@@ -312,7 +316,6 @@ export function creerServiceWorkflows(executable?: string, racine = RUNS, option
               interruption.signal.throwIfAborted();
               delete entreprises.relance;
               await sauverEtatSocietes(dossier, entreprises, verifier);
-              await ecrireBilan(dossier, etat);
               break;
             } catch (erreur) {
               if (!(erreur instanceof Incident) || erreur.code !== "rate_limited" || interruption.signal.aborted) throw erreur;
@@ -330,6 +333,9 @@ export function creerServiceWorkflows(executable?: string, racine = RUNS, option
               navigateur = undefined;
             }
           }
+          verifier();
+          interruption.signal.throwIfAborted();
+          await ecrireBilan(dossier, etat);
         } catch (erreur) {
           if (erreur instanceof Incident && ["auth_required", "access_restricted", "rate_limited"].includes(erreur.code)) {
             entreprises.blocage = erreur.code as "auth_required" | "access_restricted" | "rate_limited";

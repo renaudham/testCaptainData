@@ -1,5 +1,14 @@
 import { DIAGNOSTICS_SELECTEUR, fusionnerPages, MAX_TENTATIVES_FICHE, MOTIFS_LECTURE_PARTIELLE, nombrePagesValide, ORIGINE, PAGES_RECHERCHE, REQUETE, requetePour, urlProfilCanonique } from "./contrat.ts";
 import type { Cible, Etat, NombrePages, RecherchePage } from "./contrat.ts";
+import { urlSocieteCanonique } from "./url-societe.ts";
+
+function urlEmployeurEnregistree(url: string): boolean {
+  const prefixe = ORIGINE + "/company";
+  // Le stockage reste compatible avec les URL historiques. Les consommateurs vérifient leur usage.
+  return urlSocieteCanonique(url) === url || (url.startsWith(prefixe)
+    && /^\/[\p{L}\p{N}_.%~-]+\/$/u.test(url.slice(prefixe.length)));
+}
+
 function objet(valeur: unknown): valeur is Record<string, unknown> {
   return typeof valeur === "object" && valeur !== null && !Array.isArray(valeur);
 }
@@ -58,9 +67,7 @@ function profilValide(valeur: unknown): boolean {
     && (valeur.degreRelation === undefined || valeur.degreRelation === null
       || valeur.degreRelation === 1 || valeur.degreRelation === 2 || valeur.degreRelation === 3)
     && (valeur.urlEmployeurActuel === undefined || valeur.urlEmployeurActuel === null
-      || (typeof valeur.urlEmployeurActuel === "string"
-        && valeur.urlEmployeurActuel.startsWith(ORIGINE + "/company/")
-        && /^\/company\/[\p{L}\p{N}_.%~-]+\/$/u.test(valeur.urlEmployeurActuel.slice(ORIGINE.length))));
+      || (typeof valeur.urlEmployeurActuel === "string" && urlEmployeurEnregistree(valeur.urlEmployeurActuel)));
 }
 
 function cibleValide(valeur: unknown, numeroPage: NombrePages | undefined, dernierRang: number): valeur is Cible {

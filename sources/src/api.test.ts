@@ -172,17 +172,16 @@ test("le workflow sociétés devient inactif et libère le profil même si le ve
   assert.ok(diagnostic.mock.calls.some((appel) => appel.arguments[0] === "Un verrou de la collecte sociétés n’a pas pu être libéré immédiatement."));
 });
 
-test("un 429 planifie une reprise durable respectant Retry-After et conserve les fiches", async (t) => {
+test("un arrêt après un 429 conserve la reprise durable, Retry-After et les fiches", async (t) => {
   const { racine, dossier, etat } = await preparerEssai(t);
   const controleur = new AbortController();
   let appels = 0;
   const avant = Date.now();
   const code = await executer(dossier, racine, "inutilise", etat, controleur.signal, false, () => {}, {
-    ouvrirNavigateur: async () => ({ async close() {} }) as Browser,
+    ouvrirNavigateur: async () => ({ async close() { controleur.abort(); } }) as Browser,
     lireRecherche: async () => assert.fail("Recherche déjà lue"),
     lireProfil: async () => {
       appels++;
-      setTimeout(() => controleur.abort(), 50);
       throw new Incident("rate_limited", "profil", { statutHttp: 429, typeRequete: "fetch", retryApresMs: 120_000 });
     },
   });

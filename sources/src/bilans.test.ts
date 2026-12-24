@@ -1,27 +1,97 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, truncate, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, truncate, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { bilanComparaisonCouvertureHtml, bilanComparaisonSousPagesHtml, bilanHtml } from "./bilans-html.ts";
 import { fusionnerPages, MAX_FICHES_PAR_PAGE, PAGES_RECHERCHE } from "./contrat.ts";
 import type { MesureSousPageProfil, NombrePages, RecherchePage } from "./contrat.ts";
+import type { EtatSocietes } from "./contrat-societes.ts";
 import { compteur, ecrireBilan, lireEtat, nouvelEtat, regenererBilans, resultatsPour, sauverEtat } from "./stockage.ts";
 import { actualiserDernierRun } from "./dernier-run.ts";
+import { lireEtatSocietes, sauverEtatSocietes } from "./stockage-societes.ts";
 
 test("l'accueil local conserve le numéro de run le plus récent après une reprise ancienne", async () => {
   const racine = await mkdtemp(join(await realpath(tmpdir()), "captain-data-dernier-"));
   try {
+    const etat = nouvelEtat();
+    const cible = { rang: 1, urlProfil: "https://www.linkedin.com/in/synthetique/" };
+    etat.recherche = { cibles: [cible], liensDistincts: 1, doublonsCartes: 0, pageSuivanteProposee: true, aucunResultatAffiche: false };
+    etat.fiches = [{ cible, statut: "lue", profil: { nom: "Fictif", intitule: null, employeurActuel: null, localisation: null } }];
+    etat.statut = "partiel";
     for (const nom of ["run-09", "run-17"]) {
       await mkdir(join(racine, nom));
-      await writeFile(join(racine, nom, "etat.json"), JSON.stringify({ statut: "termine", fiches: [{ statut: "lue" }] }));
+      await sauverEtat(join(racine, nom), etat);
     }
+    const dossier = join(racine, "run-17");
+    const resume = join(racine, "dernier-run.js");
+    const etatSocietes = join(dossier, "etat-societes.json");
+    await ecrireBilan(dossier, etat);
+    const initial = await readFile(resume, "utf8");
+    assert.match(initial, /"nom":"run-17","statut":"partiel","lues":1,"total":1,"societes":null/);
+    assert.match(initial, /"bilanContacts":true,"bilanSocietes":false/);
+
+    const entreprises: EtatSocietes = {
+      societes: ["test-a", "test-b"].map((slug) => {
+        const url = "https://www.linkedin.com/company/" + slug + "/";
+        return { cle: url, urlSource: url, urlFinale: null, statut: "a_traiter", profil: null, contacts: [] };
+      }),
+    };
+    await sauverEtatSocietes(dossier, entreprises);
+    await ecrireBilan(join(racine, "run-09"), etat);
+    const precedent = await readFile(resume, "utf8");
+    assert.match(precedent, /"nom":"run-17"/);
+    assert.match(precedent, /"societes":2,"societesRestantes":2/);
+    assert.match(precedent, /"bilanContacts":true,"bilanSocietes":true/);
+
+    await writeFile(etatSocietes, '{"societes":[{}]}');
+    await assert.rejects(() => actualiserDernierRun(racine), /État sociétés invalide/);
+    assert.equal(await readFile(resume, "utf8"), precedent);
+    await unlink(etatSocietes);
     await actualiserDernierRun(racine);
-    assert.match(await readFile(join(racine, "dernier-run.js"), "utf8"), /run-17/);
-    await writeFile(join(racine, "run-17", "etat-societes.json"), JSON.stringify({ societes: [{}, {}] }));
+    assert.equal(await readFile(resume, "utf8"), precedent);
+
+    const recent = join(racine, "run-18");
+    await mkdir(recent);
     await actualiserDernierRun(racine);
-    assert.match(await readFile(join(racine, "dernier-run.js"), "utf8"), /"societes":2/);
+    assert.equal(await readFile(resume, "utf8"), precedent);
+    await writeFile(join(recent, "etat.json"), '{"statut":"termine","fiches":[]}');
+    await assert.rejects(() => actualiserDernierRun(racine), /État incompatible/);
+    assert.equal(await readFile(resume, "utf8"), precedent);
   } finally { await rm(racine, { recursive: true, force: true }); }
+});
+
+test("les bilans se génèrent dans une racine absente", async (t) => {
+  const dossier = await mkdtemp(join(await realpath(tmpdir()), "captain-data-vierge-"));
+  t.after(() => rm(dossier, { recursive: true, force: true }));
+  const racine = join(dossier, "runs");
+  assert.deepEqual(await regenererBilans(racine), { htmlGeneres: 0, sansEtat: 0, etatIllisible: 0, indisponibles: 0 });
+  assert.deepEqual((await readdir(racine)).sort(), ["bilans.html", "bilans.md", "dernier-run.js"]);
+  assert.match(await readFile(join(racine, "dernier-run.js"), "utf8"), /Aucun bilan local disponible/);
+});
+
+test("les états sociétés refusent une structure invalide et respectent la limite UTF-8 de 2 Mo", async (t) => {
+  const racine = await mkdtemp(join(await realpath(tmpdir()), "captain-data-volume-societes-"));
+  t.after(() => rm(racine, { recursive: true, force: true }));
+  const dossier = join(racine, "run-01");
+  const chemin = join(dossier, "etat-societes.json");
+  await mkdir(dossier);
+  assert.equal(await lireEtatSocietes(dossier), null);
+  await sauverEtat(dossier, nouvelEtat());
+  const etat = { societes: [], remplissage: "" };
+  const disponible = 2_000_000 - Buffer.byteLength(JSON.stringify(etat, null, 2) + "\n");
+  etat.remplissage = "é".repeat(Math.floor(disponible / 2)) + (disponible % 2 ? "x" : "");
+  await sauverEtatSocietes(dossier, etat);
+  assert.equal((await stat(chemin)).size, 2_000_000);
+  assert.deepEqual(await lireEtatSocietes(dossier), etat);
+  const precedent = await readFile(chemin, "utf8");
+  const tropGrand = { ...etat, remplissage: etat.remplissage + "x" };
+  await assert.rejects(() => sauverEtatSocietes(dossier, tropGrand), /trop volumineux/);
+  const invalide = { societes: [], blocage: ["rate_limited"] } as unknown as EtatSocietes;
+  await assert.rejects(() => sauverEtatSocietes(dossier, invalide), /État sociétés invalide/);
+  assert.equal(await readFile(chemin, "utf8"), precedent);
+  await truncate(chemin, 2_000_001);
+  await assert.rejects(() => lireEtatSocietes(dossier), /État sociétés invalide/);
 });
 
 test("le diagnostic de sélecteur reste lisible et visible dans les résultats et le bilan", async () => {
@@ -237,8 +307,12 @@ test("les sous-pages sont mesurées et la projection JSON sépare zone et lieu d
     assert.match(comparaison, /Mesure indisponible/);
     assert.match(comparaison, /Mesures disponibles pour 1 sur 2 profils/);
     assert.doesNotMatch(comparaison, /Recherche CTO|linkedin\.com|Nom-test-privé|synthetique|Mission/);
+    const chemin = join(dossier, "etat.json");
+    const precedent = await readFile(chemin, "utf8");
     competences.dureeMs = -1;
-    await sauverEtat(dossier, etat);
+    await assert.rejects(() => sauverEtat(dossier, etat), /État incompatible/);
+    assert.equal(await readFile(chemin, "utf8"), precedent);
+    await writeFile(chemin, JSON.stringify(etat));
     await assert.rejects(() => lireEtat(dossier), /État incompatible/);
   } finally {
     const destination = await realpath(dossier);

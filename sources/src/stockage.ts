@@ -1,36 +1,16 @@
-/* WARNING — RÈGLES DE STOCKAGE DES ÉTATS
- * LES ÉTATS CONTACTS ET SOCIÉTÉS ONT DES RÈGLES DISTINCTES DE VALIDATION ET
- * D’ÉCRITURE. LE RÉSUMÉ DERNIER-RUN RELIT LES DEUX FICHIERS DIRECTEMENT.
- */
-
 import { compteur } from "./resultats.ts";
 export { compteur, incidentPour, resultatsPour } from "./resultats.ts";
-import { randomUUID } from "node:crypto";
-import { lstat, mkdir, open, readdir, readFile, rename, rm } from "node:fs/promises";
+import { lstat, mkdir } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { setTimeout as pause } from "node:timers/promises";
 import verrou from "proper-lockfile";
 import { bilanHtml, comparaisonHtml, comparaisonMarkdown, FICHIERS_BILAN } from "./bilans-html.ts";
 import type { LigneComparaison } from "./bilans-html.ts";
-import { requetePour } from "./contrat.ts";
-import type { Etat, NombrePages } from "./contrat.ts";
-import { etatValide } from "./validation-etat.ts";
-import { lireEtatSocietes } from "./stockage-societes.ts";
+import type { Etat } from "./contrat.ts";
+import { lireEtat } from "./etat-contacts-local.ts";
+import { lireEtatSocietes } from "./etat-societes-local.ts";
+import { dossiersEssais, fichierAtomique, fichierOrdinaire } from "./fichiers-locaux.ts";
 import { actualiserDernierRun } from "./dernier-run.ts";
-
-// Pour 200 profils, les deux budgets de 12 Kio d’ajout par rubrique représentent
-// jusqu’à 4,7 Mio de contenu. Le reste couvre les fiches de base et la mise en forme JSON.
-const TAILLE_ETAT_MAX_OCTETS = 8_000_000;
-
-export class ErreurTailleEtat extends Error {
-  constructor() {
-    super("État supérieur à 8 000 000 octets. Le dernier point enregistré est conservé.");
-  }
-}
-
-function absente(erreur: unknown): boolean {
-  return erreur instanceof Error && "code" in erreur && erreur.code === "ENOENT";
-}
+export { ErreurTailleEtat, lireEtat, nouvelEtat, sauverEtat } from "./etat-contacts-local.ts";
 
 export async function dossierLocal(chemin: string, creer = false): Promise<void> {
   if (creer) {
@@ -48,96 +28,6 @@ export async function verrouiller(dossier: string, compromis: (erreur: Error) =>
   } catch {
     throw new Error("Dossier verrouillé ou inaccessible. Vérifier la fin de l’exécution précédente.");
   }
-}
-
-/* WARNING — LECTURE VALIDÉE DE L’ÉTAT CONTACTS
- * CE CHEMIN CONTRÔLE LE FICHIER ET APPLIQUE LE CONTRAT P01.
- * LA LECTURE DIRECTE DU RÉSUMÉ DERNIER-RUN N’APPLIQUE PAS CES CONTRÔLES.
- */
-export async function lireEtat(dossier: string): Promise<Etat | null> {
-  let texte: string;
-  try {
-    const infos = await lstat(join(dossier, "etat.json"));
-    if (!infos.isFile() || infos.isSymbolicLink() || infos.size > TAILLE_ETAT_MAX_OCTETS) {
-      throw new Error("Fichier d’état inattendu.");
-    }
-    texte = await readFile(join(dossier, "etat.json"), "utf8");
-  } catch (erreur) {
-    if (absente(erreur)) return null;
-    throw erreur;
-  }
-  let valeur: unknown;
-  try {
-    valeur = JSON.parse(texte);
-  } catch {
-    throw new Error("JSON d’état illisible. Le dossier est conservé.");
-  }
-  if (!etatValide(valeur)) {
-    throw new Error("État incompatible avec le contrat P01. Le dossier est conservé.");
-  }
-  return valeur;
-}
-
-export function nouvelEtat(nombrePages: NombrePages = 1): Etat {
-  const maintenant = new Date().toISOString();
-  return {
-    schema: 1,
-    identifiant: randomUUID(),
-    requete: requetePour(nombrePages),
-    creeLe: maintenant,
-    actualiseLe: maintenant,
-    tentatives: 0,
-    dureeMs: 0,
-    statut: "en_cours",
-    recherche: null,
-    fiches: [],
-    incidents: [],
-  };
-}
-
-async function fichierAtomique(dossier: string, nom: string, contenu: string, verifierVerrou?: () => void): Promise<void> {
-  const cible = join(dossier, nom);
-  const temporaire = join(dossier, "." + nom + "-" + randomUUID() + ".tmp");
-  try {
-    const fichier = await open(temporaire, "wx", 0o600);
-    try {
-      await fichier.writeFile(contenu, "utf8");
-      await fichier.sync();
-    } finally {
-      await fichier.close();
-    }
-    for (let tentative = 0; ; tentative++) {
-      try {
-        verifierVerrou?.();
-        await rename(temporaire, cible);
-        break;
-      } catch (erreur) {
-        const code = (erreur as NodeJS.ErrnoException | undefined)?.code;
-        // Windows peut retenir brièvement le fichier pendant une lecture concurrente.
-        if (process.platform !== "win32" || tentative >= 4
-          || !["EACCES", "EBUSY", "EPERM"].includes(code ?? "")) throw erreur;
-        await pause(40 * 2 ** tentative);
-      }
-    }
-  } finally {
-    await rm(temporaire, { force: true });
-  }
-}
-
-function json(valeur: unknown): string {
-  return JSON.stringify(valeur, null, 2) + "\n";
-}
-
-/* WARNING — ÉCRITURE DE L’ÉTAT CONTACTS
- * CE CHEMIN CONTRÔLE LA TAILLE ET SYNCHRONISE LE FICHIER AVANT RENOMMAGE.
- * L’ÉCRITURE DE L’ÉTAT SOCIÉTÉS VALIDE AUSSI LA STRUCTURE ET N’APPELLE PAS SYNC.
- */
-export async function sauverEtat(dossier: string, etat: Etat, verifierVerrou?: () => void): Promise<void> {
-  const contenu = json(etat);
-  if (Buffer.byteLength(contenu, "utf8") > TAILLE_ETAT_MAX_OCTETS) {
-    throw new ErreurTailleEtat();
-  }
-  await fichierAtomique(dossier, "etat.json", contenu, verifierVerrou);
 }
 
 export async function ecrireBilan(dossier: string, etat: Etat): Promise<void> {
@@ -179,22 +69,8 @@ export async function ecrireBilan(dossier: string, etat: Etat): Promise<void> {
 }
 
 async function fichiersBilan(dossier: string) {
-  const presents = await Promise.all(FICHIERS_BILAN.map(async (nom) => {
-    try {
-      return (await lstat(join(dossier, nom))).isFile() ? nom : null;
-    } catch (erreur) {
-      if (absente(erreur)) return null;
-      throw erreur;
-    }
-  }));
+  const presents = await Promise.all(FICHIERS_BILAN.map(async (nom) => (await fichierOrdinaire(join(dossier, nom))) ? nom : null));
   return presents.filter((fichier) => fichier !== null);
-}
-
-async function dossiersEssais(racine: string) {
-  return (await readdir(racine, { withFileTypes: true }))
-    .filter((entree) => entree.isDirectory() && /^run-\d{2,}$/.test(entree.name))
-    .map((entree) => entree.name)
-    .sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 }
 
 async function lireLigneComparaison(racine: string, nom: string): Promise<LigneComparaison> {
@@ -231,6 +107,7 @@ async function actualiserComparaison(racine: string) {
 }
 
 export async function regenererBilans(racine: string) {
+  await dossierLocal(racine, true);
   const bilan = { htmlGeneres: 0, sansEtat: 0, etatIllisible: 0, indisponibles: 0 };
   for (const nom of await dossiersEssais(racine)) {
     const dossier = join(racine, nom);

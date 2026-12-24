@@ -1,8 +1,3 @@
-/* WARNING — FORMAT DES URL SOCIÉTÉ EXTRAITES
- * UNE URL EMPLOYEUR EXTRAITE ICI PEUT ÊTRE AFFICHÉE AU BILAN CONTACTS
- * TOUT EN ÉTANT REJETÉE LORS DE LA PRÉPARATION DE LA COLLECTE SOCIÉTÉS.
- */
-
 import type { ExperienceProfil, FormationProfil, Profil } from "./contrat.ts";
 
 export type RubriqueProfil = "experience" | "skills";
@@ -196,10 +191,8 @@ export function lireRenduProfil(rubrique?: RubriqueProfil, cliquer = false): Ren
   const ville = pays && lieux.length === 3 && estLieuPrecis(lieux[0]) ? lieux[0] : null;
   const region = pays && lieux.length === 3 && estLieuPrecis(lieux[1]) ? lieux[1] : null;
   const zoneLocalisation = lieux.find((lieu) => libelleZone.test(lieu)) ?? null;
-  /* WARNING — SLUG EMPLOYEUR ISSU DU PROFIL
-   * LES POINTS ET LES LETTRES UNICODE SONT ACCEPTÉS ET LA CASSE EST CONSERVÉE.
-   * LA CANONICALISATION DE LA COLLECTE SOCIÉTÉS APPLIQUE D’AUTRES RÈGLES.
-   */
+  // page.evaluate exécute ce code seul dans le navigateur. Garder la syntaxe du slug
+  // alignée sur url-societe.ts et émettre l’URL racine, même si le lien vise une sous-page.
   const urlSociete = (lien?: Element | null): string | null => {
     if (!(lien instanceof HTMLAnchorElement) || lien.origin !== "https://www.linkedin.com"
       || lien.username || lien.password || lien.getClientRects().length === 0

@@ -10,7 +10,7 @@ import { compteur } from "./resultats.ts";
 import { bilanHtml } from "./bilans-html.ts";
 import { ancreSociete, bilanSocietesHtml } from "./bilan-societes.ts";
 import { Incident } from "./contrat.ts";
-import { executerSocietes, preparerSocietes, urlSocieteCanonique } from "./parcours-societes.ts";
+import { executerSocietes, preparerSocietes, reconcilierSocietes, urlSocieteCanonique } from "./parcours-societes.ts";
 import type { ProfilSociete } from "./societes-extraction.ts";
 import type { EtatSocietes } from "./contrat-societes.ts";
 import { lireEtatSocietes, sauverEtatSocietes } from "./stockage-societes.ts";
@@ -76,6 +76,45 @@ test("les contacts partagent une société et les URL étrangères sont refusée
   assert.equal(urlSocieteCanonique("https://www.linkedin.com/company/acme/about/"), "https://www.linkedin.com/company/acme/");
   assert.equal(urlSocieteCanonique("https://www.linkedin.com/company/acme/posts/"), null);
   assert.equal(urlSocieteCanonique("https://autre.example/company/acme/"), null);
+  assert.equal(urlSocieteCanonique("https://www.linkedin.com/company/École.Tech/about/?trk=test#infos"),
+    "https://www.linkedin.com/company/%C3%89cole.Tech/");
+  for (const url of [
+    "https://www.linkedin.com:8080/company/acme/",
+    "https://user@www.linkedin.com/company/acme/",
+    "https://www.linkedin.com/company/acme%2Fautre/",
+    "https://www.linkedin.com/company/%2E%2E/company/acme/",
+    "https://www.linkedin.com/company/%ZZ/",
+  ]) assert.equal(urlSocieteCanonique(url), null);
+});
+
+test("les URL finales et les alias historiques conservent leurs sociétés et leurs statuts", () => {
+  const urlSociete = (identifiant: string) => `https://www.linkedin.com/company/${identifiant}/`;
+  const ancienContact = { urlProfil: "https://www.linkedin.com/in/contact-historique/", numeroPage: 1, rang: 1 };
+  const entreprises: EtatSocietes = { societes: [
+    { cle: "ancre-historique", urlSource: urlSociete("ancien"), urlFinale: urlSociete("nouveau"),
+      aliases: [urlSociete("123")], statut: "lue", contacts: [ancienContact],
+      profil: { nom: "Organisation fictive", slogan: null, secteur: null, description: null, site: null,
+        taille: null, membres: null, siege: null, type: null, fondation: null, specialites: null, abonnes: null, lieux: [] } },
+    { cle: "societe-indisponible", urlSource: urlSociete("absente"), urlFinale: null,
+      statut: "indisponible", contacts: [], profil: null },
+  ] };
+  const etat = nouvelEtat();
+  etat.fiches = ["nouveau", "123", "absente"].map((identifiant, index) => ({
+    statut: "lue", cible: { urlProfil: `https://www.linkedin.com/in/contact-${index}/`, numeroPage: 2, rang: index + 1 },
+    profil: { nom: "Fiche fictive", intitule: null, employeurActuel: null, localisation: null,
+      urlEmployeurActuel: urlSociete(identifiant) },
+  }));
+  const etatAvant = structuredClone(entreprises);
+  assert.equal(reconcilierSocietes(etat, entreprises), true);
+  const fusion = entreprises;
+  assert.equal(fusion.societes.length, 2);
+  assert.deepEqual(fusion.societes[0].contacts, [ancienContact, etat.fiches[0].cible, etat.fiches[1].cible]);
+  assert.deepEqual(fusion.societes[1].contacts, [etat.fiches[2].cible]);
+  assert.deepEqual(fusion.societes.map(({ contacts: _contacts, ...societe }) => societe),
+    etatAvant.societes.map(({ contacts: _contacts, ...societe }) => societe));
+  const etatApres = structuredClone(fusion);
+  assert.equal(reconcilierSocietes(etat, fusion), false);
+  assert.deepEqual(fusion, etatApres);
 });
 
 test("la lecture enregistre chaque société et réunit les alias confirmés", async () => {

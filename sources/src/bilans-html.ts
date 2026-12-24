@@ -1,16 +1,12 @@
-/* WARNING — URL SOCIÉTÉ ET RESPONSABILITÉS DU BILAN CONTACTS
- * LES URL AFFICHÉES PEUVENT DIVERGER DES URL ACCEPTÉES PAR LA COLLECTE.
- * BILANHTML CALCULE DES INDICATEURS ET LES MET EN PAGE DANS LA MÊME FONCTION.
- */
-
 import { STATUTS, CHAMPS, CHAMPS_DETAIL, decimal, pourcentage, echapper, duree, mesuresTemps } from "./bilan-commun.ts";
 export { bilanComparaisonCouvertureHtml } from "./bilan-couverture.ts";
 import { pageHtml } from "./page-bilan.ts";
-import { ORIGINE, pagesLues, urlProfilCanonique } from "./contrat.ts";
+import { pagesLues, urlProfilCanonique } from "./contrat.ts";
 import type { Etat, ExperienceProfil, MesureSousPageProfil, Profil } from "./contrat.ts";
 import type { compteur } from "./stockage.ts";
 import type { EtatSocietes } from "./contrat-societes.ts";
 import { ancreSociete } from "./bilan-societes.ts";
+import { urlSocieteCanonique } from "./url-societe.ts";
 
 export const FICHIERS_BILAN = ["bilan.html", "bilan.md", "resultats.json", "etat.json"] as const;
 export type FichierBilan = typeof FICHIERS_BILAN[number];
@@ -79,23 +75,6 @@ function listeExperiences(experiences: ExperienceProfil[]): string {
 function lienOuTexte(libelle: string | null, url: string | null): string {
   const texte = texteOuTiret(libelle);
   return url ? `<a href="${echapper(url)}">${texte}</a>` : texte;
-}
-
-/* WARNING — VALIDATION PROPRE AU LIEN DU BILAN CONTACTS
- * LES URL ENCODÉES AVEC LETTRES UNICODE OU POINTS PEUVENT ÊTRE AFFICHÉES ICI
- * ALORS QUE LA COLLECTE SOCIÉTÉS LES ÉCARTE. LA CASSE EST CONSERVÉE ICI.
- */
-function urlSocieteValide(url?: string | null): string | null {
-  const prefixe = ORIGINE + "/company/";
-  if (!url?.startsWith(prefixe) || !url.endsWith("/")) return null;
-  try {
-    const identifiant = decodeURIComponent(url.slice(prefixe.length, -1));
-    if (!/^[\p{L}\p{N}_.-]{1,240}$/u.test(identifiant) || identifiant === "." || identifiant === "..") return null;
-    const canonique = prefixe + encodeURIComponent(identifiant) + "/";
-    return url === canonique ? canonique : null;
-  } catch {
-    return null;
-  }
 }
 
 
@@ -229,12 +208,8 @@ export function bilanHtml(nom: string, etat: Etat, mesures: Mesures, fichiers: F
     `<tr><td>${horodatage(date)}</td><td>${etape}</td><td>${numeroPage ?? "—"}</td><td>${rang ?? "—"}</td><td><code>${code}</code>${diagnosticSelecteur ? ` · ${echapper(diagnosticSelecteur)}` : ""}</td><td>${statutHttp ? "HTTP " + statutHttp + " · " + typeRequete : "—"}</td><td>${tentativeFiche ?? "—"}</td></tr>`);
   const profils = fichesLues.map(({ cible, profil }) => {
     const urlProfil = urlProfilCanonique(cible.urlProfil) === cible.urlProfil ? cible.urlProfil : null;
-    const urlSociete = urlSocieteValide(profil.urlEmployeurActuel);
+    const urlSociete = profil.urlEmployeurActuel ? urlSocieteCanonique(profil.urlEmployeurActuel) : null;
     const employeur = profil.employeurActuel || (urlSociete ? "Fiche société" : null);
-    /* WARNING — LIEN VERS LE BILAN SOCIÉTÉ
-     * LE LIEN DÉPEND DES CONTACTS DÉJÀ RATTACHÉS DANS L’ÉTAT SOCIÉTÉS.
-     * UNE FICHE LUE APRÈS REPRISE PEUT MANQUER DANS CET ÉTAT.
-     */
     const societe = societes?.societes.find((element) => element.statut === "lue"
       && element.contacts.some((contact) => contact.urlProfil === urlProfil));
     const lienBilanSociete = societe

@@ -220,7 +220,8 @@ export async function executer(
   await sauvegarder();
   verifierVerrou();
   await ecrireBilan(dossier, etat);
-  if (relancePlanifiee && !signal.aborted) {
+  if (relancePlanifiee) {
+    if (signal.aborted) return 130;
     return executer(dossier, dossierProfil, executable, etat, signal, arreterApresPremiere, verifierVerrou, operations);
   }
   return interrompu ? 130 : etat.statut === "termine" ? 0 : 2;

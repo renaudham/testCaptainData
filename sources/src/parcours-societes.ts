@@ -1,65 +1,79 @@
-/* WARNING — PRÉPARATION DES RATTACHEMENTS SOCIÉTÉS
- * LA COLLECTE SOCIÉTÉS UTILISE UN FORMAT D’URL PLUS RESTRICTIF QUE LE
- * RENDU PROFIL ET LE BILAN CONTACTS. LA PRÉPARATION UTILISE UN INSTANTANÉ DES FICHES.
- */
-
 import type { Browser } from "puppeteer-core";
 import { Incident, urlProfilCanonique } from "./contrat.ts";
 import type { Etat } from "./contrat.ts";
-import type { EtatSocietes } from "./contrat-societes.ts";
+import type { EntreeSociete, EtatSocietes } from "./contrat-societes.ts";
 import { attendre, navigation, surveiller429 } from "./navigation-commune.ts";
 import { lireRenduSociete } from "./societes-extraction.ts";
+import { urlSocieteCanonique } from "./url-societe.ts";
 
-/* WARNING — FORMATS D’URL SOCIÉTÉ DIVERGENTS
- * CETTE FONCTION LIMITE LE SLUG À L’ASCII SANS POINT ET LE MET EN MINUSCULES.
- * LE RENDU PROFIL CONSERVE LA CASSE ET ACCEPTE LES POINTS ET LES LETTRES UNICODE.
- */
-export function urlSocieteCanonique(valeur: string): string | null {
-  try {
-    const url = new URL(valeur);
-    if (url.protocol !== "https:" || url.hostname !== "www.linkedin.com") return null;
-    const chemin = /^\/company\/([a-z0-9_-]+)(?:\/(?:home|about))?\/?$/i.exec(url.pathname);
-    return chemin ? `https://www.linkedin.com/company/${chemin[1].toLowerCase()}/` : null;
-  } catch {
-    return null;
-  }
+export { urlSocieteCanonique } from "./url-societe.ts";
+
+function identiteSociete(url: string): string {
+  // Les anciennes collectes normalisaient en minuscules les seuls slugs ASCII sans point.
+  return /\/company\/[a-z0-9_-]+\/$/i.test(url) ? url.toLowerCase() : url;
 }
 
-/* WARNING — RATTACHEMENTS CALCULÉS À L’INITIALISATION
- * LES URL REJETÉES PAR LA CANONICALISATION SONT IGNORÉES. LA FONCTION REPART
- * DES FICHES LUES ET NE RÉCONCILIE PAS UN ÉTAT SOCIÉTÉS DÉJÀ ENREGISTRÉ.
- */
 export function preparerSocietes(etat: Etat): EtatSocietes {
-  const societes: EtatSocietes["societes"] = [];
+  const entreprises: EtatSocietes = { societes: [] };
+  reconcilierSocietes(etat, entreprises);
+  return entreprises;
+}
+
+export function reconcilierSocietes(etat: Etat, entreprises: EtatSocietes): boolean {
+  const parUrl = new Map<string, EntreeSociete>();
+  const rattachements = new Map<string, EntreeSociete>();
+  let modifie = false;
+  for (const societe of entreprises.societes) {
+    for (const url of [societe.urlSource, societe.urlFinale, ...(societe.aliases ?? [])]) {
+      if (url && !parUrl.has(identiteSociete(url))) parUrl.set(identiteSociete(url), societe);
+    }
+  }
   for (const fiche of etat.fiches) {
     if (fiche.statut !== "lue") continue;
     const url = fiche.profil.urlEmployeurActuel && urlSocieteCanonique(fiche.profil.urlEmployeurActuel);
     const urlProfil = urlProfilCanonique(fiche.cible.urlProfil);
     if (!url || !urlProfil) continue;
-    let societe = societes.find((element) => element.urlSource === url);
+    const identite = identiteSociete(url);
+    let societe = parUrl.get(identite);
     if (!societe) {
       societe = { cle: url, urlSource: url, urlFinale: null, statut: "a_traiter", profil: null, contacts: [] };
-      societes.push(societe);
+      entreprises.societes.push(societe);
+      parUrl.set(identite, societe);
     }
-    if (societe && !societe.contacts.some((contact) => contact.urlProfil === urlProfil)) {
+    if (!societe.contacts.some((contact) => contact.urlProfil === urlProfil)) {
       societe.contacts.push({ urlProfil, numeroPage: fiche.cible.numeroPage ?? 1, rang: fiche.cible.rang });
+      modifie = true;
+    }
+    rattachements.set(urlProfil, societe);
+  }
+  for (const societe of entreprises.societes) {
+    const contacts = societe.contacts.filter(({ urlProfil }) =>
+      (rattachements.get(urlProfil) ?? societe) === societe);
+    if (contacts.length !== societe.contacts.length) {
+      societe.contacts = contacts;
+      modifie = true;
     }
   }
-  return { societes };
+  return modifie;
 }
 
 export async function lireSociete(browser: Browser, url: string) {
+  const urlSource = urlSocieteCanonique(url);
+  if (!urlSource) throw new Incident("redirect_unexpected", "profil");
   const page = await browser.newPage();
   const verifier = surveiller429(page, "profil");
   try {
-    await navigation(page, url, "profil");
+    await navigation(page, urlSource, "profil");
     verifier();
     const urlFinale = urlSocieteCanonique(page.url());
     if (!urlFinale) throw new Incident("redirect_unexpected", "profil");
     await navigation(page, `${urlFinale}about/`, "profil");
     verifier();
-    const cheminAttendu = new URL(`${urlFinale}about/`).pathname.replace(/\/$/, "");
-    if (new URL(page.url()).pathname.replace(/\/$/, "") !== cheminAttendu) throw new Incident("redirect_unexpected", "profil");
+    const destination = page.url();
+    if (!/^\/company\/[^/]+\/about\/?$/.test(new URL(destination).pathname)
+      || urlSocieteCanonique(destination) !== urlFinale) {
+      throw new Incident("redirect_unexpected", "profil");
+    }
     const profil = await attendre(page, "profil", () => page.evaluate(lireRenduSociete), (rendu) => rendu !== null);
     verifier();
     if (!profil) throw new Incident("selector_mismatch", "profil");
@@ -88,7 +102,8 @@ export async function executerSocietes(
       await sauvegarder(etat);
       continue;
     }
-    const identique = etat.societes.find((autre) => autre !== societe && autre.urlFinale === resultat.urlFinale);
+    const identique = etat.societes.find((autre) => autre !== societe && autre.urlFinale
+      && identiteSociete(autre.urlFinale) === identiteSociete(resultat.urlFinale));
     if (identique) {
       identique.aliases = [...new Set([...(identique.aliases ?? []), societe.urlSource, ...(societe.aliases ?? [])])];
       if (!identique.profil && societe.profil) {
