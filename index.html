@@ -157,7 +157,7 @@ ul.notice{padding-left:34px}
 @media print{#resume-executif{break-inside:auto}#resume-executif :is(article,aside,li,.ouverture){break-inside:avoid}}
 </style>
 </head>
-<body><input class="toc-toggle" id="menutoggle" type="checkbox" aria-controls="sommaire-lateral"><label class="toc-label" for="menutoggle">☰ Sommaire</label><nav id="sommaire-lateral" class="toc" aria-label="Sommaire"><h2>Dossier du test technique</h2><a href="#parcours">01 · Faisabilité</a><a href="#depart">02 · Demande et livrables</a><a href="#verification-acces">03 · Vérifier l’accès</a><a href="#options">04 · Options et décision</a><a href="#lancement-reprise">05 · Lancement, suivi et reprise</a><a href="#plan-phases">06 · Plan par phases</a><a href="#pilote">07 · Premier essai technique</a><a href="#bilan">08 · Bilan de l’essai</a><a class="sous-nav" href="#bilan-dix-pages">Dix pages CTO</a><a class="sous-nav" href="#bilan-sous-pages">Sous-pages de profils</a><a class="sous-nav" href="#bilan-cinq-pages">Cinq pages CTO</a><a href="#essais">09 · Blocages et décisions</a><a href="#versions">10 · Développement et versions</a><a href="#comparaison">11 · Comparer les résultats</a><a href="#docs">12 · Documents</a><a href="#extension-employeurs">13 · Organisations liées</a>
+<body><input class="toc-toggle" id="menutoggle" type="checkbox" aria-controls="sommaire-lateral"><label class="toc-label" for="menutoggle">☰ Sommaire</label><nav id="sommaire-lateral" class="toc" aria-label="Sommaire"><h2>Dossier du test technique</h2><a href="#parcours">01 · Faisabilité</a><a href="#depart">02 · Demande et livrables</a><a href="#verification-acces">03 · Vérifier l’accès</a><a href="#options">04 · Options et décision</a><a href="#lancement-reprise">05 · Lancement, suivi et reprise</a><a href="#plan-phases">06 · Plan par phases</a><a class="sous-nav" href="#plan-sous-agents">Ma démarche avec Codex</a><a href="#pilote">07 · Premier essai technique</a><a href="#bilan">08 · Bilan de l’essai</a><a class="sous-nav" href="#bilan-dix-pages">Dix pages CTO</a><a class="sous-nav" href="#bilan-sous-pages">Sous-pages de profils</a><a class="sous-nav" href="#bilan-cinq-pages">Cinq pages CTO</a><a href="#essais">09 · Blocages et décisions</a><a href="#versions">10 · Développement et versions</a><a href="#comparaison">11 · Comparer les résultats</a><a href="#docs">12 · Documents</a><a href="#extension-employeurs">13 · Organisations liées</a>
   <div class="toc-related" role="group" aria-labelledby="toc-related-title">
     <p class="toc-related-label" id="toc-related-title">Autres pages</p>
     <a href="docs/poc/demande-originale.md">Demande originale</a>
@@ -188,9 +188,9 @@ ul.notice{padding-left:34px}
   <header class="ouverture">
     <div>
       <p class="kicker">Captain Data · Résumé exécutif</p>
-      <h1 id="titre-resume-executif">Introduction</h1>
-      <p class="accroche">Comment obtenir une fiche détaillée par personne sans ouvrir chaque profil LinkedIn à la main ?</p>
-      <p>Captain Data demandait d’enchaîner deux scripts sur 4 à 5 pages de résultats. L’<strong>API locale en TypeScript</strong> lance la recherche « CTO », puis la lecture des profils.</p>
+      <h1 id="titre-resume-executif">Bilan du test</h1>
+      <p class="accroche">Le prototype a livré les profils demandés sur cinq pages. Je n’ai trouvé aucune méthode fiable pour généraliser cette collecte à grande échelle.</p>
+      <p>Captain Data demandait de traiter 4 à 5 pages de résultats. Mon <strong>API locale en TypeScript</strong> enchaîne la recherche « CTO » et la lecture des profils, puis restitue le résultat en JSON.</p>
     </div>
     <p class="chiffre">
       <strong><b>49</b> profils distincts</strong>
@@ -198,6 +198,14 @@ ul.notice{padding-left:34px}
       <small>Run 12 · Test demandé</small>
     </p>
   </header>
+  <section class="etape">
+    <h2>Sans Sales Navigator</h2>
+    <p>J’ai utilisé <strong>LinkedIn Premium Career</strong>. Les <a href="https://business.linkedin.com/sell/sales-navigator/how-to-use">filtres de Sales Navigator</a> auraient pu m’aider à mieux cibler la recherche et à découvrir d’autres contacts, sans garantie d’en trouver davantage ni de lever les limitations d’accès.</p>
+  </section>
+  <div class="etape duo constat">
+    <p id="temps-consacre"><strong>Mon temps de travail</strong>J’y ai consacré environ une journée au total, répartie à parts égales sur trois jours. Les durées des essais mesurent séparément le temps d’exécution des scripts.</p>
+    <p><strong>Ma démarche avec Codex</strong>J’ai réparti le travail entre des sous-agents et gardé la décision sur les essais et leur arrêt. L’API fonctionne sans IA. <a href="#plan-sous-agents">Voir les rôles et les contrôles</a></p>
+  </div>
 
   <section class="etape">
     <h2>Accès vérifié manuellement dans Edge</h2>
@@ -258,7 +266,7 @@ ul.notice{padding-left:34px}
         <p>La requête <code>GET /api/v1/workflows/:id/results</code> fournit le JSON avec le même identifiant. Le projet génère aussi les bilans HTML et Markdown.</p>
       </li>
     </ol>
-    <p class="parcours-suite">Lors du run 12, le second script a relevé 33 liens d’organisations sans ouvrir les fiches. J’ai choisi d’aller au-delà de la demande initiale pour connaître notamment le secteur et la taille des organisations liées aux contacts.</p>
+    <p class="parcours-suite"><strong>Pourquoi dépasser les cinq pages demandées&nbsp;?</strong> J’ai étendu le test à dix pages pour voir comment le prototype réagirait aux risques que j’anticipais, notamment une interruption, une limitation du débit (HTTP&nbsp;429) ou une demande de reconnexion. Les 429 sont survenus lors du traitement distinct des organisations, quand j’ai cherché à connaître leur secteur et leur taille.</p>
   </section>
 
   <div class="etape duo relecture">
@@ -274,7 +282,7 @@ ul.notice{padding-left:34px}
       </article>
       <article>
         <h3>Trop de requêtes (HTTP 429)</h3>
-        <p>LinkedIn a limité les requêtes pendant cette extension. L’API espace les relances, jusqu’à six par exécution, puis s’arrête si la limitation persiste.</p>
+        <p>LinkedIn a renvoyé des 429 pendant l’enrichissement des organisations du run 17. Rien ne permet de les attribuer au passage des pages 6 à 10.</p>
       </article>
     </section>
     <section class="preuves">
@@ -303,7 +311,7 @@ ul.notice{padding-left:34px}
     <div class="trio jalons">
       <article>
         <h3>Run 12 · Test demandé</h3>
-        <p>Le 23 décembre, les deux scripts ont traité 49 profils distincts sur cinq pages en 129,6 secondes, sans relance.</p>
+        <p>Le 23 décembre, les deux scripts ont traité 49 profils distincts sur cinq pages en 129,6 secondes, sans relance. Ils ont relevé 33 liens d’organisations sans ouvrir ces fiches.</p>
       </article>
       <article>
         <h3>Essai distinct · 3 profils</h3>
@@ -361,9 +369,10 @@ ul.notice{padding-left:34px}
     <h2>Run 18 · Arrêt et suspension des essais LinkedIn</h2>
     <ul>
       <li><strong>8 pages sur 10, 77 liens, aucun profil lu.</strong> Le 24 décembre, la pagination a échoué au passage à la page 9. Après une relance, LinkedIn a demandé une nouvelle connexion.</li>
-      <li><strong>Aucune reprise après cette demande.</strong> LinkedIn a signalé de nombreux accès aux profils sur le compte personnel. Les essais ont été suspendus par prudence face au risque de restriction du compte.</li>
+      <li><strong>Arrêt sur demande de reconnexion.</strong> Je n’ai pas repris le run 18.</li>
+      <li><strong>Avertissement distinct.</strong> LinkedIn a signalé de nombreux accès aux profils sur le compte personnel. J’ai suspendu les essais face au risque de restriction du compte.</li>
     </ul>
-    <p><strong>La version actuelle reste à vérifier de bout en bout sur LinkedIn.</strong></p>
+    <p><strong>La version réorganisée n’a donc pas été validée de bout en bout sur LinkedIn. Aucun nouvel essai n’est prévu sur ce compte.</strong></p>
     <div class="rapport-local" data-bilan-local="runs/run-18/bilan.html#incidents" data-libelle-local="Ouvrir le bilan d’arrêt du run 18">
       <a class="bilan-cta" href="docs/poc/Bilan-Presentation-Captain-Data.html">Bilan partageable · Arrêt du run 18</a>
       <p>Le détail des incidents reste dans le bilan local du projet.</p>
@@ -371,8 +380,8 @@ ul.notice{padding-left:34px}
   </aside>
 
   <section class="conclusion">
-    <h2>Conclusion</h2>
-    <p class="conclusion-decision">Le prototype a répondu au test. Je déconseille la collecte à grande échelle depuis un compte personnel.</p>
+    <h2>Conclusion · Impossible d’extrapoler ces résultats</h2>
+    <p class="conclusion-decision">Aucune solution fiable identifiée pour le volume avec cette approche. Les essais sur cinq et dix pages ne permettent de prévoir ni un débit durable ni un nombre de nouveaux contacts par jour.</p>
     <div class="duo">
       <article class="conclusion-resultats">
         <h3>Résultats obtenus</h3>
@@ -386,9 +395,17 @@ ul.notice{padding-left:34px}
       </article>
     </div>
     <section class="recommandation">
-      <h3>Recommandation pour Captain Data</h3>
-      <p><strong>À conserver.</strong> Le suivi, la reprise sans doublon et l’export JSON.</p>
-      <p><strong>Avant tout déploiement.</strong> Vérifier les droits et les limites de la source, puis revalider la version réorganisée de bout en bout.</p>
+      <h3>Ce que je retiens de l’exercice</h3>
+      <p>Pour répondre au brief, j’ai vérifié sur cinq pages que l’API enchaînait la recherche et la lecture des profils, et que chaque fiche du JSON pouvait être reliée à sa page d’origine.</p>
+      <p>J’ai choisi d’aller jusqu’à dix pages puis d’examiner les organisations pour éprouver les limites du prototype. J’ai pu vérifier la reprise sans doublon. En revanche, je ne peux pas garantir que l’accès restera disponible. C’est là que <a href="#risques-compte">j’ai arrêté les essais</a>.</p>
+    </section>
+    <section class="recommandation">
+      <h3>Pistes à explorer après l’exercice</h3>
+      <ul>
+        <li><strong>Accès par API.</strong> Je chercherais un accès contractuel qui autorise la recherche et la lecture des profils, avec des quotas adaptés au volume visé.</li>
+        <li><strong>Petits lots planifiés.</strong> Uniquement sur une source qui autorise la collecte et documente ses quotas, je testerais des lots planifiés avec <code>cron</code>. Je conserverais l’état de reprise et éliminerais les doublons pour n’ajouter au fil du temps que les nouveaux profils.</li>
+      </ul>
+      <p>Ces pistes restent à tester. Sur LinkedIn, je n’ai pu vérifier ni cadence sûre ni délai de rétablissement de l’accès.</p>
     </section>
   </section>
   <div class="actions">
@@ -438,6 +455,7 @@ ul.notice{padding-left:34px}
       <section>
         <h3>Essais et organisations</h3>
         <ul role="list">
+          <li><a href="#plan-sous-agents"><strong>Ma démarche avec Codex</strong><span>Rôles, travail en parallèle et vérification indépendante.</span></a></li>
           <li><a href="#plan-phases"><strong>06 · Plan par phases</strong><span>Objectifs, preuves et conditions de poursuite.</span></a></li>
           <li><a href="#pilote"><strong>07 · Premier essai</strong><span>Protocole sur une page et trois profils.</span></a></li>
           <li><a href="#extension-employeurs"><strong>13 · Organisations liées</strong><span>Extension réalisée sur les profils du run 17.</span></a></li>
@@ -463,7 +481,7 @@ ul.notice{padding-left:34px}
   <aside class="access-callout" aria-labelledby="access-scope">
     <h2 id="access-scope">Sans Sales Navigator</h2>
     <p>Le test utilise LinkedIn Premium Career. Le bilan couvre les profils et les champs que la recherche CTO affiche dans la session de Renaud.</p>
-    <p>Sales Navigator propose plus de 50 filtres avancés, notamment par fonction, ancienneté et entreprise. <a href="https://business.linkedin.com/sell/sales-navigator/advanced-search-filters">Consulter les filtres officiels</a></p>
+    <p>Sales Navigator propose des filtres avancés, notamment par fonction, ancienneté et taille d’entreprise. Leur effet sur le nombre de contacts n’a pas été testé. <a href="https://business.linkedin.com/sell/sales-navigator/advanced-search-filters">Consulter les filtres officiels</a></p>
   </aside>
 </section>
 <section id="demarrer">
@@ -491,7 +509,7 @@ ul.notice{padding-left:34px}
 <ul><li>Parcours observés dans Edge connecté. La recherche CTO en InPrivate redirige vers la connexion. <a href="#verification-acces">Observations Edge</a></li><li>Le workflow reprend les étapes enregistrées. Les essais LinkedIn sont suspendus après l’avis reçu.</li></ul></section>
 <section id="depart"><h2>02 · La demande de Captain Data</h2>
 <div class="grid"><article><h3>Ce qu’il faut démontrer</h3><ul><li>Deux scripts TypeScript. Le premier recherche les profils. Le second lit les fiches trouvées.</li><li>Quatre à cinq pages de résultats suffisent.</li><li>API préférée. Script exécutable accepté. Bibliothèques au choix.</li></ul><a href="docs/poc/demande-originale.md">Lire le mail du recruteur</a></article>
-<article><h3>Ce qu’il faut remettre</h3><ul><li>Dépôt GitHub privé, partagé avant l’entretien avec <code>skwidy</code>, <code>aegenet2</code> et <code>mgervais93</code>.</li><li>Documentation courte, commande de démonstration et temps consacré.</li><li>Protections rencontrées et alternative envisagée en cas de blocage.</li></ul></article></div>
+<article><h3>Ce qu’il faut remettre</h3><ul><li>Dépôt GitHub privé, partagé avant l’entretien avec <code>skwidy</code>, <code>aegenet2</code> et <code>mgervais93</code>.</li><li>Documentation courte, commande de démonstration et <a href="#temps-consacre">temps consacré</a>.</li><li>Protections rencontrées et alternative envisagée en cas de blocage.</li></ul></article></div>
 <h3>Recommandation</h3><ul><li>API Fastify en TypeScript strict. Une route enchaîne la recherche et la lecture.</li><li>Deux fonctions distinctes pour tester la pagination, les doublons et les erreurs.</li><li>Contrôle de bout en bout par HTTP, avec vérification du JSON.</li></ul>
 </section>
 <section id="verification-acces">
@@ -549,8 +567,8 @@ ul.notice{padding-left:34px}
     <ul>
       <li>Des réponses HTTP 429 répétées ont été observées pendant l’enrichissement des organisations liées aux contacts. Elles ralentissent et peuvent interrompre la collecte.</li>
       <li>La v03 conserve les fiches enregistrées et prévoit jusqu’à six relances espacées, en respectant <code>Retry-After</code> lorsqu’il est fourni. Le délai augmente après chaque limitation.</li>
-      <li>La collecte en grand volume n’est pas validée. Les temps et les interruptions observés empêchent de garantir son exploitation à grande échelle.</li>
-      <li><b>Avis reçu.</b> LinkedIn a signalé un grand nombre d’accès aux profils sur le compte. La collecte automatisée est suspendue. L’avis ne constate pas de suspension du compte. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte · LinkedIn</a></li>
+      <li>Aucun seuil sûr ni délai de retour à la normale n’a été établi. La reprise technique conserve les résultats, sans garantir le rétablissement de l’accès.</li>
+      <li>LinkedIn <a href="https://www.linkedin.com/help/linkedin/answer/a1340567/automated-activity-on-linkedin?lang=en">interdit la collecte automatisée par des outils tiers</a>. La fin éventuelle d’une restriction ne l’autoriserait pas. Les essais sur ce compte restent suspendus. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte</a></li>
     </ul>
   </div>
   <table aria-label="Options de lecture et conditions de décision">
@@ -570,6 +588,7 @@ ul.notice{padding-left:34px}
 </section>
 <section id="lancement-reprise">
   <h2>05 · Lancement, suivi et reprise</h2>
+  <p><strong>Protocole des essais passés.</strong> Pour vérifier le projet aujourd’hui, utiliser le <a href="docs/poc/Mode-emploi-Postman.html#serveur">mode passif en local</a>. Ne pas relancer la collecte sur le compte.</p>
   <p><a href="docs/poc/Mode-emploi-Postman.html">Mode d’emploi v03 · Git Bash et Postman, hors Codex</a></p>
   <ul>
     <li><b>Une page CTO.</b> Jusqu’à trois profils distincts. L’arrêt après la première fiche sert à tester la reprise.</li>
@@ -637,10 +656,12 @@ ul.notice{padding-left:34px}
     <li><b>4 · Expiration.</b> Vérifier le rétablissement de l’accès et la reprise autonome si un mécanisme autorisé est établi.</li>
     <li><b>5 · Sociétés.</b> Vérifier la pagination et les liens vers les deux fiches sur la recherche « logiciel », dans le lot séparé.</li>
   </ul>
-  <p>À chaque phase autorisée, consigner la version, les preuves, le résultat et la décision avant de poursuivre. <a href="#plan-sous-agents">Plan d’exécution des sous-agents</a>.</p>
+  <p>À chaque phase autorisée, consigner la version, les preuves, le résultat et la décision avant de poursuivre. <a href="#plan-sous-agents">Ma démarche avec Codex</a>.</p>
 </section>
 <section id="plan-sous-agents">
-  <h2>Plan d’exécution des sous-agents</h2>
+  <h2>Ma démarche avec Codex</h2>
+  <p>J’ai utilisé Codex pour préparer, développer et vérifier le projet. Je décide du périmètre, du lancement des essais et de leur arrêt. Les scripts TypeScript s’exécutent sans IA.</p>
+  <h3>Organisation des sous-agents</h3>
   <p>Le coordinateur fixe les chemins et les contrôles du lot. Jusqu’à trois lots indépendants peuvent avancer en parallèle. Chaque fichier modifié a un seul auteur à la fois.</p>
   <ol>
     <li><b>Cadrer en parallèle.</b> L’architecte fixe le contrat CTO, les trois profils et la reprise. La QA prépare les scénarios, les critères et les preuves.</li>
@@ -648,10 +669,15 @@ ul.notice{padding-left:34px}
     <li><b>Vérifier en parallèle.</b> Le reviewer relit le code et les cas d’échec. La QA indépendante rejoue les contrôles passifs et vérifie l’état, le verrou et le JSON sur le même code gelé.</li>
     <li><b>Corriger puis décider.</b> L’implémenteur corrige les écarts autorisés, puis le reviewer et la QA rejouent les contrôles concernés. Renaud examine les preuves avant toute extension. L’essai réel demande un GO distinct et un accès autorisé.</li>
   </ol>
+  <h3>Six guides de travail dans le dépôt</h3>
+  <p>Les « skills » de <code>.agents/skills/</code> guident les sous-agents selon le besoin. Ils couvrent le cadrage, l’analyse d’impact technique, la conception des tests, l’implémentation et sa vérification, la revue des modifications et la revue de sécurité.</p>
+  <p><strong>Exemple de contrôle.</strong> Lors du run 11, 12 fiches avaient été enregistrées avant l’arrêt du serveur. À la reprise, seules les 37 restantes ont été traitées. Le JSON final contenait 49 URL distinctes. <a href="#bilan-cinq-pages">Voir les preuves de reprise</a></p>
+  <h3>Plan initial de la v01</h3>
   <ul>
     <li><b>Modèles et effort.</b> GPT‑6.1 Terra, effort moyen, pour la revue et la QA courantes. GPT‑6.2 Sol, effort moyen, pour le cadrage ou le développement complexe de la reprise, selon l’accord prévu au guide. Effort élevé si un problème de concurrence ou de reprise le justifie. Luna est réservé à Git, aux services et aux images.</li>
-    <li><b>v01.</b> Reviewer et QA lancés en parallèle avec GPT‑6.1 Terra, effort moyen. Le coordinateur a assigné les rôles. L’activation native des profils nommés reste à prouver. L’essai réel reste non exécuté.</li>
+    <li><b>v01.</b> Reviewer et QA lancés en parallèle avec GPT‑6.1 Terra, effort moyen. Le coordinateur a assigné les rôles. L’activation native des profils nommés reste à prouver. La v01 n’a pas fait l’objet d’un essai réel.</li>
   </ul>
+  <p><strong>Dernières revues de la présentation.</strong> Sol et Astra ont participé à la rédaction et à la relecture. Un agent distinct sous Sol a pris en charge la vérification indépendante (QA).</p>
   <p><a href="sources/fiche-essai.md">Fiche active v03</a> · <a href="docs/agentic/index.html#roles">Guide des rôles et skills</a> · <a href="docs/poc/historique/fiche-v01.md">Historique du plan v01</a></p>
 </section>
 <section id="pilote">
@@ -772,8 +798,9 @@ ul.notice{padding-left:34px}
   </tbody>
 </table>
 <p><b>Contrôle après ajout du suivi des 429.</b> Le <code>run-12</code> a terminé cinq pages CTO sans pause, avec 49 profils uniques en 129,6 s. Le JSON et le bilan HTML concordent sur 49 tentatives et 0 relance de fiche. Aucun <code>429</code> n’a été détecté. <span title="Disponible localement après une exécution">Bilan du run 12 <small>(fichier local · runs/run-12/bilan.html)</small></span></p>
-<h3 id="projection-volume">Projection du temps machine</h3>
-<p><b>Base observée.</b> 49 fiches uniques en 126,955 s sur cinq pages, soit 23,2 fiches par minute. Le temps projeté est le volume cible multiplié par la durée mesurée, divisé par 49.</p>
+<h3 id="projection-volume">Projection théorique du temps machine</h3>
+<p><strong>Ces calculs ne prédisent pas la capacité de collecte.</strong> Ils supposent des fiches accessibles à débit constant. Ils ne tiennent compte ni des interruptions ni des limites d’accès rencontrées ensuite.</p>
+<p><b>Base observée au run 10.</b> 49 fiches uniques en 126,955 s sur cinq pages, soit 23,2 fiches par minute. Le temps projeté est le volume cible multiplié par la durée mesurée, divisé par 49.</p>
 <table aria-label="Estimation du temps à débit constant">
   <thead><tr><th scope="col">Fiches uniques déjà accessibles</th><th scope="col">Temps à débit constant</th></tr></thead>
   <tbody>
@@ -782,7 +809,8 @@ ul.notice{padding-left:34px}
     <tr><th scope="row">10&nbsp;000</th><td>Environ 7 h 12 min</td></tr>
   </tbody>
 </table>
-<p>Ces estimations supposent une cadence constante et des fiches accessibles. La disponibilité des profils, le renouvellement de session et la tenue du débit à grande échelle restent à mesurer. Le débit mesuré s’exprime en fiches par minute. <a href="docs/poc/Pistes-Test-Captain-Data.html#risque-429">Limites HTTP et risque 429</a></p>
+<p>Le débit mesuré en fiches par minute ne donne ni le nombre de requêtes envoyées ni un quota sûr. Les 429 sont survenus lors du traitement distinct des organisations. <a href="docs/poc/Pistes-Test-Captain-Data.html#risque-429">Limites HTTP et risque 429</a></p>
+<p><strong>Piste non testée.</strong> Sur une source autorisant la collecte avec des quotas connus, de petits lots planifiés avec <code>cron</code> pourraient synchroniser uniquement les nouveautés et les mises à jour. La reprise et le dédoublonnage permettraient de compter les nouveaux profils uniques par lot, sans démontrer la viabilité à grande échelle.</p>
 <h3>Historique · deux pages et reprise</h3>
 <ul>
   <li><b>Volume.</b> 19 fiches uniques, dont 9 de la page 1 et 10 de la page 2. Le JSON conserve le rang et l’URL de recherche, avec <code>page=2</code> sur les fiches de la deuxième page.</li>
@@ -806,11 +834,11 @@ ul.notice{padding-left:34px}
   <li><b>Correction.</b> Le lecteur reconnaît maintenant l’en-tête visible avec ou sans attribut de carte. Une relance intermédiaire a confirmé la seconde variante de rendu avant le passage de validation.</li>
 </ul>
 <ul class="notice">
-  <li><b>À renseigner après essai.</b> Relier chaque résultat à sa page et à sa fiche.</li>
-  <li>Noter les écarts, leur cause et le temps passé.</li>
+  <li><b>Lecture des bilans.</b> Relier chaque résultat à sa page et à sa fiche.</li>
+  <li>Distinguer les durées des exécutions du <a href="#temps-consacre">temps total de travail</a>.</li>
   <li>Si une protection bloque la lecture, préciser l’étape et la partie du parcours encore à prouver.</li>
 </ul>
-<details><summary>Option · Couverture et débit si le volume le justifie</summary><div class="answer"><p>Avant toute mesure de capacité, fixer les champs obligatoires, le volume, le délai et les seuils.</p><table aria-label="Bilan à renseigner pour l’échantillon LinkedIn">
+<details><summary>Trame non utilisée · Évaluation à grande échelle sur une source autorisée</summary><div class="answer"><p>Avant toute mesure de capacité, fixer les champs obligatoires, le volume, le délai et les seuils.</p><table aria-label="Trame d’évaluation de la capacité">
   <thead><tr><th scope="col">Indicateur</th><th scope="col">Mesure et preuve à relever</th><th scope="col">Résultat</th></tr></thead>
   <tbody>
     <tr><th scope="row">Recherche</th><td><ul><li>Pages lues sur pages prévues.</li><li>Références et profils uniques.</li></ul></td><td>Non mesuré</td></tr>
@@ -884,7 +912,7 @@ ul.notice{padding-left:34px}
   </ul></div>
 </details></section>
 <section id="versions"><h2>10 · Développer et conserver les versions</h2>
-<p>Après accord, consigner le périmètre, les résultats, les échecs et le temps passé.</p>
+<p>Les bilans détaillent les résultats et les échecs par essai. Le <a href="#temps-consacre">temps consacré à l’ensemble du projet</a> figure dans le résumé.</p>
 <details><summary>Source active et preuves par exécution</summary><div class="answer"><ul>
   <li>Avant l’essai · hypothèse, témoin, facteur modifié et critère de rejet. Noter les temps de préparation, de réalisation et de vérification.</li>
   <li>Source active · faire évoluer <code>sources/</code> tant que l’approche Node.js, Postman et Puppeteer reste la même. Réserver un nouveau dossier à une piste qui diverge réellement.</li>
