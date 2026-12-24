@@ -57,6 +57,12 @@ ul.notice{padding-left:34px}
 <main><section class="hero">
   <div class="eyebrow">Captain Data · Dossier privé de Renaud</div>
   <h1>Dossier du test technique</h1>
+  <aside role="alert" style="background:#fff0f3;border:3px solid #bf315d;border-radius:12px;padding:1.2rem;margin:1rem 0;color:#57162c">
+    <h2 style="color:#871e42;margin-top:0">Attention · dernière version non validée sur LinkedIn</h2>
+    <p>LinkedIn a affiché un avis sur le compte personnel après de nombreux accès aux profils. Les essais automatisés sont suspendus pour préserver l’accès au compte.</p>
+    <p><strong>Après la réorganisation dans <code>sources/</code> et <code>runs/</code>, la dernière version n’a pas été vérifiée de bout en bout sur LinkedIn.</strong> Le run 18 s’est arrêté sur une demande de connexion après huit pages. Les résultats complets présentés proviennent des versions testées avant ce déplacement.</p>
+    <p><a href="docs/poc/Bilan-Presentation-Captain-Data.html">Consulter le bilan de présentation et ses limites</a></p>
+  </aside>
   <aside class="access-callout" aria-labelledby="access-scope">
     <h2 id="access-scope">Sans Sales Navigator</h2>
     <p>Le test utilise LinkedIn Premium Career. Le bilan couvre les profils et les champs que la recherche CTO affiche dans la session de Renaud.</p>
@@ -65,6 +71,7 @@ ul.notice{padding-left:34px}
 </section>
 <section id="demarrer">
   <h2>Commencer ici</h2>
+  <div class="notice" role="alert" style="background:#fff1df;border-left:5px solid #c46b00;padding:1rem"><strong>Avis LinkedIn reçu sur le compte de Renaud.</strong> LinkedIn signale un grand nombre d’accès à des profils et demande de vérifier les extensions et applications tierces. Les essais automatisés sont suspendus. Aucune suspension du compte n’a été constatée dans l’avis.</div>
   <p>Le projet lance une recherche de profils LinkedIn, lit les fiches trouvées et restitue les résultats par une API locale.</p>
   <div class="grid">
     <article><h3>1 · Trouver le code</h3><p>La source active est dans <code>sources/</code>. Les autres dossiers conservent les étapes précédentes.</p></article>
@@ -74,7 +81,11 @@ ul.notice{padding-left:34px}
 </section>
 <section id="dernier-run">
   <h2>Dernier essai local</h2>
-  <div data-dernier-run><p>Aucun bilan local disponible. Lance un essai pour afficher ses résultats ici.</p></div>
+  <div data-dernier-run><p>Aucun bilan local disponible sur ce poste.</p></div>
+  <div role="alert" style="background:#fff0f3;border:3px solid #bf315d;border-radius:12px;padding:1.2rem;margin:1rem 0;color:#57162c">
+    <p><strong>Avis LinkedIn déjà reçu sur le compte personnel.</strong> Les essais sont suspendus. La dernière version, après réorganisation, n’a pas été validée de bout en bout sur LinkedIn.</p>
+    <a class="bilan-cta" style="background:#a7193e;margin:0" href="#risques-compte">Voir les risques et les blocages</a>
+  </div>
   <p><a href="runs/bilans.html">Comparer toutes les exécutions</a> · Le JSON du run est accessible par l’API depuis son identifiant indiqué dans le bilan.</p>
   <p>Ces résultats restent sur le poste où ils ont été produits et ne sont pas inclus dans le dépôt GitHub.</p>
 </section>
@@ -135,13 +146,15 @@ ul.notice{padding-left:34px}
     <li><b>Recette sur cinq pages.</b> La v03 a lu 49 fiches distinctes avec leur page d’origine. La reprise a conservé les fiches déjà enregistrées. <a href="#bilan-cinq-pages">Bilan de l’essai</a></li>
   </ul>
   <p><strong><a href="docs/poc/Pistes-Test-Captain-Data.html#choix">Comparatif technique · avantages, limites et décision</a></strong> · <a href="docs/poc/Pistes-Test-Captain-Data.html#risque-429">Risque de HTTP 429 et réaction de la v03</a></p>
-  <div class="notice" role="note" style="background:#fff1df;border-left:5px solid #c46b00;padding:1rem">
-    <strong>Attention · limitations LinkedIn et risque pour le compte</strong>
+  <div id="risques-compte" role="alert" style="background:#fff0f3;border:3px solid #bf315d;border-radius:12px;padding:1.2rem;color:#57162c">
+    <h3 style="color:#871e42;margin-top:0">Attention · avis LinkedIn déjà reçu et risque pour le compte</h3>
+    <p><strong>Le compte personnel a déjà reçu un avis pour de nombreux accès aux profils. LinkedIn peut restreindre ou suspendre un compte en cas d’activité automatisée.</strong> L’avis reçu ne dit pas que le compte est déjà suspendu.</p>
+    <p><strong>Après la réorganisation, le run 18 s’est arrêté sur une demande de connexion. Aucun essai supplémentaire n’a été lancé et la dernière version n’a pas été validée de bout en bout sur LinkedIn.</strong></p>
     <ul>
       <li>Des réponses HTTP 429 répétées ont été observées pendant l’enrichissement des sociétés. Elles ralentissent et peuvent interrompre la collecte.</li>
       <li>La v03 conserve les fiches enregistrées et prévoit jusqu’à six relances espacées, en respectant <code>Retry-After</code> lorsqu’il est fourni. Le délai augmente après chaque limitation.</li>
       <li>La collecte en grand volume n’est pas validée. Les temps et les interruptions observés empêchent de garantir son exploitation à grande échelle.</li>
-      <li>LinkedIn indique que les outils automatisés peuvent entraîner une restriction temporaire ou permanente du compte. Le risque existe, sans certitude qu’il se produise pour cet essai. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte · LinkedIn</a></li>
+      <li><b>Avis reçu.</b> LinkedIn a signalé un grand nombre d’accès aux profils sur le compte. La collecte automatisée est suspendue. L’avis ne constate pas de suspension du compte. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte · LinkedIn</a></li>
     </ul>
   </div>
   <table aria-label="Options de lecture et conditions de décision">
@@ -337,7 +350,7 @@ ul.notice{padding-left:34px}
 </section>
 <section id="bilan"><h2>08 · Bilan de l’essai</h2>
 <h3>Dernière exécution locale</h3>
-<div data-dernier-run><p>Aucun bilan local disponible. Lance un essai pour afficher ses résultats ici.</p></div>
+<div data-dernier-run><p>Aucun bilan local disponible sur ce poste.</p></div>
 <p>Le comparatif rassemble les mesures des exécutions v03, leurs bilans HTML et Markdown et l’état de reprise. Les résultats JSON à jour sont produits par l’API à partir de cet état. Les anciens exports restent accessibles comme archives.</p>
 <a class="bilan-cta" href="runs/bilans.html">Ouvrir le comparatif des exécutions</a>
 <p><strong>Historique des essais précédents</strong></p>

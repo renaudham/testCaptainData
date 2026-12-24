@@ -52,6 +52,7 @@ section[id]{scroll-margin-top:12px}
 </section>
 
 <section id="risque-429"><h2>Limitation HTTP 429 et signaux d’accès</h2>
+<p class="notice" role="alert"><strong>Avis reçu sur le compte.</strong> LinkedIn signale un grand nombre d’accès à des profils et demande de vérifier les outils tiers. Les essais automatisés sont suspendus. L’avis ne constate pas de suspension du compte.</p>
 <p class="notice"><b>Le navigateur reste soumis aux limites du service.</b> Le document et les appels JavaScript de l’interface utilisent HTTP. Le service peut renvoyer <code>429 Too Many Requests</code> lorsqu’il limite le nombre de requêtes dans une fenêtre de temps. La norme ne fixe ni seuil ni règle de comptage. <a href="https://datatracker.ietf.org/doc/html/rfc6585#section-4">RFC 6585, section 4</a></p>
 <ul>
   <li><b>Limitation détectée.</b> Un <code>429</code> du document principal ou d’une requête Fetch/XHR sur l’origine suivie suspend la collecte et peut déclencher une relance différée. Les fiches enregistrées sont conservées. Un <code>403</code> du document principal ou un défi reconnu bloque le workflow.</li>
