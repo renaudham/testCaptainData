@@ -30,11 +30,11 @@
   </style>
 <style>.nav-projet{margin:0 0 18px;padding:14px 18px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}.nav-projet details{margin:8px 0}.nav-projet summary{padding:5px 0}.nav-projet ul{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:6px 0}.nav-projet a[aria-current=page]{font-weight:750;color:#fff;background:#18395d;border-radius:6px;padding:4px 8px}.fil-projet{font-size:14px;color:#536681}.toc .sous-nav{padding-left:18px;font-size:13px}</style></head>
 <body>
-<main><nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane"><a href="../../index.html">Dossier principal</a> › Postman</div><details><summary>Dossier</summary><ul><li><a href="../../index.html">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><a href="../../runs/bilans.html">Historique des essais</a></li><li><a href="../../runs/comparaison-run-12.html">Comparaison runs 12 et 13</a></li><li><a href="../../runs/comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></details><details open><summary>Documents</summary><ul><li><a href="Mode-emploi-Postman.html" aria-current="page">Postman</a></li><li><a href="Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="../agentic/index.html">État du kit</a></li><li><a href="../agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav>
+<main><nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane"><a href="../../index.html">Dossier principal</a> › Postman</div><details><summary>Dossier</summary><ul><li><a href="../../index.html">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li>Historique des essais <small>(disponible localement après génération dans <code>runs/</code>)</small></li><li>Comparaison runs 12 et 13 <small>(disponible localement après génération dans <code>runs/</code>)</small></li><li>Sous-pages de profils <small>(disponible localement après génération dans <code>runs/</code>)</small></li></ul></details><details open><summary>Documents</summary><ul><li><a href="Mode-emploi-Postman.html" aria-current="page">Postman</a></li><li><a href="Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="../agentic/index.html">État du kit</a></li><li><a href="../agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav>
   <a class="retour" href="../../index.html#lancement-reprise">← Dossier du test technique</a>
   <header>
     <h1>Mode d’emploi Postman v03</h1>
-    <p>Démarre l’API Node.js dans Git Bash et déclenche les étapes depuis Postman. Puppeteer pilote Chrome. Tu peux fermer Codex.</p>
+    <p>Vérifie d’abord le projet en local. Les essais LinkedIn sont suspendus après un avis reçu sur le compte.</p>
   </header>
   <nav aria-label="Étapes">
     <a href="#serveur">1. Démarrer l’API</a>
@@ -44,7 +44,8 @@
     <a href="#diagnostic">5. Comprendre l’arrêt observé</a>
   </nav>
   <section id="serveur">
-    <h2>1. Démarrer l’API locale</h2>
+    <h2>1. Démarrer et vérifier l’API locale</h2>
+    <p>Depuis <code>sources/</code>, lance aussi <code>npm run lint</code>, <code>npm run typecheck</code> et <code>npm test</code> pour vérifier le projet localement.</p>
     <p class="notice" role="alert"><strong>Essais automatisés suspendus.</strong> Un avis LinkedIn reçu sur le compte de Renaud signale un grand nombre d’accès à des profils et demande de vérifier les extensions et applications tierces. Aucune suspension n’est constatée dans cet avis.</p>
     <ol>
       <li>Dans Postman Desktop, clique sur <strong>Import</strong>. Choisis la collection dans <code>sources/</code> depuis la racine du projet. Elle contient les requêtes et garde l’identifiant d’essai. <a href="../../sources/Captain-Data-v03.postman_collection.json">Collection Postman v03</a>.</li>
@@ -58,9 +59,7 @@
         <pre><code>export P01_NAVIGATEUR="$(node -p "require('node:path').join(process.env.ProgramFiles, 'Google', 'Chrome', 'Application', 'chrome.exe')")"
 node -e 'console.log(require("node:fs").existsSync(process.env.P01_NAVIGATEUR))'</code></pre>
       </li>
-      <li>Pour l’essai sur un accès déjà autorisé à la lecture automatisée, démarre l’API dans ce même terminal.
-        <pre><code>npm run api:dev -- --autorise</code></pre>
-        <p>Pour vérifier uniquement l’API et l’ouverture de Chrome, utilise la commande passive.</p>
+      <li>Démarre l’API locale en mode passif.
         <pre><code>npm run api:dev</code></pre>
         <p>Garde Git Bash ouvert. Le serveur recharge le code modifié. Pour arrêter ta propre instance, fais <kbd>Ctrl</kbd>+<kbd>C</kbd> dans ce terminal. Si le port <code>3001</code> est déjà occupé, identifie d’abord le service en cours.</p>
       </li>
@@ -77,6 +76,8 @@ node -e 'console.log(require("node:fs").existsSync(process.env.P01_NAVIGATEUR))'
     <p>Si tu crées les requêtes à la main, choisis la méthode dans le menu à gauche du champ URL. Copie uniquement l’URL. Pour chaque POST, sélectionne <strong>Body → raw → JSON</strong> (<code>Content-Type: application/json</code>).</p>
   </section>
 
+  <details><summary>Référence des étapes de collecte · essais suspendus</summary>
+  <p class="notice"><strong>Ne lance pas ces étapes pendant la suspension des essais LinkedIn.</strong> Le dernier parcours après réorganisation n’a pas été validé de bout en bout.</p>
   <section id="session">
     <h2>2. Ouvrir Chrome et te connecter</h2>
     <p>Envoie <strong>1. Ouvrir le navigateur dédié</strong>.</p>
@@ -141,7 +142,7 @@ node -e 'console.log(require("node:fs").existsSync(process.env.P01_NAVIGATEUR))'
       <li>Le POST crée un nouvel identifiant. Utilise-le pour le suivi, puis pour le JSON. La reprise reste réservée à un essai à continuer.</li>
       <li>Chrome se ferme automatiquement à la fin, à l’arrêt prévu ou sur erreur. La v03 n’a pas d’option pour garder la fenêtre ouverte après le traitement. Le serveur Git Bash reste disponible.</li>
     </ul>
-    <p class="notice"><strong>Cinq pages au maximum.</strong> La v03 accepte un nombre entier de pages entre 1 et 5. Une valeur hors de cet intervalle renvoie <code>400 requete_invalide</code>. <a href="../../index.html#bilan-cinq-pages">Bilan de la recette</a></p>
+    <p class="notice"><strong>De une à dix pages.</strong> La v03 accepte un nombre entier de pages entre 1 et 10. Une valeur hors de cet intervalle renvoie <code>400 requete_invalide</code>. <a href="../../index.html#bilan-cinq-pages">Bilan de la recette</a></p>
   </section>
 
   <section id="fin">
@@ -159,9 +160,10 @@ node -e 'console.log(require("node:fs").existsSync(process.env.P01_NAVIGATEUR))'
       <li>Si un de ces critères manque, conserve le JSON et relève <code>statut</code>, <code>mesures</code> et <code>incidents</code>.</li>
       <li>Le dossier <code>runs/run-NN/</code> contient le point de reprise <code>etat.json</code> et les bilans HTML et Markdown. Pour les résultats JSON à jour, appelle <code>GET /api/v1/workflows/:id/results</code>. Les fichiers <code>resultats.json</code> des anciens runs restent consultables comme archives. Une reprise conserve le même dossier.</li>
     </ul>
-    <p>Le comparatif regroupe les exécutions v03 et leurs fichiers locaux. Si tu dois reconstruire les bilans HTML d’un dossier d’essais existant, lance <code>npm run bilans</code> dans <code>sources/</code>. La commande relit les états locaux. <a href="../../runs/bilans.html">Ouvrir le comparatif des exécutions</a></p>
+    <p>Le comparatif regroupe les exécutions v03 et leurs fichiers locaux. Si tu dois reconstruire les bilans HTML d’un dossier d’essais existant, lance <code>npm run bilans</code> dans <code>sources/</code>. La commande relit les états locaux. Ouvrir le comparatif des exécutions <small>(disponible localement après génération dans <code>runs/</code>)</small></p>
   </section>
 
+  </details>
   <section id="diagnostic">
     <h2>5. Comprendre l’arrêt et vérifier la reprise</h2>
     <h3 id="restriction">Restriction côté LinkedIn</h3>

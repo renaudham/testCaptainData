@@ -45,6 +45,13 @@ ul.notice{padding-left:34px}
 @media print{.bilan-cta{min-height:0;padding:0;background:none;color:var(--navy);box-shadow:none;text-decoration:underline}}
 #plan-phases .phase-table-scroll{overflow-x:auto}
 #plan-phases table{min-width:740px}
+.hero aside[role="alert"] p{color:#57162c;font-size:16px;line-height:1.55}
+.hero aside[role="alert"] p+p{margin-top:10px}
+.hero aside[role="alert"] a{color:#174f82}
+#demarrer .grid article{padding:18px;border:1px solid #cfe7df;border-radius:12px;background:#edf8f3}
+#demarrer .grid article:nth-child(2){border-color:#f0dcad;background:#fff8e9}
+#demarrer .grid article p{margin:8px 0}
+#demarrer .grid .bilan-cta{margin:8px 0 0;font-size:15px;min-height:44px}
 </style><style>.nav-projet{margin:0 0 18px;padding:14px 18px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}.nav-projet details{margin:8px 0}.nav-projet summary{padding:5px 0}.nav-projet ul{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:6px 0}.nav-projet a[aria-current=page]{font-weight:750;color:#fff;background:#18395d;border-radius:6px;padding:4px 8px}.fil-projet{font-size:14px;color:#536681}.toc .sous-nav{padding-left:18px;font-size:13px}</style></head>
 <body><input class="toc-toggle" id="menutoggle" type="checkbox"><label class="toc-label" for="menutoggle">☰ Sommaire</label><nav class="toc" aria-label="Sommaire"><h2>Dossier du test technique</h2><a href="#parcours">01 · Faisabilité</a><a href="#depart">02 · Demande et livrables</a><a href="#verification-acces">03 · Vérifier l’accès</a><a href="#options">04 · Options et décision</a><a href="#lancement-reprise">05 · Lancement, suivi et reprise</a><a href="#plan-phases">06 · Plan par phases</a><a href="#pilote">07 · Premier essai technique</a><a href="#bilan">08 · Bilan de l’essai</a><a class="sous-nav" href="#bilan-dix-pages">Dix pages CTO</a><a class="sous-nav" href="#bilan-sous-pages">Sous-pages de profils</a><a class="sous-nav" href="#bilan-cinq-pages">Cinq pages CTO</a><a href="#essais">09 · Blocages et décisions</a><a href="#versions">10 · Développement et versions</a><a href="#comparaison">11 · Comparer les résultats</a><a href="#docs">12 · Documents</a><a href="#extension-employeurs">13 · Extension employeurs</a>
   <div class="toc-related" role="group" aria-labelledby="toc-related-title">
@@ -53,14 +60,16 @@ ul.notice{padding-left:34px}
     <a href="docs/poc/Cadrage-Test-Captain-Data.html">Conception technique</a>
     <a href="docs/agentic/kit-ia.html">Vérifier le kit de travail</a>
   </div>
-</nav><header class="topbar"><a href="runs/bilans.html">Comparatif des exécutions</a><a href="#revisions">Révisions</a></header>
+</nav><header class="topbar"><span title="Disponible localement après une exécution">Comparatif des exécutions <small>(fichier local · runs/bilans.html)</small></span><a href="#revisions">Révisions</a></header>
 <main><section class="hero">
   <div class="eyebrow">Captain Data · Dossier privé de Renaud</div>
   <h1>Dossier du test technique</h1>
+  <p><strong>Résultat du test</strong> · le parcours recherche puis lecture a abouti sur 5 pages CTO et 49 profils distincts. Un essai étendu a lu 97 profils sur 10 pages, avec reprises.</p>
+  <p><a class="bilan-cta" href="docs/poc/Bilan-Presentation-Captain-Data.html">Voir les résultats et les limites</a></p>
   <aside role="alert" style="background:#fff0f3;border:3px solid #bf315d;border-radius:12px;padding:1.2rem;margin:1rem 0;color:#57162c">
     <h2 style="color:#871e42;margin-top:0">Attention · dernière version non validée sur LinkedIn</h2>
     <p>LinkedIn a affiché un avis sur le compte personnel après de nombreux accès aux profils. Les essais automatisés sont suspendus pour préserver l’accès au compte.</p>
-    <p><strong>Après la réorganisation dans <code>sources/</code> et <code>runs/</code>, la dernière version n’a pas été vérifiée de bout en bout sur LinkedIn.</strong> Le run 18 s’est arrêté sur une demande de connexion après huit pages. Les résultats complets présentés proviennent des versions testées avant ce déplacement.</p>
+    <p><strong>Après la réorganisation dans <code>sources/</code> et <code>runs/</code>, la dernière version n’a pas été vérifiée de bout en bout sur LinkedIn.</strong> Le run 18 s’est arrêté sur une demande de connexion après huit pages et 77 liens, avant la lecture des profils. Les résultats complets présentés proviennent des versions testées avant ce déplacement.</p>
     <p><a href="docs/poc/Bilan-Presentation-Captain-Data.html">Consulter le bilan de présentation et ses limites</a></p>
   </aside>
   <aside class="access-callout" aria-labelledby="access-scope">
@@ -71,12 +80,11 @@ ul.notice{padding-left:34px}
 </section>
 <section id="demarrer">
   <h2>Commencer ici</h2>
-  <div class="notice" role="alert" style="background:#fff1df;border-left:5px solid #c46b00;padding:1rem"><strong>Avis LinkedIn reçu sur le compte de Renaud.</strong> LinkedIn signale un grand nombre d’accès à des profils et demande de vérifier les extensions et applications tierces. Les essais automatisés sont suspendus. Aucune suspension du compte n’a été constatée dans l’avis.</div>
-  <p>Le projet lance une recherche de profils LinkedIn, lit les fiches trouvées et restitue les résultats par une API locale.</p>
+  <p>Trois entrées pour examiner le projet et ses résultats.</p>
   <div class="grid">
     <article><h3>1 · Trouver le code</h3><p>La source active est dans <code>sources/</code>. Les autres dossiers conservent les étapes précédentes.</p></article>
     <article><h3>2 · Lancer le serveur</h3><p>Avec Node.js 24 et Chrome installés, ouvre un terminal dans <code>sources/</code>, puis lance <code>npm ci</code>. Le guide détaille la configuration de Chrome, le démarrage et les requêtes Postman.</p><a class="bilan-cta" href="docs/poc/Mode-emploi-Postman.html">Ouvrir le guide de lancement</a></article>
-    <article><h3>3 · Consulter les résultats</h3><p>Le suivi et le JSON sont accessibles par l’API. Chaque exécution conserve aussi un bilan HTML et un état de reprise dans son dossier <code>run-NN/</code>.</p><a href="runs/bilans.html">Voir l’historique des essais</a></article>
+    <article><h3>3 · Comprendre la solution</h3><p>Fastify lance Puppeteer et expose le suivi et le JSON. Les bilans détaillés restent sur le poste où ils ont été produits.</p><a href="docs/poc/Cadrage-Test-Captain-Data.html">Voir l’architecture</a></article>
   </div>
 </section>
 <section id="dernier-run">
@@ -86,13 +94,13 @@ ul.notice{padding-left:34px}
     <p><strong>Avis LinkedIn déjà reçu sur le compte personnel.</strong> Les essais sont suspendus. La dernière version, après réorganisation, n’a pas été validée de bout en bout sur LinkedIn.</p>
     <a class="bilan-cta" style="background:#a7193e;margin:0" href="#risques-compte">Voir les risques et les blocages</a>
   </div>
-  <p><a href="runs/bilans.html">Comparer toutes les exécutions</a> · Le JSON du run est accessible par l’API depuis son identifiant indiqué dans le bilan.</p>
+  <p><span title="Disponible localement après une exécution">Comparer toutes les exécutions <small>(fichier local · runs/bilans.html)</small></span> · Le JSON du run est accessible par l’API depuis son identifiant indiqué dans le bilan.</p>
   <p>Ces résultats restent sur le poste où ils ont été produits et ne sont pas inclus dans le dépôt GitHub.</p>
 </section>
 <section id="parcours"><h2>01 · Deux parcours de recherche distincts</h2>
 <div class="grid"><article><h3>Profils · demande de Captain Data</h3><p class="flow">Recherche de personnes → pages de résultats → fiches de profils → JSON</p><p>Exemple « CTO ». Chaque fiche doit provenir de la liste de résultats.</p></article>
 <article><h3>Sociétés · extension proposée par Renaud</h3><p class="flow">Recherche d’entreprises → pages de résultats → fiches société → JSON</p><p>La recherche a sa propre liste. Le lien employeur depuis un profil relève d’un autre usage.</p></article></div>
-<ul><li>Parcours observés dans Edge connecté. La recherche CTO en InPrivate redirige vers la connexion. <a href="#verification-acces">Observations Edge</a></li><li>Le crawler doit démarrer et reprendre seul. Le canal d’accès autonome reste à établir. <a href="#pilote">Plan avant code</a></li><li><a href="docs/agentic/kit-ia.html">Kit de travail (CD-00)</a></li></ul></section>
+<ul><li>Parcours observés dans Edge connecté. La recherche CTO en InPrivate redirige vers la connexion. <a href="#verification-acces">Observations Edge</a></li><li>Le workflow reprend les étapes enregistrées. Les essais LinkedIn sont suspendus après l’avis reçu.</li></ul></section>
 <section id="depart"><h2>02 · La demande de Captain Data</h2>
 <div class="grid"><article><h3>Ce qu’il faut démontrer</h3><ul><li>Deux scripts TypeScript. Le premier recherche les profils. Le second lit les fiches trouvées.</li><li>Quatre à cinq pages de résultats suffisent.</li><li>API préférée. Script exécutable accepté. Bibliothèques au choix.</li></ul><a href="docs/poc/demande-originale.md">Lire le mail du recruteur</a></article>
 <article><h3>Ce qu’il faut remettre</h3><ul><li>Dépôt GitHub privé, partagé avant l’entretien avec <code>skwidy</code>, <code>aegenet2</code> et <code>mgervais93</code>.</li><li>Documentation courte, commande de démonstration et temps consacré.</li><li>Protections rencontrées et alternative envisagée en cas de blocage.</li></ul></article></div>
@@ -351,19 +359,19 @@ ul.notice{padding-left:34px}
 <section id="bilan"><h2>08 · Bilan de l’essai</h2>
 <h3>Dernière exécution locale</h3>
 <div data-dernier-run><p>Aucun bilan local disponible sur ce poste.</p></div>
-<p>Le comparatif rassemble les mesures des exécutions v03, leurs bilans HTML et Markdown et l’état de reprise. Les résultats JSON à jour sont produits par l’API à partir de cet état. Les anciens exports restent accessibles comme archives.</p>
-<a class="bilan-cta" href="runs/bilans.html">Ouvrir le comparatif des exécutions</a>
-<p><strong>Historique des essais précédents</strong></p>
+<div class="callout teal"><p><strong>Résultats et reprise</strong> · le comparatif rassemble les mesures et les bilans. L’API produit le JSON à partir de l’état enregistré.</p></div>
+<span title="Disponible localement après une exécution">Ouvrir le comparatif des exécutions <small>(fichier local · runs/bilans.html)</small></span>
+<div class="callout amber"><p><strong>Historique des essais précédents</strong> · ces résultats décrivent les versions utilisées avant la réorganisation.</p></div>
 <h3 id="bilan-dix-pages">Dix pages CTO · v03 enrichie</h3>
 <p>Le run 13 a lu 97 profils distincts sur dix pages en 800,5 s, soit 8,25 s par profil. Il a terminé après correction de la pagination et reprise des fiches en cours. Le comparatif détaille les taux globaux et ceux des 44 profils communs avec le run 12.</p>
-<a class="bilan-cta" href="runs/comparaison-run-12.html">Comparer les runs 12 et 13</a>
+<span title="Disponible localement après une exécution">Comparer les runs 12 et 13 <small>(fichier local · runs/comparaison-run-12.html)</small></span>
 <p>Une recette ciblée sur quatre profils du run 13 vérifie la lecture du lieu de travail, du type de contrat et de la description depuis les cartes d’expérience.</p>
-<a class="bilan-cta" href="runs/comparaison-experiences/bilan.html">Ouvrir le bilan des champs d’expérience</a>
+<span title="Disponible localement après une exécution">Ouvrir le bilan des champs d’expérience <small>(fichier local · runs/comparaison-experiences/bilan.html)</small></span>
 <h3 id="bilan-sous-pages">Expériences et compétences · trois profils</h3>
 <p>Sur les trois mêmes fiches, les sous-pages ajoutent 6 expériences et 42 compétences en 18,2 s. Deux listes de compétences restent partielles, avec 20 entrées lues sur 50 et 99 annoncées.</p>
-<a class="bilan-cta" href="runs/comparaison-sous-pages/bilan.html">Ouvrir le bilan des sous-pages</a>
+<span title="Disponible localement après une exécution">Ouvrir le bilan des sous-pages <small>(fichier local · runs/comparaison-sous-pages/bilan.html)</small></span>
 <h3 id="bilan-cinq-pages">Cinq pages CTO · v03</h3>
-<p>Le <code>run-10</code> a terminé en continu via l’API avec <code>pages: 5</code> et <code>arreterApresPremiere: false</code>. Le JSON répond <code>isFinal: true</code>. <a href="docs/poc/Mode-emploi-Postman.html#sans-pause">Relancer le lot</a></p>
+<p>Le <code>run-10</code> a terminé en continu via l’API avec <code>pages: 5</code> et <code>arreterApresPremiere: false</code>. Le JSON répond <code>isFinal: true</code>. Les essais LinkedIn sont suspendus.</p>
 <table aria-label="Résultats de la recette sur cinq pages">
   <thead><tr><th scope="col">Indicateur</th><th scope="col">Résultat</th></tr></thead>
   <tbody>
@@ -375,7 +383,7 @@ ul.notice{padding-left:34px}
     <tr><th scope="row">Reprise</th><td><code>run-11</code>. Arrêt contrôlé du serveur de test après 12 fiches. Le POST de reprise a répondu <code>202</code> avec le même identifiant. Les 12 fiches sont identiques et leurs compteurs de tentatives sont inchangés. Les 37 restantes ont été ajoutées et le JSON final contient 49 URL distinctes.</td></tr>
   </tbody>
 </table>
-<p><b>Contrôle après ajout du suivi des 429.</b> Le <code>run-12</code> a terminé cinq pages CTO sans pause, avec 49 profils uniques en 129,6 s. Le JSON et le bilan HTML concordent sur 49 tentatives et 0 relance de fiche. Aucun <code>429</code> n’a été détecté. <a href="runs/run-12/bilan.html">Bilan du run 12</a></p>
+<p><b>Contrôle après ajout du suivi des 429.</b> Le <code>run-12</code> a terminé cinq pages CTO sans pause, avec 49 profils uniques en 129,6 s. Le JSON et le bilan HTML concordent sur 49 tentatives et 0 relance de fiche. Aucun <code>429</code> n’a été détecté. <span title="Disponible localement après une exécution">Bilan du run 12 <small>(fichier local · runs/run-12/bilan.html)</small></span></p>
 <h3 id="projection-volume">Projection du temps machine</h3>
 <p><b>Base observée.</b> 49 fiches uniques en 126,955 s sur cinq pages, soit 23,2 fiches par minute. Le temps projeté est le volume cible multiplié par la durée mesurée, divisé par 49.</p>
 <table aria-label="Estimation du temps à débit constant">
@@ -529,7 +537,7 @@ ul.notice{padding-left:34px}
   </ul>
   <p>Historique de conception. Aucune version de code à ce stade.</p>
 </details></section>
-<nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane">Dossier principal</div><details open><summary>Dossier</summary><ul><li><a href="index.html" aria-current="page">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><a href="runs/bilans.html">Historique des essais</a></li><li><a href="runs/comparaison-run-12.html">Comparaison runs 12 et 13</a></li><li><a href="runs/comparaison-sous-pages/bilan.html">Sous-pages de profils</a></li></ul></details><details><summary>Documents</summary><ul><li><a href="docs/poc/Mode-emploi-Postman.html">Postman</a></li><li><a href="docs/poc/Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="docs/poc/Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="docs/poc/Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="docs/poc/Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="docs/poc/Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="docs/poc/Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="docs/agentic/index.html">État du kit</a></li><li><a href="docs/agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav>
+<nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane">Dossier principal</div><details open><summary>Dossier</summary><ul><li><a href="index.html" aria-current="page">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li><span title="Disponible localement après une exécution">Historique des essais <small>(fichier local · runs/bilans.html)</small></span></li><li><span title="Disponible localement après une exécution">Comparaison runs 12 et 13 <small>(fichier local · runs/comparaison-run-12.html)</small></span></li><li><span title="Disponible localement après une exécution">Sous-pages de profils <small>(fichier local · runs/comparaison-sous-pages/bilan.html)</small></span></li></ul></details><details><summary>Documents</summary><ul><li><a href="docs/poc/Mode-emploi-Postman.html">Postman</a></li><li><a href="docs/poc/Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="docs/poc/Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="docs/poc/Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="docs/poc/Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="docs/poc/Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="docs/poc/Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="docs/agentic/index.html">État du kit</a></li><li><a href="docs/agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav>
 <section id="docs"><h2>12 · Documents de référence</h2>
   <ul>
     <li><a href="docs/poc/Mode-emploi-Postman.html">Mode d’emploi Postman v03</a></li>
