@@ -189,7 +189,7 @@ ul.notice{padding-left:34px}
     <div>
       <p class="kicker">Captain Data · Résumé exécutif</p>
       <h1 id="titre-resume-executif">Bilan du test</h1>
-      <p class="accroche">Le prototype a livré les profils demandés sur cinq pages. Je n’ai trouvé aucune méthode fiable pour généraliser cette collecte à grande échelle.</p>
+      <p class="accroche">Le prototype a livré les profils demandés sur cinq pages. La dernière lecture complète a couvert dix pages. Je n’ai trouvé aucune méthode fiable pour généraliser cette collecte à grande échelle.</p>
       <p>Captain Data demandait de traiter 4 à 5 pages de résultats. Mon <strong>API locale en TypeScript</strong> enchaîne la recherche « CTO » et la lecture des profils, puis restitue le résultat en JSON.</p>
     </div>
     <p class="chiffre">
@@ -337,7 +337,7 @@ ul.notice{padding-left:34px}
     <section class="extension-organisations">
       <h3>Extension à mon initiative · Organisations liées aux profils</h3>
       <div class="mesures">
-        <p>J’ai testé cette extension uniquement sur les résultats du run 17. Le 24 décembre, après la lecture des 97 profils, j’ai lancé un traitement séparé avec le même identifiant.</p>
+        <p>Le 24 décembre, après la lecture des 97 profils du run 17, j’ai lancé un traitement séparé avec le même identifiant. Les runs 25 et 27 ont ensuite vérifié les fiches d’organisation sur des lots ciblés. <a href="docs/poc/Exemples-Essais-Captain-Data.html">Voir les exemples partageables</a>.</p>
         <p>Les contacts qui partagent le même lien sont rattachés à une seule fiche. L’organisation citée, entreprise ou association par exemple, n’est pas forcément leur employeur.</p>
         <strong>74 fiches enrichies sur 76</strong>
         <p>Sur les 76 fiches ouvertes, deux ont conservé uniquement leur nom. La limitation de LinkedIn (HTTP&nbsp;429) a arrêté l’actualisation après les relances.</p>
@@ -366,13 +366,13 @@ ul.notice{padding-left:34px}
   </section>
 
   <aside class="risque">
-    <h2>Run 18 · Arrêt et suspension des essais LinkedIn</h2>
+    <h2>Run 18 · Interruption après la réorganisation</h2>
     <ul>
       <li><strong>8 pages sur 10, 77 liens, aucun profil lu.</strong> Le 24 décembre, la pagination a échoué au passage à la page 9. Après une relance, LinkedIn a demandé une nouvelle connexion.</li>
       <li><strong>Arrêt sur demande de reconnexion.</strong> Je n’ai pas repris le run 18.</li>
       <li><strong>Avertissement distinct.</strong> LinkedIn a signalé de nombreux accès aux profils sur le compte personnel. J’ai suspendu les essais face au risque de restriction du compte.</li>
     </ul>
-    <p><strong>La version réorganisée n’a donc pas été validée de bout en bout sur LinkedIn. Aucun nouvel essai n’est prévu sur ce compte.</strong></p>
+    <p>Les runs 25 et 27 ont ensuite vérifié la lecture de profils déjà sélectionnés et de leurs organisations. La recherche et la pagination de la version réorganisée restent à vérifier de bout en bout sur LinkedIn. <a href="#dernier-run">Voir les derniers essais</a>.</p>
     <div class="rapport-local" data-bilan-local="runs/run-18/bilan.html#incidents" data-libelle-local="Ouvrir le bilan d’arrêt du run 18">
       <a class="bilan-cta" href="docs/poc/Bilan-Presentation-Captain-Data.html">Bilan partageable · Arrêt du run 18</a>
       <p>Le détail des incidents reste dans le bilan local du projet.</p>
@@ -385,8 +385,8 @@ ul.notice{padding-left:34px}
     <div class="duo">
       <article class="conclusion-resultats">
         <h3>Résultats obtenus</h3>
-        <p><strong class="indicateur">49 profils distincts</strong>Export JSON sur 5&nbsp;pages.</p>
-        <p><strong class="indicateur">97 profils sur 97</strong>Lecture de 10&nbsp;pages après 3&nbsp;reprises.</p>
+        <p><strong class="indicateur">49 profils distincts</strong>Run 12 · Export JSON sur 5&nbsp;pages, périmètre demandé.</p>
+        <p><strong class="indicateur">97 profils sur 97</strong>Run 17 · Lecture de 10&nbsp;pages après 3&nbsp;reprises.</p>
       </article>
       <article class="conclusion-limites">
         <h3>Limites d’accès</h3>
@@ -397,7 +397,7 @@ ul.notice{padding-left:34px}
     <section class="recommandation">
       <h3>Ce que je retiens de l’exercice</h3>
       <p>Pour répondre au brief, j’ai vérifié sur cinq pages que l’API enchaînait la recherche et la lecture des profils, et que chaque fiche du JSON pouvait être reliée à sa page d’origine.</p>
-      <p>J’ai choisi d’aller jusqu’à dix pages puis d’examiner les organisations pour éprouver les limites du prototype. J’ai pu vérifier la reprise sans doublon. En revanche, je ne peux pas garantir que l’accès restera disponible. C’est là que <a href="#risques-compte">j’ai arrêté les essais</a>.</p>
+      <p>J’ai choisi d’aller jusqu’à dix pages puis d’examiner les organisations pour éprouver les limites du prototype. J’ai pu vérifier la reprise sans doublon. Les HTTP 429 et l’avis LinkedIn ont motivé la limitation de l’essai final à un profil et une organisation. <a href="#risques-compte">Voir les limites d’accès</a>.</p>
     </section>
     <section class="recommandation">
       <h3>Pistes à explorer après l’exercice</h3>
@@ -458,7 +458,7 @@ ul.notice{padding-left:34px}
           <li><a href="#plan-sous-agents"><strong>Ma démarche avec Codex</strong><span>Rôles, travail en parallèle et vérification indépendante.</span></a></li>
           <li><a href="#plan-phases"><strong>06 · Plan par phases</strong><span>Objectifs, preuves et conditions de poursuite.</span></a></li>
           <li><a href="#pilote"><strong>07 · Premier essai</strong><span>Protocole sur une page et trois profils.</span></a></li>
-          <li><a href="#extension-employeurs"><strong>13 · Organisations liées</strong><span>Extension réalisée sur les profils du run 17.</span></a></li>
+          <li><a href="#extension-employeurs"><strong>13 · Organisations liées</strong><span>Extension essayée sur les runs 17, 25 et 27.</span></a></li>
           <li><a href="docs/poc/Extension-Employeurs-Captain-Data.html"><strong>Annexe de l’extension</strong><span>Champs et protocole sur cinq organisations.</span></a></li>
         </ul>
       </section>
@@ -494,19 +494,25 @@ ul.notice{padding-left:34px}
   </div>
 </section>
 <section id="dernier-run">
-  <h2>Dernier essai local</h2>
-  <div data-dernier-run><p>Aucun bilan local disponible sur ce poste.</p></div>
+  <h2>État des derniers essais LinkedIn</h2>
+  <p><strong>Run 17 · Dernière lecture complète.</strong> 97 profils sur 10 pages, puis 74 organisations enrichies sur 76.</p>
+  <p><strong>Run 18 · Interruption après la réorganisation.</strong> 8 pages et 77 liens enregistrés, aucun profil lu. Arrêt sur demande de connexion.</p>
+  <p><strong>Run 25 · Trois profils CTO et trois organisations.</strong> Accueil et À propos, zéro relance. Visuary, Uni-médias et iAdvize totalisent respectivement 8, 7 et 9 champs renseignés sur 13. <a href="docs/poc/Exemples-Essais-Captain-Data.html#run-25">Voir l’exemple du run 25</a>.</p>
+  <p><strong>Run 27 · Dernier essai ciblé.</strong> Un profil CTO et une organisation, zéro relance. Visuary présente 12 champs renseignés sur 13, dont le slogan, 7,1 k abonnés, 19 membres et Paris, France. Le champ spécialités est vide. <a href="docs/poc/Exemples-Essais-Captain-Data.html#run-27">Voir l’exemple du run 27</a>.</p>
+  <p>Les deux essais partaient de profils déjà sélectionnés. <a href="docs/poc/Bilan-Presentation-Captain-Data.html">Consulter le bilan partageable</a>.</p>
+  <h3>Dernier bilan disponible dans les fichiers locaux</h3>
+  <div data-dernier-run><p>Aucun bilan détaillé n’est chargé.</p></div>
   <div role="alert" style="background:#fff0f3;border:3px solid #bf315d;border-radius:12px;padding:1.2rem;margin:1rem 0;color:#57162c">
-    <p><strong>Avis LinkedIn déjà reçu sur le compte personnel.</strong> Les essais sont suspendus. La dernière version, après réorganisation, n’a pas été validée de bout en bout sur LinkedIn.</p>
+    <p><strong>Avis LinkedIn déjà reçu sur le compte personnel.</strong> L’essai final a été limité à un profil et une organisation. La recherche et la pagination après réorganisation restent à vérifier de bout en bout sur LinkedIn.</p>
     <a class="bilan-cta" style="background:#a7193e;margin:0" href="#risques-compte">Voir les risques et les blocages</a>
   </div>
-  <p><span title="Disponible localement après une exécution">Comparer toutes les exécutions <small>(fichier local · runs/bilans.html)</small></span> · Le JSON du run est accessible par l’API depuis son identifiant indiqué dans le bilan.</p>
-  <p>Ces résultats restent sur le poste où ils ont été produits et ne sont pas inclus dans le dépôt GitHub.</p>
+  <p><span title="Disponible localement après une exécution">Comparer toutes les exécutions <small>(fichier local · runs/bilans.html)</small></span> · L’API peut restituer le dernier état enregistré d’un essai. Le run 18 n’a pas produit de JSON final de profils.</p>
+  <p>Les rapports détaillés et les données de profils restent sur le poste où ils ont été produits.</p>
 </section>
 <section id="parcours"><h2>01 · Deux parcours de recherche distincts</h2>
 <div class="grid"><article><h3>Profils · demande de Captain Data</h3><p class="flow">Recherche de personnes → pages de résultats → fiches de profils → JSON</p><p>Exemple « CTO ». Chaque fiche doit provenir de la liste de résultats.</p></article>
 <article><h3>Sociétés · extension proposée par Renaud</h3><p class="flow">Recherche d’entreprises → pages de résultats → fiches société → JSON</p><p>La recherche a sa propre liste. L’enrichissement des organisations liées à des profils suit un autre parcours.</p></article></div>
-<ul><li>Parcours observés dans Edge connecté. La recherche CTO en InPrivate redirige vers la connexion. <a href="#verification-acces">Observations Edge</a></li><li>Le workflow reprend les étapes enregistrées. Les essais LinkedIn sont suspendus après l’avis reçu.</li></ul></section>
+<ul><li>Parcours observés dans Edge connecté. La recherche CTO en InPrivate redirige vers la connexion. <a href="#verification-acces">Observations Edge</a></li><li>Le workflow reprend les étapes enregistrées. Après l’avis LinkedIn, l’essai final a été limité à un profil déjà sélectionné et son organisation.</li></ul></section>
 <section id="depart"><h2>02 · La demande de Captain Data</h2>
 <div class="grid"><article><h3>Ce qu’il faut démontrer</h3><ul><li>Deux scripts TypeScript. Le premier recherche les profils. Le second lit les fiches trouvées.</li><li>Quatre à cinq pages de résultats suffisent.</li><li>API préférée. Script exécutable accepté. Bibliothèques au choix.</li></ul><a href="docs/poc/demande-originale.md">Lire le mail du recruteur</a></article>
 <article><h3>Ce qu’il faut remettre</h3><ul><li>Dépôt GitHub privé, partagé avant l’entretien avec <code>skwidy</code>, <code>aegenet2</code> et <code>mgervais93</code>.</li><li>Documentation courte, commande de démonstration et <a href="#temps-consacre">temps consacré</a>.</li><li>Protections rencontrées et alternative envisagée en cas de blocage.</li></ul></article></div>
@@ -563,12 +569,12 @@ ul.notice{padding-left:34px}
   <div id="risques-compte" role="alert" style="background:#fff0f3;border:3px solid #bf315d;border-radius:12px;padding:1.2rem;color:#57162c">
     <h3 style="color:#871e42;margin-top:0">Attention · avis LinkedIn déjà reçu et risque pour le compte</h3>
     <p><strong>Le compte personnel a déjà reçu un avis pour de nombreux accès aux profils. LinkedIn peut restreindre ou suspendre un compte en cas d’activité automatisée.</strong> L’avis reçu ne dit pas que le compte est déjà suspendu.</p>
-    <p><strong>Après la réorganisation, le run 18 s’est arrêté sur une demande de connexion. Aucun essai supplémentaire n’a été lancé et la dernière version n’a pas été validée de bout en bout sur LinkedIn.</strong></p>
+    <p><strong>Après la réorganisation, le run 18 s’est arrêté sur une demande de connexion. Les essais ciblés 25 et 27 ont vérifié des profils déjà sélectionnés et les organisations liées. Le dernier essai a été limité à un profil et une organisation.</strong></p>
     <ul>
       <li>Des réponses HTTP 429 répétées ont été observées pendant l’enrichissement des organisations liées aux contacts. Elles ralentissent et peuvent interrompre la collecte.</li>
       <li>La v03 conserve les fiches enregistrées et prévoit jusqu’à six relances espacées, en respectant <code>Retry-After</code> lorsqu’il est fourni. Le délai augmente après chaque limitation.</li>
       <li>Aucun seuil sûr ni délai de retour à la normale n’a été établi. La reprise technique conserve les résultats, sans garantir le rétablissement de l’accès.</li>
-      <li>LinkedIn <a href="https://www.linkedin.com/help/linkedin/answer/a1340567/automated-activity-on-linkedin?lang=en">interdit la collecte automatisée par des outils tiers</a>. La fin éventuelle d’une restriction ne l’autoriserait pas. Les essais sur ce compte restent suspendus. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte</a></li>
+      <li>LinkedIn <a href="https://www.linkedin.com/help/linkedin/answer/a1340567/automated-activity-on-linkedin?lang=en">interdit la collecte automatisée par des outils tiers</a>. La fin éventuelle d’une restriction ne l’autoriserait pas. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte</a></li>
     </ul>
   </div>
   <table aria-label="Options de lecture et conditions de décision">
@@ -771,12 +777,13 @@ ul.notice{padding-left:34px}
   </ul>
 </section>
 <section id="bilan"><h2>08 · Bilan de l’essai</h2>
-<h3>Dernière exécution locale</h3>
+<h3>État des derniers essais</h3>
+<p>Le run 17 est la dernière lecture complète des profils sur dix pages. Le run 18 s’est arrêté à la recherche. Le run 27 a vérifié la lecture d’un profil déjà sélectionné et de son organisation. <a href="#dernier-run">Voir les résultats et le dernier bilan disponible localement</a>.</p>
 <div data-dernier-run><p>Aucun bilan local disponible sur ce poste.</p></div>
 <div class="callout teal"><p><strong>Résultats et reprise</strong> · le comparatif rassemble les mesures et les bilans. L’API produit le JSON à partir de l’état enregistré.</p></div>
 <span title="Disponible localement après une exécution">Ouvrir le comparatif des exécutions <small>(fichier local · runs/bilans.html)</small></span>
 <div class="callout amber"><p><strong>Historique des essais précédents</strong> · ces résultats décrivent les versions utilisées avant la réorganisation.</p></div>
-<h3 id="bilan-dix-pages">Dix pages CTO · v03 enrichie</h3>
+<h3 id="bilan-dix-pages">Run 13 · Essai historique sur dix pages CTO</h3>
 <p>Le run 13 a lu 97 profils distincts sur dix pages en 800,5 s, soit 8,25 s par profil. Il a terminé après correction de la pagination et reprise des fiches en cours. Le comparatif détaille les taux globaux et ceux des 44 profils communs avec le run 12.</p>
 <span title="Disponible localement après une exécution">Comparer les runs 12 et 13 <small>(fichier local · runs/comparaison-run-12.html)</small></span>
 <p>Une recette ciblée sur quatre profils du run 13 vérifie la lecture du lieu de travail, du type de contrat et de la description depuis les cartes d’expérience.</p>
@@ -785,7 +792,7 @@ ul.notice{padding-left:34px}
 <p>Sur les trois mêmes fiches, les sous-pages ajoutent 6 expériences et 42 compétences en 18,2 s. Deux listes de compétences restent partielles, avec 20 entrées lues sur 50 et 99 annoncées.</p>
 <span title="Disponible localement après une exécution">Ouvrir le bilan des sous-pages <small>(fichier local · runs/comparaison-sous-pages/bilan.html)</small></span>
 <h3 id="bilan-cinq-pages">Cinq pages CTO · v03</h3>
-<p>Le <code>run-10</code> a terminé en continu via l’API avec <code>pages: 5</code> et <code>arreterApresPremiere: false</code>. Le JSON répond <code>isFinal: true</code>. Les essais LinkedIn sont suspendus.</p>
+<p>Le <code>run-10</code> a terminé en continu via l’API avec <code>pages: 5</code> et <code>arreterApresPremiere: false</code>. Le JSON répond <code>isFinal: true</code>.</p>
 <table aria-label="Résultats de la recette sur cinq pages">
   <thead><tr><th scope="col">Indicateur</th><th scope="col">Résultat</th></tr></thead>
   <tbody>
@@ -979,7 +986,7 @@ ul.notice{padding-left:34px}
 </section>
 <section id="extension-employeurs">
   <h2>13 · Enrichissement des organisations liées aux profils</h2>
-  <p>L’annexe présente la méthode et le protocole distinct prévu sur cinq organisations, resté au stade de la préparation. L’enrichissement réalisé portait sur les organisations liées aux profils du run 17.</p>
+  <p>L’annexe présente la méthode et le protocole distinct prévu sur cinq organisations, resté au stade de la préparation. Les runs 17, 25 et 27 ont enrichi des organisations liées à des profils. <a href="docs/poc/Exemples-Essais-Captain-Data.html">Voir les exemples des runs 25 et 27</a>.</p>
   <a class="bilan-cta" href="docs/poc/Extension-Employeurs-Captain-Data.html">Ouvrir l’annexe de conception</a>
 </section></main><script src="runs/dernier-run.js"></script>
 <script>

@@ -36,7 +36,8 @@
   <a class="retour" href="../../index.html#extension-employeurs">← Dossier du test technique</a>
   <header>
     <h1>Enrichir les employeurs</h1>
-    <p>Annexe de conception pour une extension ultérieure. Aucun développement ni essai sur les sociétés dans ce lot.</p>
+    <p>Le run 17 a enrichi 74 des 76 organisations liées aux profils. Le traitement s’est arrêté après des réponses HTTP 429 répétées et épuisement des relances. <a href="Bilan-Presentation-Captain-Data.html">Consulter le bilan</a>.</p>
+    <p>L’annexe conserve le protocole préparé sur cinq sociétés à partir du run 12. Ce protocole est resté au stade de la préparation.</p>
   </header>
   <nav aria-label="Sommaire">
     <a href="#perimetre">Point de départ</a>
@@ -50,14 +51,14 @@
   </nav>
   <section id="perimetre">
     <h2>Partir des profils CTO</h2>
-    <p>La v03 relève les liens employeurs déjà affichés sur les profils. Une extension pourrait enrichir les sociétés associées à ces liens. Le <a href="../../index.html#pilote-societes">parcours de recherche de sociétés</a> part quant à lui d’une requête et de sa propre liste de résultats.</p>
+    <p>La v03 relève les liens employeurs affichés sur les profils. L’enrichissement du run 17 est parti des liens recueillis pendant la lecture des profils. Le <a href="../../index.html#pilote-societes">parcours de recherche de sociétés</a> part d’une requête et de sa propre liste de résultats.</p>
     <p class="flow">Profils CTO → liens employeurs exploitables → sociétés distinctes → rattachement aux profils d’origine</p>
     <p>Quand le lien employeur manque ou reste ambigu, conserver le nom déjà relevé s’il existe et laisser le rattachement à <code>null</code>. Ce cas ne déclenche aucune ouverture de fiche société.</p>
   </section>
   <section id="essai-cinq-societes">
-    <h2>Premier essai sur cinq sociétés</h2>
-    <p class="notice"><b>Protocole préparé.</b> Les noms et liens ci-dessous viennent du run 12. Trois fiches liées aux profils du run 17 ont depuis été observées manuellement. Cet essai automatisé de cinq sociétés reste à réaliser.</p>
-    <p>Parcourir les cinq pages du run 12 dans l’ordre et prendre, sur chacune, le lien employeur canonique du premier rang qui en fournit un et qui n’a pas déjà été retenu. Ce choix donne une provenance par page. <a href="../../runs/run-12/resultats.json">JSON source du run 12</a></p>
+    <h2>Protocole historique sur cinq sociétés</h2>
+    <p class="notice"><b>Protocole préparé.</b> Les noms et liens ci-dessous viennent du run 12. Les trois sociétés observées manuellement et le lot enrichi automatiquement proviennent du run 17.</p>
+    <p>Le protocole prévoyait de parcourir les cinq pages du run 12 dans l’ordre et de prendre, sur chacune, le premier lien employeur canonique encore inédit. Ce choix donne une provenance par page. Le JSON source reste dans le dossier local <code>runs/run-12/</code>.</p>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Sociétés retenues et provenance">
       <table>
         <thead><tr><th scope="col">Page CTO</th><th scope="col">Rang du profil</th><th scope="col">Employeur relevé</th><th scope="col">Lien société relevé</th></tr></thead>
@@ -108,7 +109,7 @@
   "incidents": []
 }</code></pre>
     <p><b>Une société, plusieurs CTO.</b> <code>societes</code> contient une ligne par <code>societeCle</code>. Chaque profil distinct qui pointe vers cette entreprise reçoit sa propre ligne dans <code>rattachements</code>, avec la même clé société et sa première provenance. La paire profil canonique et clé société est unique. Si deux liens semblent désigner la même entreprise, conserver les clés séparées jusqu’à confirmation.</p>
-    <p>Les 33 liens employeurs du run 12 sont distincts. Cet échantillon de cinq sociétés vérifiera les rattachements et leur provenance. Le cas de plusieurs CTO rattachés à la même fiche pourra être vérifié sur un lot qui comporte effectivement un lien partagé.</p>
+    <p>Les 33 liens employeurs du run 12 sont distincts. Le protocole sur cinq sociétés visait à vérifier les rattachements et leur provenance. Vérifier plusieurs CTO rattachés à la même fiche demande un lot qui comporte un lien partagé.</p>
   </section>
   <section id="dedoublonnage">
     <h2>Lire chaque société une seule fois</h2>
@@ -121,11 +122,11 @@
   <section id="donnees">
     <h2>Champs utiles à relever</h2>
     <p>Nom affiché, secteur, taille, siège, site web et court résumé, selon les champs visibles et le périmètre autorisé. Conserver l’URL source et la date du relevé. Les champs absents ou ambigus restent à <code>null</code>.</p>
-    <p class="notice" role="alert"><strong>Essais automatisés suspendus · avis LinkedIn reçu.</strong> Le compte de Renaud a reçu un avis signalant un grand nombre d’accès à des profils et demandant de vérifier les outils tiers. Aucune suspension n’est constatée dans cet avis. L’enrichissement a aussi subi plusieurs 429 et des attentes croissantes. La capacité à traiter un grand volume reste à démontrer. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte · LinkedIn</a> · <a href="Pistes-Test-Captain-Data.html#risque-429">Limites HTTP</a></p>
+    <p class="notice" role="alert"><strong>Avis LinkedIn reçu sur le compte.</strong> LinkedIn a signalé un grand nombre d’accès à des profils. Les réponses HTTP 429 ont été observées lors de l’enrichissement du run 17. L’essai final a été limité à un profil et une organisation. La capacité à traiter un grand volume reste à démontrer. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte · LinkedIn</a> · <a href="Pistes-Test-Captain-Data.html#risque-429">Limites HTTP</a></p>
   </section>
   <section id="observation">
     <h2>Champs observés sur trois sociétés</h2>
-    <p>Observation manuelle dans Edge connecté, sur les onglets Accueil et À propos. Ces constats décrivent les pages vues, pas encore leur extraction par le crawler.</p>
+    <p>Observation manuelle dans Edge connecté, sur les onglets Accueil et À propos. Le tableau décrit les champs visibles lors de cette observation. Le <a href="Bilan-Presentation-Captain-Data.html">bilan du run 17</a> récapitule les limites constatées lors de l’extraction automatisée.</p>
     <div class="table-scroll"><table><thead><tr><th>Champs</th><th>Source observée</th><th>Traitement prévu</th></tr></thead><tbody>
       <tr><td>Nom, lien LinkedIn, slogan, logo et couverture</td><td>En-tête · slogan présent sur 2 fiches sur 3</td><td>Conserver le lien source et l’identité affichée. Les images et le slogan sont facultatifs.</td></tr>
       <tr><td>Secteur, abonnés, description</td><td>En-tête et Accueil / À propos</td><td>Conserver la valeur affichée et la date. Les abonnés peuvent être arrondis.</td></tr>
@@ -136,7 +137,7 @@
       <tr><td>Maison mère et pages affiliées</td><td>Bloc latéral · observé sur une fiche</td><td>Relations facultatives. Une maison mère, une vitrine et une société similaire ont des rôles différents.</td></tr>
     </tbody></table></div>
     <p>Les publications, événements, emplois, personnes et tendances sont accessibles depuis certaines pages. Leur contenu et leur extraction automatisée restent à étudier. Les champs visibles varient selon la société et la session.</p>
-    <p><b>Lecture prévue.</b> Accueil puis, si disponible, À propos. Repérer les libellés de chaque bloc dans le DOM rendu et attendre le contenu avant lecture. Les sélecteurs exacts et le fonctionnement en script restent à confirmer par essai.</p>
+    <p><b>Lecture vérifiée sur un lot ciblé.</b> Le run 25 a couvert Accueil et À propos pour trois organisations. Le run 27 a mesuré 12 champs renseignés sur 13 pour Visuary. <a href="Exemples-Essais-Captain-Data.html">Voir les extraits partageables</a>.</p>
     <p><b>Valeurs manquantes.</b> Utiliser <code>null</code> si un champ n’est pas observé ou reste ambigu. Conserver séparément le statut de la page, la provenance de chaque champ et la date du relevé.</p>
   </section>
   <section id="restitution">
@@ -144,16 +145,15 @@
     <ul>
       <li><b>Modèle.</b> Une entrée société avec identifiant interne, URL source, URL finale et alias confirmés, statut, date, champs facultatifs et liste des lieux. Une liste de liens relie chaque profil à cette entrée avec poste et provenance.</li>
       <li><b>Identité.</b> Une URL numérique peut rediriger vers un nom d’URL. Conserver les deux et ne les associer qu’après constat de la même fiche. Ne jamais fusionner des sociétés sur leur nom seul.</li>
-      <li><b>Bilan futur.</b> Une page sociétés avec une ancre stable par entreprise et ses contacts liés. Depuis chaque contact, un lien pointe vers cette ancre. Renommer le bilan actuel « Contacts » est proposé pour faciliter la navigation.</li>
+      <li><b>Bilan sociétés.</b> Le run 17 dispose d’un bilan local des organisations liées aux contacts. <a href="../../index.html#extension-employeurs">Voir l’état de l’extension</a>.</li>
       <li><b>Mesures.</b> Compter liens issus des contacts, sociétés distinctes, alias confirmés, fiches lues et manquantes, champs renseignés, incidents et durée.</li>
       <li><b>Recette.</b> Vérifier champs présents et absents, société à plusieurs contacts, alias et homonymes, plusieurs lieux, liens d’ancre, interruption et reprise sans doublon. Comparer les fiches aux pages réellement visibles.</li>
     </ul>
-    <p>Ces modèles et bilans sont proposés pour une future extension. Aucun collecteur de sociétés n’est lancé par cette page.</p>
   </section>
   <section id="chiffrage">
     <h2>Estimer le volume à traiter</h2>
     <p><b>Lectures de société évitées</b> = nombre de liens employeurs exploitables − nombre de sociétés distinctes confirmées.</p>
-    <p><b>Mesure du run 12.</b> Sur 49 profils, 33 ont un lien employeur et les 33 URL sont distinctes. Les 16 autres profils ne déclencheraient aucune lecture de société. Un futur essai démarrerait avec 33 URL à traiter. Le regroupement par URL identique évite ici 0 lecture. Les alias éventuels restent à confirmer. <a href="../../runs/run-12/bilan.html">Bilan du run 12</a></p>
+    <p><b>Mesure historique du run 12.</b> Sur 49 profils, 33 ont un lien employeur et les 33 URL sont distinctes. Les 16 autres profils ne déclencheraient aucune lecture de société. Le regroupement par URL identique évite ici 0 lecture. Les alias éventuels restent à confirmer. Le bilan détaillé reste dans <code>runs/run-12/bilan.html</code>.</p>
     <p>Mesurer les liens exploitables, les sociétés uniques, les profils sans lien et les rattachements ambigus à partir d’un essai CTO. Pour un futur essai autorisé, relever ensuite les fiches société effectivement lues, les champs renseignés et les incidents.</p>
   </section>
 </main>

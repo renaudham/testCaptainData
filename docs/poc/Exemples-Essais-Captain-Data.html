@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exemples de résultats · Captain Data</title>
+  <style>
+    body{margin:0;background:#f2f6fb;color:#142c49;font:16px/1.6 system-ui,sans-serif}
+    main{max-width:980px;margin:auto;padding:clamp(1rem,4vw,2rem)}
+    header,section{margin-bottom:1rem;padding:clamp(1rem,4vw,1.4rem);background:white;border:1px solid #dce5ef;border-radius:12px}
+    h1,h2{color:#193a60;line-height:1.25}
+    a{color:#075ca5}
+    a:focus-visible{outline:2px solid #075ca5;outline-offset:3px}
+    dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem 1rem;margin:1rem 0}
+    dl div{padding:.75rem;background:#f3f7fb;border-radius:8px}
+    dt{font-weight:700}
+    dd{margin:0;overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p><a href="../../index.html">Dossier principal</a> · <a href="Bilan-Presentation-Captain-Data.html">Bilan du test</a></p>
+    <h1>Exemples de résultats LinkedIn</h1>
+    <p>Extraits expurgés des mesures et des fiches d’organisation des runs 25 et 27. Les deux essais partaient de profils CTO déjà sélectionnés. La recherche et la pagination restent hors du périmètre de ces extraits.</p>
+    <p>Ces extraits conservent les champs publics des organisations et excluent les identifiants directs des personnes. La durée couvre l’ensemble de la lecture ciblée. Le JSON source marque chaque essai comme final avec le statut <code>partiel</code>, car le parcours commence après la recherche.</p>
+  </header>
+  <section id="run-25">
+    <h2>Run 25 · Trois profils CTO et trois organisations</h2>
+    <p>Trois fiches profil et trois organisations lues en 13,505 secondes, sans relance ni incident consigné. L’essai a porté sur les onglets Accueil et À propos des organisations.</p>
+    <dl>
+      <div><dt>Visuary</dt><dd>8 champs renseignés sur 13</dd></div>
+      <div><dt>Uni-médias</dt><dd>7 champs renseignés sur 13</dd></div>
+      <div><dt>iAdvize</dt><dd>9 champs renseignés sur 13</dd></div>
+    </dl>
+    <p><a href="exemples/run-25.json" download>Télécharger l’extrait JSON du run 25</a></p>
+  </section>
+  <section id="run-27">
+    <h2>Run 27 · Un profil CTO et une organisation</h2>
+    <p>Un profil et une organisation lus en 4,769 secondes, sans relance ni incident consigné. L’essai final a été limité à un profil et une organisation en raison du risque de restriction du compte, après les HTTP 429 historiques et un avis LinkedIn distinct.</p>
+    <p>Visuary comporte 12 champs renseignés sur 13.</p>
+    <dl>
+      <div><dt>Slogan</dt><dd>Plans intelligents pour la personnalisation et la rénovation des logements.</dd></div>
+      <div><dt>Abonnés affichés</dt><dd>7,1 k</dd></div>
+      <div><dt>Membres affichés</dt><dd>19</dd></div>
+      <div><dt>Lieu</dt><dd>Paris, France</dd></div>
+      <div><dt>Spécialités</dt><dd>Champ vide (<code>null</code>)</dd></div>
+    </dl>
+    <p><a href="exemples/run-27.json" download>Télécharger l’extrait JSON du run 27</a></p>
+  </section>
+</main>
+</body>
+</html>
