@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Captain Data · Mode d’emploi Postman v03</title>
+  <title>Captain Data · Vérifications locales v03</title>
   <style>
     :root{color-scheme:light;--ink:#17243b;--paper:#f5f7fb;--line:#e2e8f0;--navy:#18395d;--blue-soft:#eaf3ff;--teal-soft:#e7f7f4;--amber-soft:#fff3e2}
     *{box-sizing:border-box}
@@ -33,54 +33,27 @@
 <main><nav class="nav-projet" aria-label="Navigation du projet"><div class="fil-projet" aria-label="Fil d’Ariane"><a href="../../index.html">Dossier principal</a> › Postman</div><details><summary>Dossier</summary><ul><li><a href="../../index.html">Dossier principal</a></li></ul></details><details><summary>Résultats</summary><ul><li>Historique des essais <small>(disponible localement après génération dans <code>runs/</code>)</small></li><li>Comparaison runs 12 et 13 <small>(disponible localement après génération dans <code>runs/</code>)</small></li><li>Sous-pages de profils <small>(disponible localement après génération dans <code>runs/</code>)</small></li></ul></details><details open><summary>Documents</summary><ul><li><a href="Mode-emploi-Postman.html" aria-current="page">Postman</a></li><li><a href="Cadrage-Test-Captain-Data.html">Conception technique</a></li><li><a href="Pistes-Test-Captain-Data.html">Solutions envisagées</a></li><li><a href="Extension-Employeurs-Captain-Data.html">Extension employeurs</a></li></ul></details><details><summary>Révisions</summary><ul><li><a href="Captain-Data-Apprentissage.html">Apprentissage</a></li><li><a href="Revision-HTTP-Captain-Data.html">Révision HTTP</a></li><li><a href="Revision-Scraping-API-Captain-Data.html">Révision Scraping et API</a></li></ul></details><details><summary>Kit</summary><ul><li><a href="../agentic/index.html">État du kit</a></li><li><a href="../agentic/kit-ia.html">Kit de travail</a></li></ul></details></nav>
   <a class="retour" href="../../index.html#lancement-reprise">← Dossier du test technique</a>
   <header>
-    <h1>Mode d’emploi Postman v03</h1>
+    <h1>Vérifications locales v03</h1>
     <p>Les essais automatisés réels sont suspendus après un avis LinkedIn signalant de nombreux accès à des profils. Ce guide couvre la vérification locale avec des données fictives.</p>
   </header>
   <nav aria-label="Étapes">
-    <a href="#serveur">1. Démarrer l’API</a>
-    <a href="#tests">2. Vérifier en local</a>
+    <a href="#serveur">1. Vérifier en local</a>
+    <a href="#tests">2. Test navigateur local</a>
     <a href="#diagnostic">3. Comprendre les limites</a>
   </nav>
   <section id="serveur">
-    <h2>1. Démarrer et vérifier l’API locale</h2>
-    <p>Depuis <code>sources/</code>, lance aussi <code>npm run lint</code>, <code>npm run typecheck</code> et <code>npm test</code> pour vérifier le projet localement.</p>
+    <h2>1. Vérifier le projet en local</h2>
     <p class="notice" role="alert"><strong>Collectes réelles suspendues.</strong> LinkedIn a signalé un grand nombre d’accès à des profils et demandé de vérifier les extensions et applications tierces. Aucun nouvel essai automatisé réel n’est à lancer après ce signal.</p>
-    <ol>
-      <li>Dans Postman Desktop, clique sur <strong>Import</strong>. Choisis la collection dans <code>sources/</code> depuis la racine du projet. Elle contient les requêtes et garde l’identifiant d’essai. <a href="../../sources/Captain-Data-v03.postman_collection.json">Collection Postman v03</a>.</li>
-      <li>Ouvre Git Bash à la racine du projet CaptainData, puis entre dans le dossier de la v03.
-        <pre><code>cd sources</code></pre>
-      </li>
-      <li>Avec Node.js 24, installe les dépendances si c’est le premier démarrage de cette copie.
-        <pre><code>npm ci --ignore-scripts --no-audit --no-fund</code></pre>
-      </li>
-      <li>Indique le chemin de Chrome à <code>puppeteer-core</code>. Node calcule le chemin Windows à partir de <code>ProgramFiles</code>. Vérifie ensuite que la seconde commande affiche <code>true</code>. Si elle affiche <code>false</code>, indique dans <code>P01_NAVIGATEUR</code> le chemin de ton installation de Chrome.
-        <pre><code>export P01_NAVIGATEUR="$(node -p "require('node:path').join(process.env.ProgramFiles, 'Google', 'Chrome', 'Application', 'chrome.exe')")"
-node -e 'console.log(require("node:fs").existsSync(process.env.P01_NAVIGATEUR))'</code></pre>
-      </li>
-      <li>Démarre l’API locale en mode passif.
-        <pre><code>npm run api:dev</code></pre>
-        <p>Garde Git Bash ouvert. Le serveur recharge le code modifié. Pour arrêter ta propre instance, fais <kbd>Ctrl</kbd>+<kbd>C</kbd> dans ce terminal. Si le port <code>3001</code> est déjà occupé, identifie d’abord le service en cours.</p>
-      </li>
-      <li>Après le démarrage, envoie <strong>0. Vérifier l’état de l’API</strong> dans Postman.</li>
-    </ol>
-    <p class="appel">Méthode <b class="methode">GET</b></p>
-    <pre><code>http://127.0.0.1:3001/</code></pre>
-    <p>Corps <strong>Body → none</strong>.</p>
-    <ul>
-      <li><code>200 OK</code> et <code>service: "Captain Data"</code> confirment que l’API locale répond.</li>
-      <li><code>session: "disponible"</code> indique seulement que l’API sait ouvrir Chrome. Cela ne constitue pas une autorisation de lancer une collecte réelle.</li>
-      <li><code>collecte: "active"</code> décrit la configuration locale du service. N’utilise pas les routes de session, lancement ou reprise contre LinkedIn.</li>
-    </ul>
-    <p>Si tu crées les requêtes à la main, choisis la méthode dans le menu à gauche du champ URL. Copie uniquement l’URL. Pour chaque POST, sélectionne <strong>Body → raw → JSON</strong> (<code>Content-Type: application/json</code>).</p>
-  </section>
-
-  <section id="tests">
-    <h2>2. Vérifier le projet en local</h2>
-    <p>Ces commandes utilisent les tests du dépôt et des réponses fictives. Elles ne se connectent pas à LinkedIn et ne lancent pas de collecte réelle.</p>
+    <p>Depuis <code>sources/</code>, lance les commandes qui utilisent les tests du dépôt et des réponses fictives. Elles ne se connectent pas à LinkedIn et ne lancent pas de collecte réelle.</p>
     <pre><code>npm test
 npm run lint
 npm run typecheck</code></pre>
-    <p><code>npm test</code> couvre les routes API, la reprise, les bilans et la collecte d’organisations à partir de fixtures. Le test Chrome local distinct utilise des pages HTML préparées localement :</p>
+    <p><code>npm test</code> couvre les routes API, la reprise, les bilans et la collecte d’organisations à partir de fixtures.</p>
+  </section>
+
+  <section id="tests">
+    <h2>2. Test navigateur local</h2>
+    <p>Le test Chrome local distinct utilise des pages HTML préparées localement. Il ne consulte pas de pages LinkedIn.</p>
     <pre><code>npm run test:navigateur-local</code></pre>
     <p>Pour consulter des résultats historiques, utilise les bilans locaux sous <code>runs/</code>. Ces fichiers ne sont pas publiés avec le dépôt. <a href="Bilan-Presentation-Captain-Data.html">Bilan de présentation expurgé</a>.</p>
   </section>
@@ -98,9 +71,8 @@ npm run typecheck</code></pre>
     </ul>
     <details>
       <summary>Vérifier le 429 et les relances en local</summary>
-      <p>Dans le dossier v03, lance les commandes ci-dessous. Le test Chrome utilise le chemin <code>P01_NAVIGATEUR</code> de la première étape et crée un profil temporaire. Les réponses de test sont produites localement.</p>
-      <pre><code>npm test
-npm run test:navigateur-local</code></pre>
+      <p>Ces tests utilisent uniquement des réponses et des pages HTML préparées localement.</p>
+      <pre><code>npm test</code></pre>
     </details>
     <h3>Observations historiques</h3>
     <ul>

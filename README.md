@@ -23,7 +23,7 @@ Le travail a pris **environ un jour au total**, à raison d’un tiers de journ�
 - [Accueil et état du projet](index.html)
 - [Résultats et limites du test](docs/poc/Bilan-Presentation-Captain-Data.html)
 - [Exemples partageables des runs 25 et 27](docs/poc/Exemples-Essais-Captain-Data.html)
-- [Vérification locale et mode d'emploi Postman](docs/poc/Mode-emploi-Postman.html)
+- [Vérification locale du projet](docs/poc/Mode-emploi-Postman.html)
 
 Sur GitHub, les pages HTML sont affichées comme fichiers source. Clonez le dépôt et ouvrez `index.html` dans un navigateur pour consulter le dossier mis en forme. Les bilans détaillés et les données de profils restent locaux et exclus du dépôt; seuls les deux extraits d’organisations expurgés des runs 25 et 27 sont fournis dans l’annexe.
 
