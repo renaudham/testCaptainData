@@ -56,13 +56,43 @@ export function pageHtml(titre: string, navigation: string, contenu: string, sec
     .aide-profils summary::-webkit-details-marker{display:none}
     .aide-profils div{position:absolute;z-index:4;right:0;top:32px;width:min(280px,80vw);padding:12px;background:white;border:1px solid #aebed0;border-radius:8px;box-shadow:0 4px 12px #17243b26;font-size:.9rem}
     .visuellement-masque{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-    .profils thead th{position:sticky;top:0;z-index:1}
-    .profils thead button{color:inherit;background:transparent;border:0;font:inherit;font-weight:700;text-align:left;cursor:pointer}
-    .profils thead button::after{content:" ↕";color:#c3ddff}
-    .profils thead th[aria-sort="ascending"] button::after{content:" ▲";color:white}
-    .profils thead th[aria-sort="descending"] button::after{content:" ▼";color:white}
-    .profils thead button:focus-visible{outline:2px solid white;outline-offset:3px}
+    :is(.profils,.organisations) thead th{position:sticky;top:0;z-index:1}
+    :is(.profils,.organisations) thead button{color:inherit;background:transparent;border:0;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+    :is(.profils,.organisations) thead button::after{content:" ↕";color:#c3ddff}
+    :is(.profils,.organisations) thead th[aria-sort="ascending"] button::after{content:" ▲";color:white}
+    :is(.profils,.organisations) thead th[aria-sort="descending"] button::after{content:" ▼";color:white}
+    :is(.profils,.organisations) thead button:focus-visible{outline:2px solid white;outline-offset:3px}
     .profils summary{cursor:pointer;color:#155da8}
+    .defilement-organisations{max-height:clamp(240px,65vh,680px);border-radius:8px}
+    .organisations{min-width:1100px;table-layout:fixed;border-collapse:separate;border-spacing:0;overflow-wrap:anywhere}
+    .organisations th:first-child{width:205px}
+    .organisations th:nth-child(2){width:130px}
+    .organisations th:nth-child(3){width:165px}
+    .organisations th:nth-child(4),.organisations th:nth-child(5){width:145px}
+    .organisations th:nth-child(6){width:210px}
+    .organisations th:last-child{width:100px}
+    .organisations thead button{padding:0}
+    .organisations tbody th{background:white}
+    .organisations tbody tr:nth-child(odd) th{background:#f4f8fc}
+    .apercu-organisation{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+    #outils-organisations[hidden]{display:none}
+    #nombre-organisations{padding:7px 0}
+    .alerte-organisations{background:#fff1df;border-color:#c46708;color:#482800}
+    .alerte-organisations h2{color:#713900}
+    .fiche-organisation{padding:12px 0;scroll-margin-top:16px;overflow-wrap:anywhere}
+    .fiche-organisation summary{cursor:pointer;color:var(--marine);font-size:1.15rem;font-weight:700}
+    .fiche-organisation dl{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:8px 18px}
+    .fiche-organisation dt{font-weight:600}
+    .fiche-organisation dd{margin:0;white-space:pre-line}
+    .fiche-organisation ul{margin:0;padding-inline-start:1.25em}
+    @media(min-width:680px){
+      .organisations th:first-child{position:sticky;left:0;box-shadow:1px 0 var(--trait)}
+      .organisations thead th:first-child{z-index:2}
+    }
+    @media(max-width:540px){
+      .fiche-organisation dl{display:block}
+      .fiche-organisation dd{margin-bottom:8px}
+    }
     .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:12px 0 2px}
     .chiffres div{background:#eaf3ff;padding:10px 12px;border-radius:10px}
     .chiffres dd{margin:0;font-weight:700;color:var(--marine)}

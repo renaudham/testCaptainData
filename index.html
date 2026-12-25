@@ -231,17 +231,12 @@ ul.notice{padding-left:34px}
       <article>
         <strong>Solution retenue</strong>
         <h3>Rendu du navigateur</h3>
-        <p>Le navigateur permet de suivre le parcours vérifié après connexion et de lire les champs affichés.</p>
+      <p>Le prototype lisait les champs affichés dans le navigateur. Après l’avis LinkedIn, les collectes automatisées réelles sont suspendues; seuls les contrôles locaux sur données fictives restent documentés.</p>
       </article>
     </div>
     <article class="outil">
-      <h3>Solution retenue · Puppeteer dans Chrome</h3>
-      <p>Depuis Postman, l’utilisateur appelle l’API locale du projet. Ce serveur Node.js, écrit en TypeScript, lance les scripts qui pilotent Chrome avec Puppeteer.</p>
-      <ol>
-        <li><strong>Préparation de la session.</strong> <code>POST /api/v1/session</code> ouvre Chrome avec un profil dédié. L’utilisateur se connecte si LinkedIn le demande, puis ferme cette fenêtre sans se déconnecter.</li>
-        <li><strong>Lancement séparé.</strong> Un second appel depuis Postman, <code>POST /api/v1/workflows</code>, déclenche l’essai avec le mot-clé et le nombre de pages. L’API renvoie un identifiant de suivi.</li>
-        <li><strong>Collecte automatisée.</strong> Le premier script lance la recherche et parcourt les pages. Le second lit les fiches. Ces étapes se déroulent sans IA ni intervention fiche par fiche.</li>
-      </ol>
+      <h3>Architecture historique · Puppeteer dans Chrome</h3>
+      <p>Le prototype associait une API Fastify, Node.js, TypeScript et Puppeteer pour lire le rendu visible. Cette description est une trace de conception, pas une procédure à lancer. Après l’avis LinkedIn, aucune session ne doit être ouverte pour exécuter une collecte réelle.</p>
     </article>
   </section>
 
@@ -503,7 +498,7 @@ ul.notice{padding-left:34px}
   <h3>Dernier bilan disponible dans les fichiers locaux</h3>
   <div data-dernier-run><p>Aucun bilan détaillé n’est chargé.</p></div>
   <div role="alert" style="background:#fff0f3;border:3px solid #bf315d;border-radius:12px;padding:1.2rem;margin:1rem 0;color:#57162c">
-    <p><strong>Avis LinkedIn déjà reçu sur le compte personnel.</strong> L’essai final a été limité à un profil et une organisation. La recherche et la pagination après réorganisation restent à vérifier de bout en bout sur LinkedIn.</p>
+    <p><strong>Avis LinkedIn déjà reçu sur le compte personnel.</strong> Les collectes automatisées réelles sont suspendues. Les runs 25 et 27 sont des essais historiques ciblés; ils ne constituent pas une autorisation de poursuivre. La recherche et la pagination après réorganisation restent à vérifier de bout en bout.</p>
     <a class="bilan-cta" style="background:#a7193e;margin:0" href="#risques-compte">Voir les risques et les blocages</a>
   </div>
   <p><span title="Disponible localement après une exécution">Comparer toutes les exécutions <small>(fichier local · runs/bilans.html)</small></span> · L’API peut restituer le dernier état enregistré d’un essai. Le run 18 n’a pas produit de JSON final de profils.</p>
@@ -512,7 +507,7 @@ ul.notice{padding-left:34px}
 <section id="parcours"><h2>01 · Deux parcours de recherche distincts</h2>
 <div class="grid"><article><h3>Profils · demande de Captain Data</h3><p class="flow">Recherche de personnes → pages de résultats → fiches de profils → JSON</p><p>Exemple « CTO ». Chaque fiche doit provenir de la liste de résultats.</p></article>
 <article><h3>Sociétés · extension proposée par Renaud</h3><p class="flow">Recherche d’entreprises → pages de résultats → fiches société → JSON</p><p>La recherche a sa propre liste. L’enrichissement des organisations liées à des profils suit un autre parcours.</p></article></div>
-<ul><li>Parcours observés dans Edge connecté. La recherche CTO en InPrivate redirige vers la connexion. <a href="#verification-acces">Observations Edge</a></li><li>Le workflow reprend les étapes enregistrées. Après l’avis LinkedIn, l’essai final a été limité à un profil déjà sélectionné et son organisation.</li></ul></section>
+  <ul><li>Parcours observés dans Edge connecté. La recherche CTO en InPrivate redirige vers la connexion. <a href="#verification-acces">Observations Edge</a></li><li>Les mécanismes de reprise sont décrits comme contexte technique historique. Aucune collecte automatisée réelle ne doit reprendre après l’avis LinkedIn.</li></ul></section>
 <section id="depart"><h2>02 · La demande de Captain Data</h2>
 <div class="grid"><article><h3>Ce qu’il faut démontrer</h3><ul><li>Deux scripts TypeScript. Le premier recherche les profils. Le second lit les fiches trouvées.</li><li>Quatre à cinq pages de résultats suffisent.</li><li>API préférée. Script exécutable accepté. Bibliothèques au choix.</li></ul><a href="docs/poc/demande-originale.md">Lire le mail du recruteur</a></article>
 <article><h3>Ce qu’il faut remettre</h3><ul><li>Dépôt GitHub privé, partagé avant l’entretien avec <code>skwidy</code>, <code>aegenet2</code> et <code>mgervais93</code>.</li><li>Documentation courte, commande de démonstration et <a href="#temps-consacre">temps consacré</a>.</li><li>Protections rencontrées et alternative envisagée en cas de blocage.</li></ul></article></div>
@@ -546,33 +541,33 @@ ul.notice{padding-left:34px}
   </table>
   <h3>Accès retenu pour P01 et autonomie finale</h3>
   <ul>
-    <li><b>P01 · session dédiée.</b> Edge connecté a confirmé l’affichage des résultats et des fiches. Le jour de l’essai autorisé, Renaud se connecte lui-même dans le navigateur visible dédié. Sa session Edge personnelle reste distincte.</li>
-    <li><b>Autonomie finale.</b> Établir un canal permettant de démarrer, de redémarrer et, si nécessaire, de renouveler l’accès sans intervention. Le mécanisme doit être autorisé.</li>
-    <li><b>Accès indisponible.</b> Enregistrer le point de reprise et l’état « bloqué », avec le motif. Une relance automatique ne poursuit le traitement que lorsque l’accès autorisé est disponible.</li>
+    <li><b>P01 · session dédiée.</b> Les essais historiques ont utilisé une fenêtre Chrome dédiée. Après l’avis LinkedIn, aucune nouvelle connexion n’est à ouvrir pour lancer une collecte automatisée.</li>
+    <li><b>Autonomie finale.</b> Aucun mécanisme de renouvellement de session n’a été développé. Il n’est pas à ajouter pour poursuivre une collecte après restriction.</li>
+    <li><b>Accès indisponible.</b> Un état et un point de reprise peuvent être conservés pour diagnostic local. Ne pas relancer une collecte réelle après un avis, une restriction ou un HTTP 429.</li>
     <li><b>Configuration.</b> Le <code>.env</code> est réservé aux paramètres non sensibles, comme les critères, les limites et le dossier de sortie. Mot de passe, cookies, jetons et exports de session restent hors du fichier, du dépôt et des journaux.</li>
   </ul>
   <h3>Hypothèses et décisions</h3>
   <ul>
     <li><b>À prouver.</b> Le renouvellement autonome d’une session expirée reste à vérifier.</li>
-    <li><b>Choix actuel.</b> Puppeteer en mode connecté est le seul candidat pour le rendu. Le mode visiteur et l’API officielle LinkedIn sont écartés pour ce test. <a href="#options">État des options</a></li>
-    <li><b>Accès constaté pour P01.</b> Chrome dédié a ouvert la recherche CTO, lu trois fiches et repris le traitement avec une session encore valide. <a href="#bilan">Bilan de l’essai</a></li>
-    <li><b>Au démarrage du lot autorisé.</b> Vérifier les versions de Node, de Puppeteer et du navigateur retenu. <a href="#pilote">Critères du premier essai</a></li>
+    <li><b>Choix historique.</b> Puppeteer en mode connecté a été utilisé pour le rendu. Après l’avis reçu, ce choix n’autorise pas de nouvelle collecte réelle. <a href="#options">État des options</a></li>
+    <li><b>Accès historique pour P01.</b> Chrome dédié a ouvert la recherche CTO, lu trois fiches et repris le traitement avec une session encore valide. <a href="#bilan">Bilan de l’essai</a></li>
+    <li><b>Vérification locale.</b> Les versions et commandes se vérifient avec les tests sur données fictives, sans session LinkedIn. <a href="docs/poc/Mode-emploi-Postman.html#tests">Guide local</a></li>
   </ul>
 </section>
 <section id="options">
   <h2>04 · Options et décision</h2>
   <ul class="notice">
-    <li><b>Piste retenue.</b> Puppeteer connecté en fenêtre visible. Une page pour le pilote, jusqu’à cinq pages pour la recette du brief.</li>
+    <li><b>Piste historique.</b> Puppeteer connecté en fenêtre visible a servi aux essais antérieurs. Les collectes réelles sont suspendues après l’avis LinkedIn.</li>
     <li><b>Recette sur cinq pages.</b> La v03 a lu 49 fiches distinctes avec leur page d’origine. La reprise a conservé les fiches déjà enregistrées. <a href="#bilan-cinq-pages">Bilan de l’essai</a></li>
   </ul>
   <p><strong><a href="docs/poc/Pistes-Test-Captain-Data.html#choix">Comparatif technique · avantages, limites et décision</a></strong> · <a href="docs/poc/Pistes-Test-Captain-Data.html#risque-429">Risque de HTTP 429 et réaction de la v03</a></p>
   <div id="risques-compte" role="alert" style="background:#fff0f3;border:3px solid #bf315d;border-radius:12px;padding:1.2rem;color:#57162c">
     <h3 style="color:#871e42;margin-top:0">Attention · avis LinkedIn déjà reçu et risque pour le compte</h3>
     <p><strong>Le compte personnel a déjà reçu un avis pour de nombreux accès aux profils. LinkedIn peut restreindre ou suspendre un compte en cas d’activité automatisée.</strong> L’avis reçu ne dit pas que le compte est déjà suspendu.</p>
-    <p><strong>Après la réorganisation, le run 18 s’est arrêté sur une demande de connexion. Les essais ciblés 25 et 27 ont vérifié des profils déjà sélectionnés et les organisations liées. Le dernier essai a été limité à un profil et une organisation.</strong></p>
+    <p><strong>Après la réorganisation, le run 18 s’est arrêté sur une demande de connexion. Les runs 25 et 27 sont des essais historiques ciblés sur des profils déjà sélectionnés. Aucune nouvelle collecte automatisée réelle n’est prévue après l’avis.</strong></p>
     <ul>
       <li>Des réponses HTTP 429 répétées ont été observées pendant l’enrichissement des organisations liées aux contacts. Elles ralentissent et peuvent interrompre la collecte.</li>
-      <li>La v03 conserve les fiches enregistrées et prévoit jusqu’à six relances espacées, en respectant <code>Retry-After</code> lorsqu’il est fourni. Le délai augmente après chaque limitation.</li>
+      <li>La version examinée conserve les fiches enregistrées. Elle peut programmer des relances après un HTTP 429, en respectant au minimum <code>Retry-After</code> lorsqu’il est fourni. Ce mécanisme n’est pas une autorisation d’émettre de nouvelles requêtes après une restriction; aucune collecte réelle ne doit être relancée.</li>
       <li>Aucun seuil sûr ni délai de retour à la normale n’a été établi. La reprise technique conserve les résultats, sans garantir le rétablissement de l’accès.</li>
       <li>LinkedIn <a href="https://www.linkedin.com/help/linkedin/answer/a1340567/automated-activity-on-linkedin?lang=en">interdit la collecte automatisée par des outils tiers</a>. La fin éventuelle d’une restriction ne l’autoriserait pas. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte</a></li>
     </ul>
@@ -588,7 +583,7 @@ ul.notice{padding-left:34px}
   <ul>
     <li>HTML initial · optimisation à réexaminer si les champs sont présents dans la réponse et qu’un canal autorisé est établi. P02 attendrait un accord distinct.</li>
     <li>API TypeScript préférée pour lancer le traitement et recevoir le JSON. Commande acceptée.</li>
-    <li><a href="#lancement-reprise">Contrat de lancement, de suivi et de reprise</a>.</li>
+    <li><a href="#lancement-reprise">Historique du lancement, du suivi et de la reprise</a>.</li>
     <li>Le lot P01 se déroule dans le navigateur. <a href="#repli-hors-ligne">Ancienne piste hors ligne</a>.</li>
   </ul>
 </section>
@@ -597,8 +592,8 @@ ul.notice{padding-left:34px}
   <p><strong>Protocole des essais passés.</strong> Pour vérifier le projet aujourd’hui, utiliser le <a href="docs/poc/Mode-emploi-Postman.html#serveur">mode passif en local</a>. Ne pas relancer la collecte sur le compte.</p>
   <p><a href="docs/poc/Mode-emploi-Postman.html">Mode d’emploi v03 · Git Bash et Postman, hors Codex</a></p>
   <ul>
-    <li><b>Une page CTO.</b> Jusqu’à trois profils distincts. L’arrêt après la première fiche sert à tester la reprise.</li>
-    <li><b>Cinq pages CTO.</b> Utiliser <code>pages: 5</code> et <code>arreterApresPremiere: false</code>. En multipage, jusqu’à vingt profils par page. Chrome clique sur les numéros dans le même onglet et vérifie chaque page avant d’enregistrer ses cartes. <a href="docs/poc/Mode-emploi-Postman.html#sans-pause">Requête sans pause</a></li>
+    <li><b>Une page CTO.</b> Le pilote historique retenait jusqu’à trois profils distincts.</li>
+    <li><b>Cinq pages CTO.</b> Le run 12 a couvert le périmètre demandé; le run 17 a ensuite lu dix pages. Ces résultats sont historiques. <a href="docs/poc/Bilan-Presentation-Captain-Data.html">Bilan et limites</a></li>
   </ul>
   <dl>
     <dt><b>Définir la recherche</b></dt>
@@ -609,8 +604,8 @@ ul.notice{padding-left:34px}
     </ul></dd>
     <dt><b>Lancer</b></dt>
     <dd><ul>
-      <li>Une commande ou un appel à l’API du projet fournit l’identifiant d’exécution. Le mécanisme de lancement et de relance automatiques reste à choisir.</li>
-      <li>Le script accède à la recherche, parcourt les résultats et ouvre les fiches sans intervention humaine.</li>
+      <li>Les exécutions historiques recevaient un identifiant local. Le guide actuel décrit uniquement des vérifications locales.</li>
+      <li>Aucune procédure de connexion ou de collecte réelle n’est fournie ici.</li>
     </ul></dd>
     <dt><b>Suivre</b></dt>
     <dd><ul>
@@ -620,7 +615,7 @@ ul.notice{padding-left:34px}
     </ul></dd>
     <dt><b>Reprendre</b></dt>
     <dd><ul>
-      <li>Après interruption, utiliser <code>POST /api/v1/workflows/{id}/resume</code> avec le même identifiant. Le script reprend au premier élément à traiter et conserve les fiches déjà enregistrées.</li>
+      <li>Les anciens essais conservaient un point de reprise. Après un avis, une restriction ou un HTTP 429, ne pas reprendre une collecte réelle.</li>
       <li>Garder une seule occurrence par URL de profil. Le JSON indique le rang, le numéro et l’URL de la première page où la carte a été retenue.</li>
       <li>Nouveaux critères · nouvelle exécution. Page ou fiche modifiée · écart consigné.</li>
       <li>Restriction ou accès expiré sans renouvellement non interactif autorisé · état « bloqué », point de reprise et motif dans le suivi.</li>
@@ -897,7 +892,7 @@ ul.notice{padding-left:34px}
 <tbody>
 <tr><th scope="row">Contenu ajouté par JavaScript</th><td><ul><li>Le rendu Puppeteer a été vérifié sur cinq pages.</li><li>HTML initial · optimisation différée. Vérifier la présence des champs avant toute comparaison.</li></ul></td></tr>
 <tr><th scope="row">Connexion exigée en cours d’essai ou pagination limitée</th><td><ul><li>Noter les pages accessibles. Vérifier si l’accès approuvé couvre recherche et fiches.</li><li>Si l’accès expire après l’ouverture de session, conserver l’état et consigner <code>auth_required</code>.</li></ul></td></tr>
-<tr><th scope="row">HTTP 429, refus ou CAPTCHA</th><td>Un <code>429</code> détecté met la collecte en attente et peut déclencher une relance espacée. Les fiches lues restent conservées. Une restriction ou un CAPTCHA reconnu bloque le workflow. <a href="docs/poc/Mode-emploi-Postman.html#relances">Fonctionnement des relances</a></td></tr>
+<tr><th scope="row">HTTP 429, refus ou CAPTCHA</th><td>Arrêter toute collecte réelle et conserver l’état pour diagnostic. Le comportement historique de relance n’autorise pas à contourner une restriction. <a href="docs/poc/Mode-emploi-Postman.html#restriction">Signaux et limites</a></td></tr>
 <tr><th scope="row">Champs absents ou mise en page variable</th><td>Comparer à la fiche visible. Corriger une lecture erronée ou signaler un champ indisponible.</td></tr>
 <tr><th scope="row">Doublons ou fiches indisponibles</th><td>Regrouper les doublons en gardant les pages d’origine. Signaler les fiches manquantes dans la réponse partielle.</td></tr>
 </tbody></table>
@@ -925,7 +920,7 @@ ul.notice{padding-left:34px}
   <li>Source active · faire évoluer <code>sources/</code> tant que l’approche Node.js, Postman et Puppeteer reste la même. Réserver un nouveau dossier à une piste qui diverge réellement.</li>
   <li>Preuve du code exécuté · relever son empreinte ou sa référence immuable au moment de l’essai, ainsi que l’échantillon autorisé. Si nécessaire, conserver une copie expurgée des sources et du verrou. Exclure les secrets et les dépendances installées.</li>
   <li>Nouvelle exécution · nouvel identifiant et dossier de répétition distinct, par exemple <code>run-02</code>. Consigner le résultat et l’empreinte du code dans le bilan.</li>
-  <li>Après redémarrage du serveur · utiliser <code>POST /resume</code> avec le même identifiant. Le point enregistré et les délais de relance sont conservés.</li>
+  <li>Après redémarrage du serveur · les tests locaux vérifient la persistance du point enregistré. Ne pas reprendre une collecte réelle interrompue par un signal de LinkedIn.</li>
 </ul>
 <h3>Dossier local du premier essai P01</h3>
 <p>Le code et le guide de lancement se trouvent dans le projet. Le premier essai a été exécuté depuis le dossier v03 du projet.</p>

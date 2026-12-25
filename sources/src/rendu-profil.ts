@@ -54,14 +54,16 @@ export function lireRenduProfil(rubrique?: RubriqueProfil, cliquer = false): Ren
         const cadre = bloc;
         const voisines = lignes.filter((ligne) => cadre.contains(ligne.element));
         if (voisines.some((ligne) => ligne !== date && lirePeriode(ligne.valeur))) break;
-        const avant = lignes.slice(0, index).filter((ligne) => cadre.contains(ligne.element));
+        const avant = lignes.slice(0, index).filter((ligne) => cadre.contains(ligne.element)
+          && !ligne.element.matches("h2, [role=heading][aria-level='2']")
+          && !libelleExperience.test(ligne.valeur));
         if (avant.length > 0) return [{ lignes: avant, periode, cadre, date: date.element }];
         if (bloc === limite) break;
       }
       return [];
     });
   };
-  const lireExperiences = (section: Element | null): ExperienceProfil[] =>
+  const lireCartesExperiences = (section: Element | null) =>
     cartesDatees(section, periodeExperience).map(({ lignes, periode, cadre, date }) => {
       const [employeur, typeAffiche] = lignes[1]?.valeur.split(/\s+·\s+/, 2) ?? [];
       const experience = { poste: lignes[0].valeur, employeur: employeur ?? null, periode };
@@ -84,13 +86,14 @@ export function lireRenduProfil(rubrique?: RubriqueProfil, cliquer = false): Ren
       const descriptionAffichee = texte(cartePoste.querySelector('[data-testid="experience-description"], .pvs-entity__description'))
         ?? (lignesWrapper.filter(({ valeur }) => periodeExperience(valeur)).length === 1 && paragraphesHorsLien.length === 1
           ? paragraphesHorsLien[0].valeur : null);
-      return {
+      const profilExperience: ExperienceProfil = {
         ...experience,
         ...(typeContrat ? { typeContrat } : {}),
         ...(lieuTravailAffiche ? { lieuTravail: lieuTravailAffiche.slice(0, 100) } : {}),
         ...(descriptionAffichee && !/@|\b(?:\d[ .-]?){8,}\b/u.test(descriptionAffichee)
           ? { description: descriptionAffichee.slice(0, 180) } : {}),
       };
+      return { profilExperience, date, cadre };
     });
   const lignesCompetences = (section: Element | null) =>
     [...(section?.querySelectorAll("p") ?? [])].flatMap((element) => {
@@ -114,7 +117,7 @@ export function lireRenduProfil(rubrique?: RubriqueProfil, cliquer = false): Ren
     return {
       profil: null,
       details: {
-        experiences: rubrique === "experience" ? lireExperiences(section) : [],
+        experiences: rubrique === "experience" ? lireCartesExperiences(section).map(({ profilExperience }) => profilExperience) : [],
         competences: competences.map(({ valeur }) => valeur), peutCharger: boutons.length === 1,
       },
     };
@@ -216,47 +219,64 @@ export function lireRenduProfil(rubrique?: RubriqueProfil, cliquer = false): Ren
     if (!valeur) return [];
     return [valeur, valeur.replace(/^(?:logo de |logo d['’]|logo for )| logo$/gi, "")].map(nomCompare);
   });
-  const trouverLienSociete = (zone: Element | null | undefined, nomSociete: string): string | null => {
+  const trouverLienSociete = (zone: Element | null | undefined, nomSociete: string, exclure?: Element | null): string | null => {
     const attendu = nomCompare(nomSociete);
     const urls = new Set(
       [...(zone?.querySelectorAll<HTMLAnchorElement>('a[href*="/company/"]') ?? [])]
-        .filter((lien) => nomsSociete(lien).includes(attendu)).map(urlSociete)
+        .filter((lien) => dansRubrique(lien) && !exclure?.contains(lien) && nomsSociete(lien).includes(attendu)).map(urlSociete)
         .filter((url): url is string => url !== null),
     );
     return urls.size === 1 ? [...urls][0] : null;
   };
 
-  const dateActuelle = /(?:–|—|-)\s*(?:présent|aujourd.hui|present|current)(?=\s|$|[·.,])/i;
-  const experience = contenuSection(libelleExperience);
-  const date = [...(experience?.querySelectorAll("p, time, span") ?? [])].find((element) => {
-    const valeur = texte(element) ?? "";
-    return valeur.length < 90 && dateActuelle.test(valeur)
-      && ![...element.children].some((enfant) => dateActuelle.test(texte(enfant) ?? ""));
-  });
-  const lignesAvantDate = [...(date?.parentElement?.children ?? [])]
-    .filter((element) => date && Boolean(element.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING))
-    .flatMap((element) => {
-      // Le nouveau rendu enveloppe parfois les deux lignes poste et société dans un seul div.
-      const sousLignes = [...element.querySelectorAll("p, span")].filter((el) => !el.querySelector("p, span")).map(texte)
-        .filter((valeur): valeur is string => valeur !== null);
-      return sousLignes.length ? [...new Set(sousLignes)] : [texte(element)];
-    })
-    .filter((valeur): valeur is string => valeur !== null);
-  const posteActuel = lignesAvantDate[0] ?? null;
-  const societeAffichee = lignesAvantDate[1]?.split(/\s+·\s+/, 1)[0] ?? null;
+  const experience = conteneurSection(libelleExperience);
+  const cartesExperiences = lireCartesExperiences(experience);
+  const dateActuelle = /[–—-]\s*(?:présent|aujourd[’']hui|present|current)$/iu;
   const employeurEntete = entete?.querySelector(
     '[aria-label^="Current company:" i], [aria-label^="Entreprise actuelle" i], [data-testid=profile-current-company]',
   );
-  const nomEntete = texte(employeurEntete)
-    ?? /^(?:Current company|Entreprise actuelle)\s*:\s*(.+)$/i.exec(employeurEntete?.getAttribute("aria-label") ?? "")?.[1]
+  const intituleAvecEmployeur = /^(.+?)\s+(?:at|chez)\s+(.+)$/iu.exec(intitule ?? "");
+  const boutonEmployeur = intituleAvecEmployeur && entete !== principal
+    ? [...(entete?.querySelectorAll("button, [role=button], a[href*='/company/']") ?? [])].find((element) =>
+      dansRubrique(element) && nomCompare(texte(element) ?? "") === nomCompare(intituleAvecEmployeur[2]))
+    : undefined;
+  const nomEntete = /^(?:Current company|Entreprise actuelle)\s*:\s*(.+)$/i.exec(employeurEntete?.getAttribute("aria-label") ?? "")?.[1]
+    ?? texte(employeurEntete)
+    ?? texte(boutonEmployeur)
     ?? null;
+  const cartesActuelles = cartesExperiences.filter(({ profilExperience }) => dateActuelle.test(profilExperience.periode));
+  const carteActuelle = cartesActuelles.find(({ profilExperience }) => nomEntete && profilExperience.employeur
+    && nomCompare(profilExperience.employeur) === nomCompare(nomEntete)) ?? cartesActuelles[0];
+  // Un lien peut exposer le poste, la société et la période dans un seul libellé.
+  // Dans ce cas, l’en-tête doit corroborer les deux noms avant de lire la période.
+  const cartesAplaties = !carteActuelle && intituleAvecEmployeur && nomEntete
+    && nomCompare(intituleAvecEmployeur[2]) === nomCompare(nomEntete)
+    ? [...(experience?.querySelectorAll<HTMLAnchorElement>('a[href*="/company/"]') ?? [])].flatMap((lien) => {
+      const url = dansRubrique(lien) ? urlSociete(lien) : null;
+      if (!url) return [];
+      const prefixe = nomCompare(`${intituleAvecEmployeur[1]} ${nomEntete}`) + " ";
+      const periode = [texte(lien), lien.getAttribute("aria-label")].map((valeur) => {
+        const libelle = valeur ? nomCompare(valeur) : "";
+        return libelle.startsWith(prefixe) ? periodeExperience(libelle.slice(prefixe.length)) : null;
+      }).find((valeur) => valeur && dateActuelle.test(valeur));
+      return periode ? [{ url, profilExperience: { poste: intituleAvecEmployeur[1], employeur: nomEntete, periode } }] : [];
+    }) : [];
+  const carteAplatie = cartesAplaties.length === 1 ? cartesAplaties[0] : null;
+  const experienceActuelle = carteActuelle?.profilExperience ?? carteAplatie?.profilExperience;
+  const societeAffichee = experienceActuelle?.employeur;
+  const lienExperience = carteActuelle?.date.closest('a[href*="/company/"]');
+  const cartePoste = carteActuelle?.date.closest("li, [role=listitem], article");
+  const zonePoste = cartePoste && experience?.contains(cartePoste)
+    && cartesExperiences.filter(({ date }) => cartePoste.contains(date)).length === 1 ? cartePoste : carteActuelle?.cadre;
   const employeurActuel = societeAffichee ?? nomEntete;
-  const lienExperience = date?.closest('a[href*="/company/"]');
-  const urlEmployeurActuel = (societeAffichee && lienExperience && experience?.contains(lienExperience)
-    ? urlSociete(lienExperience) : null)
-    ?? (employeurActuel ? trouverLienSociete(principal, employeurActuel) : null);
-
-  const experiences = lireExperiences(conteneurSection(libelleExperience));
+  const urlEmployeurActuel = carteAplatie?.url
+    ?? (societeAffichee && experience?.contains(lienExperience ?? null) ? urlSociete(lienExperience) : null)
+    ?? (societeAffichee ? trouverLienSociete(zonePoste, societeAffichee) : null)
+    ?? (societeAffichee ? trouverLienSociete(principal, societeAffichee, experience) : null)
+    ?? (nomEntete && employeurActuel === nomEntete && entete !== principal ? trouverLienSociete(entete, nomEntete) : null);
+  const posteActuel = experienceActuelle?.poste ?? null;
+  const experiences = cartesExperiences.map(({ profilExperience }) => profilExperience);
+  if (carteAplatie) experiences.unshift(carteAplatie.profilExperience);
 
   const formationVisible = conteneurSection(/^(formations?|education)(?:\s*\(\d+\))?$/i);
   const formations: FormationProfil[] = cartesDatees(formationVisible, periodeFormation).map(({ lignes, periode }) => ({

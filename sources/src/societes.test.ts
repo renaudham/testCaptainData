@@ -11,6 +11,7 @@ import { bilanHtml } from "./bilans-html.ts";
 import { ancreSociete, bilanSocietesHtml } from "./bilan-societes.ts";
 import { Incident } from "./contrat.ts";
 import { executerSocietes, preparerSocietes, reconcilierSocietes, urlSocieteCanonique } from "./parcours-societes.ts";
+import { fusionnerRendusSociete } from "./societes-extraction.ts";
 import type { ProfilSociete } from "./societes-extraction.ts";
 import type { EtatSocietes } from "./contrat-societes.ts";
 import { lireEtatSocietes, sauverEtatSocietes } from "./stockage-societes.ts";
@@ -140,7 +141,7 @@ test("l'état sociétés et le bilan restent relisibles après sauvegarde", asyn
   try {
     await sauverEtatSocietes(dossier, etat);
     assert.deepEqual(await lireEtatSocietes(dossier), etat);
-    assert.match(await readFile(join(dossier, "bilan-societes.html"), "utf8"), /Bilan sociétés/);
+    assert.match(await readFile(join(dossier, "bilan-societes.html"), "utf8"), /Bilan organisations/);
     await assert.rejects(sauverEtatSocietes(dossier, etat, () => { throw new Error("verrou perdu"); }));
     assert.deepEqual(await lireEtatSocietes(dossier), etat);
   } finally {
@@ -244,8 +245,11 @@ test("le contact pointe vers l'ancre de sa société lue", () => {
       siege: null, type: null, fondation: null, specialites: null, abonnes: null, lieux: [] },
     contacts: [{ urlProfil, rang: 1, numeroPage: 1 }] }] };
   const bilan = bilanHtml("run-01", etat, compteur(etat), [], societes);
-  assert.ok(bilan.includes(`href="bilan-societes.html#${encodeURIComponent(ancreSociete(cle))}"`));
-  assert.ok(bilanSocietesHtml(societes).includes(`id="${ancreSociete(cle)}"`));
+  assert.ok(bilan.includes(`href="bilan-societes.html#${encodeURIComponent(ancreSociete(cle))}">Bilan organisation</a>`));
+  const organisations = bilanSocietesHtml(societes);
+  assert.ok(organisations.includes(`id="${ancreSociete(cle)}"`));
+  assert.ok(organisations.includes(`href="#${encodeURIComponent(ancreSociete(cle))}"`));
+  assert.match(organisations, /href="bilan.html#profils-collectes"/);
   assert.doesNotMatch(bilanHtml("run-01", etat, compteur(etat), []), /bilan-societes\.html#/);
 });
 
@@ -255,10 +259,53 @@ test("le bilan distingue les fiches à réenrichir et signale les blocages", () 
     membres: null, siege: null, type: null, fondation: null, specialites: null, abonnes: null, lieux: [] };
   const fiche = { cle: url, urlSource: url, urlFinale: url, statut: "lue" as const, profil, contacts: [] };
   const ancien: EtatSocietes = { societes: [fiche] };
-  assert.doesNotMatch(bilanSocietesHtml(ancien), /Collecte sociétés incomplète/);
+  assert.doesNotMatch(bilanSocietesHtml(ancien), /Collecte des organisations incomplète/);
   const partiel: EtatSocietes = { societes: [fiche, { ...fiche, aReenrichir: true }] };
+  assert.match(bilanSocietesHtml(partiel), /Collecte des organisations incomplète/);
   assert.match(bilanSocietesHtml(partiel), /1 fiche\(s\) lue\(s\) à jour sur 2 · 1 à traiter ou à réenrichir/);
   assert.match(bilanSocietesHtml(partiel), /données précédentes/);
   assert.match(bilanSocietesHtml({ ...partiel, blocage: "rate_limited" }), /HTTP 429/);
   assert.match(bilanSocietesHtml({ ...partiel, blocage: "auth_required" }), /collecte est bloquée/);
+});
+
+test("le bilan organisations garde les données longues et omet les champs absents de la fiche", () => {
+  const url = "https://www.linkedin.com/company/acme/";
+  const description = "<script>Description complète</script> " + "x".repeat(900);
+  const profil: ProfilSociete = {
+    nom: "Acme", slogan: null, secteur: "Technologie", description, site: null, taille: null,
+    membres: null, siege: null, type: null, fondation: null, specialites: "Conception", abonnes: null, lieux: ["Paris"],
+  };
+  const html = bilanSocietesHtml({ societes: [{ cle: url, urlSource: url, urlFinale: url, statut: "lue", profil,
+    contacts: [{ urlProfil: "https://www.linkedin.com/in/contact/", numeroPage: 2, rang: 4 }] }] });
+  assert.match(html, /<h1>Bilan organisations<\/h1>/);
+  assert.match(html, /<table class="organisations"/);
+  assert.match(html, /<dt>Description<\/dt><dd>&lt;script&gt;Description complète&lt;\/script&gt; x{900}<\/dd>/);
+  assert.match(html, /<dt>Spécialités<\/dt><dd>Conception<\/dd>/);
+  assert.match(html, /<dt>URL source<\/dt><dd><a href="https:\/\/www.linkedin.com\/company\/acme\/"/);
+  assert.match(html, /page 2, rang 4/);
+  assert.doesNotMatch(html, /<dt>(Slogan|Siège|Taille déclarée)<\/dt>/);
+  assert.match(bilanSocietesHtml({ societes: [] }), /Aucune organisation enregistrée pour cet essai/);
+});
+
+test("les champs de l’accueil complètent la fiche et restent lisibles dans le bilan", () => {
+  const url = "https://www.linkedin.com/company/acme/";
+  const accueil: ProfilSociete = {
+    nom: "Acme", slogan: "Du temps pour les ateliers", secteur: "Technologie", description: null, site: null,
+    taille: null, membres: "48", siege: null, type: null, fondation: null, specialites: null, abonnes: "1,2 k",
+    lieux: ["Lille, France"],
+  };
+  const apropos: ProfilSociete = {
+    ...accueil, slogan: null, secteur: "Logiciels", taille: "11–50 employés", membres: "42", abonnes: null, lieux: [],
+  };
+  const profil = fusionnerRendusSociete(apropos, accueil);
+  assert.deepEqual(profil, { ...accueil, secteur: "Logiciels", taille: "11–50 employés", membres: "42" });
+  assert.deepEqual(apropos.lieux, []);
+  assert.equal(apropos.slogan, null);
+  assert.equal(accueil.membres, "48");
+  const html = bilanSocietesHtml({ societes: [{ cle: url, urlSource: url, urlFinale: url, statut: "lue", profil, contacts: [] }] });
+  assert.match(html, /<dt>Slogan<\/dt><dd>Du temps pour les ateliers<\/dd>/);
+  assert.match(html, /<dt>Taille déclarée<\/dt><dd>11–50 employés<\/dd>/);
+  assert.match(html, /<dt>Membres associés<\/dt><dd>42<\/dd>/);
+  assert.match(html, /<dt>Abonnés<\/dt><dd>1,2 k<\/dd>/);
+  assert.match(html, /<dt>Lieux<\/dt><dd>Lille, France<\/dd>/);
 });

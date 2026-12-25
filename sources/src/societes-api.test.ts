@@ -45,7 +45,7 @@ test("l'API lance la collecte de sociétés puis expose le résultat et le bilan
     }
     assert.equal(resultat.actif, false);
     assert.equal(resultat.societes[0].profil.nom, "Acme");
-    assert.match(await readFile(join(dossier, "bilan.html"), "utf8"), /Bilan société/);
+    assert.match(await readFile(join(dossier, "bilan.html"), "utf8"), /Bilan organisation/);
     assert.equal((await api.inject({ method: "POST", url: `${chemin}/refresh`, payload: {} })).statusCode, 202);
     for (let tentative = 0; tentative < 100; tentative++) {
       resultat = (await api.inject({ url: chemin })).json();

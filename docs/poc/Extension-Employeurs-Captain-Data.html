@@ -122,7 +122,7 @@
   <section id="donnees">
     <h2>Champs utiles à relever</h2>
     <p>Nom affiché, secteur, taille, siège, site web et court résumé, selon les champs visibles et le périmètre autorisé. Conserver l’URL source et la date du relevé. Les champs absents ou ambigus restent à <code>null</code>.</p>
-    <p class="notice" role="alert"><strong>Avis LinkedIn reçu sur le compte.</strong> LinkedIn a signalé un grand nombre d’accès à des profils. Les réponses HTTP 429 ont été observées lors de l’enrichissement du run 17. L’essai final a été limité à un profil et une organisation. La capacité à traiter un grand volume reste à démontrer. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte · LinkedIn</a> · <a href="Pistes-Test-Captain-Data.html#risque-429">Limites HTTP</a></p>
+    <p class="notice" role="alert"><strong>Avis LinkedIn reçu sur le compte.</strong> LinkedIn a signalé un grand nombre d’accès à des profils. Les réponses HTTP 429 ont été observées lors de l’enrichissement du run 17. Les runs 25 et 27 sont des résultats historiques ciblés; les collectes automatisées réelles sont suspendues et la capacité à traiter un grand volume n’est pas établie. <a href="https://www.linkedin.com/help/linkedin/answer/a1340522?lang=en">Restrictions de compte · LinkedIn</a> · <a href="Pistes-Test-Captain-Data.html#risque-429">Limites HTTP</a></p>
   </section>
   <section id="observation">
     <h2>Champs observés sur trois sociétés</h2>
@@ -147,7 +147,7 @@
       <li><b>Identité.</b> Une URL numérique peut rediriger vers un nom d’URL. Conserver les deux et ne les associer qu’après constat de la même fiche. Ne jamais fusionner des sociétés sur leur nom seul.</li>
       <li><b>Bilan sociétés.</b> Le run 17 dispose d’un bilan local des organisations liées aux contacts. <a href="../../index.html#extension-employeurs">Voir l’état de l’extension</a>.</li>
       <li><b>Mesures.</b> Compter liens issus des contacts, sociétés distinctes, alias confirmés, fiches lues et manquantes, champs renseignés, incidents et durée.</li>
-      <li><b>Recette.</b> Vérifier champs présents et absents, société à plusieurs contacts, alias et homonymes, plusieurs lieux, liens d’ancre, interruption et reprise sans doublon. Comparer les fiches aux pages réellement visibles.</li>
+      <li><b>Recette locale.</b> Vérifier champs présents et absents, société à plusieurs contacts, alias et homonymes, plusieurs lieux, liens d’ancre et interruptions à partir de fixtures. Ne pas relancer de collecte réelle sur LinkedIn après le signal de restriction.</li>
     </ul>
   </section>
   <section id="chiffrage">

@@ -213,7 +213,7 @@ export function bilanHtml(nom: string, etat: Etat, mesures: Mesures, fichiers: F
     const societe = societes?.societes.find((element) => element.statut === "lue"
       && element.contacts.some((contact) => contact.urlProfil === urlProfil));
     const lienBilanSociete = societe
-      ? `<br><a href="bilan-societes.html#${encodeURIComponent(ancreSociete(societe.cle))}">Bilan société</a>` : "";
+      ? `<br><a href="bilan-societes.html#${encodeURIComponent(ancreSociete(societe.cle))}">Bilan organisation</a>` : "";
     const degre = profil.degreRelation ? DEGRES[profil.degreRelation] : "—";
     const lieu = [profil.ville, profil.region, profil.pays].filter(Boolean).join(" · ");
     const zone = profil.zoneLocalisation ? `<small>Zone du profil</small> ${echapper(profil.zoneLocalisation)}` : "";

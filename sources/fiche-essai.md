@@ -1,10 +1,12 @@
-# Essai P01 · v03 avec API Postman
+# Protocole initial P01 · v03 avec API Postman
 
-`essais/linkedin/v03/` est la seule source active tant que l’approche Node.js, Postman et Puppeteer reste la même. Le moteur traite une à cinq pages CTO. Une page sélectionne jusqu’à trois profils. Dès deux pages, le moteur sélectionne jusqu’à vingt profils par page et déduplique par URL. Postman déclenche les opérations par HTTP. Node.js et Puppeteer gèrent la lecture, l’état local et la reprise. [Guide Postman v03](../../../docs/poc/Mode-emploi-Postman.html).
+Cette fiche décrit le protocole initial, avant le déplacement du code de `essais/linkedin/v03/` vers `sources/`. Le run 17 reste la dernière lecture complète (97 profils sur dix pages). Le run 18 s’est arrêté après la réorganisation. Le run 27 a vérifié la lecture d’un profil déjà sélectionné et de son organisation. [Guide Postman courant](../docs/poc/Mode-emploi-Postman.html) · [État des essais](../index.html#dernier-run)
+
+Le protocole initial portait sur une à cinq pages CTO. Une page sélectionne jusqu’à trois profils. Dès deux pages, le moteur sélectionne jusqu’à vingt profils par page et déduplique par URL. Postman déclenche les opérations par HTTP. Node.js et Puppeteer gèrent la lecture, l’état local et la reprise.
 
 ## Utilisation locale
 
-Suivre le [mode d’emploi Postman](../../../docs/poc/Mode-emploi-Postman.html#serveur) pour préparer la copie d’exécution privée de v03 et installer les dépendances au besoin. Dans le dossier v03, exécuter ces lignes dans le même terminal PowerShell. Le chemin standard est à adapter si Chrome a été installé ailleurs.
+Pour la version actuelle, suivre le [mode d’emploi Postman](../docs/poc/Mode-emploi-Postman.html#serveur). Dans le protocole historique, les commandes ci-dessous étaient lancées dans le dossier v03. Le chemin standard est à adapter si Chrome a été installé ailleurs.
 
 ```powershell
 $env:P01_NAVIGATEUR = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
@@ -28,9 +30,9 @@ La route de session ouvre Chrome sur [la page de connexion LinkedIn](https://www
 
 Conserver le `workflowId` retourné avec le `202` et suivre `statusUrl`. La requête Postman **2c. Lancer cinq pages CTO sans pause** utilise `pages: 5` et `arreterApresPremiere: false`. Après une interruption, attendre `actif: false`, examiner le motif, puis reprendre avec le même identifiant. Comparer les fiches déjà lues et vérifier l’unicité des URL. Chaque fiche garde la page, l’URL de recherche et le rang de sa première carte.
 
-Chaque nouvel essai reçoit un identifiant et un dossier privé `run-NN` qui contient `etat.json`, `resultats.json`, `bilan.md` et le bilan détaillé `bilan.html`. Le [comparatif HTML](bilans.html) regroupe les exécutions. Noter dans le bilan l’empreinte ou la référence immuable du code exécuté au moment de l’essai. Un POST de reprise conserve le dossier et l’identifiant. Les résultats HTTP reflètent le dernier point écrit et peuvent être partiels tant que `isFinal` vaut `false`. Après l’arrêt du serveur, un état `en_cours` avec `actif: false` signale un traitement à reprendre explicitement.
+Chaque nouvel essai reçoit un identifiant et un dossier privé `run-NN` qui contient `etat.json`, `resultats.json`, `bilan.md` et le bilan détaillé `bilan.html`. Le comparatif local `runs/bilans.html` regroupe les exécutions. Noter dans le bilan l’empreinte ou la référence immuable du code exécuté au moment de l’essai. Un POST de reprise conserve le dossier et l’identifiant. Les résultats HTTP reflètent le dernier point écrit et peuvent être partiels tant que `isFinal` vaut `false`. Après l’arrêt du serveur, un état `en_cours` avec `actif: false` signale un traitement à reprendre explicitement.
 
-## Collecte réelle après accord distinct
+## Protocole historique de collecte réelle
 
 La copie d’exécution doit être privée et hors dépôt, avec des droits Windows vérifiés pour `.browser-profile` et les dossiers d’essai. La préparation du profil dédié reste locale. Le serveur lit le chemin du navigateur via `P01_NAVIGATEUR` ou l’argument local `--navigateur`. Aucun secret n’entre dans les requêtes Postman.
 

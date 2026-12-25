@@ -124,6 +124,20 @@ async function viserContenuPrincipal(page: Page): Promise<void> {
   await page.mouse.move(point.x, point.y);
 }
 
+export async function* relireFicheEnDefilant(
+  page: Page, lireFiche: () => Promise<RenduProfil>, verifierAction = () => verifierEtat(page, "profil"),
+): AsyncGenerator<RenduProfil> {
+  await verifierAction();
+  await viserContenuPrincipal(page);
+  for (let pas = 0; pas < MAX_SCROLL_FICHE; pas++) {
+    await verifierAction();
+    await page.mouse.wheel({ deltaY: 620 });
+    await new Promise<void>((termine) => setTimeout(termine, 320));
+    await verifierAction();
+    yield await lireFiche();
+  }
+}
+
 async function lireSousPage(
   page: Page, urlProfil: string, rubrique: RubriqueProfil, lien: LienSousPage,
   verifierLimitation: () => void, profil: Profil, mesure: MesureSousPageProfil,
@@ -304,13 +318,9 @@ export async function lireProfil(
     }
     profil = reprise ? completerProfil(reprise.profil, initial.profil) : initial.profil;
     const liens = initial.liens;
-    if (!liens.experience.url || !liens.skills.url) {
-      await viserContenuPrincipal(page);
-      for (let pas = 0; pas < MAX_SCROLL_FICHE && !(liens.experience.url && liens.skills.url); pas++) {
-        await page.mouse.wheel({ deltaY: 620 });
-        await new Promise<void>((termine) => setTimeout(termine, 320));
-        await verifierEtat(page, "profil");
-        const actualise = await lireFiche();
+    const rubriquesReperees = () => liens.experience.url && liens.skills.url && profil?.experiences?.length;
+    if (!rubriquesReperees()) {
+      for await (const actualise of relireFicheEnDefilant(page, lireFiche)) {
         if (actualise.profil?.nom === profil.nom && actualise.liens) {
           profil = completerProfil(profil, actualise.profil);
           for (const rubrique of ["experience", "skills"] as const) {
@@ -318,6 +328,7 @@ export async function lireProfil(
             liens[rubrique].totalAnnonce ??= actualise.liens[rubrique].totalAnnonce;
           }
         }
+        if (rubriquesReperees()) break;
       }
     }
     await verifierEtat(page, "profil");

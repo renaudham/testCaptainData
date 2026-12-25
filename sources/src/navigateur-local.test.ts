@@ -7,10 +7,11 @@ import { creerApi } from "./api.ts";
 import { Incident, urlRecherchePage } from "./contrat.ts";
 import { navigateurChoisi } from "./installation.ts";
 import type { Browser, Page } from "puppeteer-core";
-import { completerProfil, lienSousPageValide, lireProfil, lireRecherche, lireRenduProfil, ouvrirNavigateur, surveiller429 } from "./navigateur.ts";
+import { completerProfil, lienSousPageValide, lireProfil, lireRecherche, lireRenduProfil, ouvrirNavigateur, relireFicheEnDefilant, surveiller429 } from "./navigateur.ts";
 import { creerServiceWorkflows } from "./service-workflows.ts";
 import { navigation } from "./navigation-commune.ts";
-import { lireRenduSociete } from "./societes-extraction.ts";
+import { lireSociete } from "./parcours-societes.ts";
+import { fusionnerRendusSociete, lireRenduSociete } from "./societes-extraction.ts";
 
 async function lireEntetePage(page: Page) {
   return (await page.evaluate(lireRenduProfil)).profil;
@@ -71,6 +72,143 @@ test("lit les champs disponibles d'une société et conserve les champs absents 
       assert.equal(await page.evaluate(lireRenduSociete), null);
     } finally {
       await page.close();
+    }
+  }));
+
+test("combine l’accueil et À propos dans les rendus français et anglais", () =>
+  avecNavigateurLocal(async (navigateur) => {
+    const page = await navigateur.newPage();
+    try {
+      await page.setContent(`<main><section class="org-top-card">
+        <h1>Atelier Exemple</h1>
+        <p class="org-top-card-summary__tagline" hidden>Slogan masqué</p>
+        <p class="org-top-card-summary__tagline">Des outils pour les ateliers</p>
+        <p><span>Services informatiques</span> · <span>Lille</span> · <span>1\u202f234 abonnés</span></p>
+      </section>
+      <section><h2>Publications</h2><p>999\u202f999 abonnés</p><p>777 membres associés</p>
+        <dl><dt>Abonnés</dt><dd>8888</dd><dt>Associated members</dt><dd>666</dd></dl>
+        <ul><li>100, avenue Hors Sujet</li></ul></section>
+      <section><h2>Lieux (2)</h2><ul>
+        <li class="org-location-card"><h3>Principal</h3><address>2, rue Exemple<br>Lille, France</address>
+          <a href="/itineraire">Obtenir l’itinéraire</a></li>
+        <li hidden><address>7, rue Masquée</address></li>
+        <li><address>2, rue Exemple<br>Lille, France</address></li>
+      </ul></section></main>`);
+      const accueil = await page.evaluate(lireRenduSociete);
+      assert.ok(accueil);
+      assert.equal(accueil.slogan, "Des outils pour les ateliers");
+      assert.equal(accueil.abonnes, "1 234");
+      assert.equal(accueil.membres, null);
+      assert.equal(accueil.siege, null);
+      assert.deepEqual(accueil.lieux, ["2, rue Exemple Lille, France"]);
+
+      await page.setContent(`<title>Atelier Exemple: About | LinkedIn</title><main>
+        <section><h2>Overview</h2><p>Workshop software.</p>
+        <dl><dt>Industry</dt><dd>Software Development</dd>
+          <dt>Company size</dt><dd>51–200 employees</dd><dd><a href="/company/atelier-exemple/people/">75 associated members</a></dd>
+          <dt>Headquarters</dt><dd>Paris</dd><dt>Founded</dt><dd>2018</dd>
+        </dl></section>
+        <section><h2>Locations</h2><ul>
+          <li class="org-location-card"><h3>Primary</h3>
+            <div class="org-location-card__address-space">42 Example Road<br>Paris, France</div>
+            <a href="/directions">Get directions</a></li>
+          <li><p>8 Sample Street, London</p></li>
+        </ul></section>
+      </main>`);
+      const apropos = await page.evaluate(lireRenduSociete, accueil.nom);
+      assert.ok(apropos);
+      assert.deepEqual(fusionnerRendusSociete(apropos, accueil), {
+        nom: "Atelier Exemple", slogan: "Des outils pour les ateliers", secteur: "Software Development",
+        description: "Workshop software.", site: null, taille: "51–200 employees", membres: "75", siege: "Paris",
+        type: null, fondation: "2018", specialites: null, abonnes: "1 234",
+        lieux: ["42 Example Road Paris, France", "8 Sample Street, London"],
+      });
+
+      await page.setContent(`<main><header><h1>Atelier Exemple</h1>
+        <p>Archives 2026</p><p style="display:none">3,2 k abonnés</p></header>
+        <aside><dl><dt>Abonnés</dt><dd>2500</dd></dl></aside>
+        <section><h2>À propos</h2><p>Présentation de l’atelier.</p>
+          <dl><dt>Taille de l’entreprise</dt><dd>11–50 employés</dd><dt>Fondée en</dt><dd>2011</dd></dl></section>
+        <section><h2>Événements</h2><p>2 345 abonnés</p><p>67 membres associés</p>
+          <dl><dt>Abonnés</dt><dd>23</dd><dt>Membres associés</dt><dd>67</dd><dt>Slogan</dt><dd>Fausse accroche</dd></dl>
+          <address>23, rue de la Conférence</address></section></main>`);
+      const incomplet = await page.evaluate(lireRenduSociete);
+      assert.equal(incomplet?.abonnes, null);
+      assert.equal(incomplet?.slogan, null);
+      assert.equal(incomplet?.taille, "11–50 employés");
+      assert.equal(incomplet?.membres, null);
+      assert.equal(incomplet?.siege, null);
+      assert.equal(incomplet?.fondation, "2011");
+      assert.deepEqual(incomplet?.lieux, []);
+    } finally {
+      await page.close();
+    }
+  }));
+
+test("lit le slogan et les lieux d’une carte organisation rendue en blocs", () =>
+  avecNavigateurLocal(async (navigateur) => {
+    const page = await navigateur.newPage();
+    try {
+      await page.setContent(`<main><div id="pages.topCard.societe-fictive"><div>
+        <h2>Atelier Exemple</h2><p>Les outils des équipes créatives</p>
+        <div><p>Logiciels · Paris · 1 234 abonnés</p></div>
+      </div></div>
+      <div><div><h2>Lieux</h2></div><div><div><h3>France</h3><div>Principal</div><p>Paris</p></div>
+        <div><h3>Belgique</h3><p>Bruxelles</p></div>
+        <div hidden><h3>Italie</h3><p>Rome</p></div></div>
+        <div><div><h3>Faux lieu</h3><p>Ne pas lire</p></div></div></div></main>`);
+      const societe = await page.evaluate(lireRenduSociete);
+      assert.equal(societe?.nom, "Atelier Exemple");
+      assert.equal(societe?.slogan, "Les outils des équipes créatives");
+      assert.equal(societe?.abonnes, "1 234");
+      assert.equal(societe?.siege, null);
+      assert.deepEqual(societe?.lieux, ["Paris, France", "Bruxelles, Belgique"]);
+
+      await page.setContent(`<main><div id="pages.topCard.societe-fictive"><div>
+        <h2>Atelier Exemple</h2><p>123 abonnés</p><div><p>Logiciels</p></div>
+      </div></div><div><h2>Autre zone</h2><p>Une autre accroche</p></div></main>`);
+      const sansSlogan = await page.evaluate(lireRenduSociete);
+      assert.equal(sansSlogan?.slogan, null);
+      assert.equal(sansSlogan?.abonnes, "123");
+    } finally {
+      await page.close();
+    }
+  }));
+
+test("attend le rendu d’À propos même quand le nom de l’accueil est connu", () =>
+  avecNavigateurLocal(async (navigateur) => {
+    const url = "https://www.linkedin.com/company/atelier-fictif/";
+    const accueil = '<main><header><h1>Atelier fictif</h1><p class="org-top-card-summary__tagline">Accroche</p></header></main>';
+    const scenarios = [
+      { contenu: '<main></main><script>setTimeout(() => { document.querySelector("main").innerHTML = "<section><h2>Overview</h2><dl><dt>Industry</dt><dd>Software</dd></dl></section>"; }, 850);</script>',
+        secteur: "Software" },
+      { contenu: "<main><h1>Atelier fictif</h1><section><h2>À propos</h2></section></main>", secteur: null },
+    ];
+    for (const { contenu, secteur } of scenarios) {
+      const page = await navigateur.newPage();
+      const requetes: string[] = [];
+      await page.setRequestInterception(true);
+      page.on("request", (requete) => {
+        if (requete.isInterceptResolutionHandled()) return;
+        const destination = requete.url();
+        if (destination !== url && destination !== `${url}about/`) {
+          void requete.abort().catch(() => undefined);
+          return;
+        }
+        requetes.push(destination);
+        const body = "<!doctype html><title>Atelier fictif: About | LinkedIn</title>" + (destination === url ? accueil : contenu);
+        void requete.respond({ status: 200, contentType: "text/html; charset=utf-8", body }).catch(() => undefined);
+      });
+      const navigateurFixture = new Proxy(navigateur, {
+        get(cible, propriete) {
+          return propriete === "newPage" ? async () => page : Reflect.get(cible, propriete, cible);
+        },
+      });
+      const resultat = await lireSociete(navigateurFixture, url);
+      assert.equal(resultat.profil.nom, "Atelier fictif");
+      assert.equal(resultat.profil.slogan, "Accroche");
+      assert.equal(resultat.profil.secteur, secteur);
+      assert.deepEqual(requetes, [url, `${url}about/`]);
     }
   }));
 
@@ -491,6 +629,52 @@ test("le lecteur reconnaît la carte profil et ignore les titres visibles hors d
       <section data-view-name="profile-top-card"><h2>Activité</h2></section>
     </main>`);
     assert.equal(await lireEntetePage(page), null);
+  }),
+);
+
+test("associe l’URL au poste en cours après défilement, même avec un ancien employeur homonyme", { timeout: 60_000 }, () =>
+  avecNavigateurLocal(async (navigateur) => {
+    const page = await navigateur.newPage();
+    await page.setContent(`<main>
+      <section data-view-name="profile-top-card"><h1>Profil fictif</h1><p>CTO at Entreprise Exemple</p>
+        <button onclick="this.remove()">Entreprise Exemple</button></section>
+      <div style="height: 1400px"></div>
+      <section><h2>Expérience</h2><article><p>Architecture</p><p>Entreprise Exemple</p><p>2015 – 2019</p>
+        <a href="https://www.linkedin.com/company/ancien-employeur/">Entreprise Exemple</a></article></section>
+      <script>
+        window.addEventListener('scroll', () => {
+          if (window.scrollY < 700 || document.querySelector('#poste-actuel')) return;
+          document.querySelector('article').insertAdjacentHTML('beforebegin',
+            '<article id="poste-actuel"><a href="https://www.linkedin.com/company/123456/people/?source=test" aria-label="Logo de Entreprise Exemple"><span>Logo</span></a>' +
+            '<div><div><p>CTO</p><p>Entreprise Exemple</p></div><div><p>juil. 2019 – aujourd’hui · 5 ans</p></div></div></article>');
+        });
+      </script></main>`);
+    const initial = await lireEntetePage(page);
+    assert.equal(initial?.employeurActuel, "Entreprise Exemple");
+    assert.equal(initial?.urlEmployeurActuel, null);
+    assert.equal(initial?.posteActuel, null);
+
+    let rendu = initial;
+    let lectures = 0;
+    for await (const actualise of relireFicheEnDefilant(page, () => page.evaluate(lireRenduProfil), async () => {})) {
+      lectures++;
+      assert.equal(page.url(), "about:blank");
+      if (rendu && actualise.profil?.nom === rendu.nom) rendu = completerProfil(rendu, actualise.profil);
+      if (rendu?.urlEmployeurActuel) break;
+    }
+    assert.ok(lectures >= 2 && lectures <= 10);
+    assert.equal(await page.$eval("button", (bouton) => bouton.textContent), "Entreprise Exemple");
+    assert.equal(rendu?.posteActuel, "CTO");
+    assert.equal(rendu?.urlEmployeurActuel, "https://www.linkedin.com/company/123456/");
+    assert.deepEqual(rendu?.experiences?.map(({ poste }) => poste).sort(), ["Architecture", "CTO"]);
+
+    await page.setContent(`<main><section data-view-name="profile-top-card"><h1>Profil fictif</h1>
+      <p>CTO at Entreprise Exemple</p><button>Entreprise Exemple</button></section>
+      <section><h2>Expérience</h2><a href="https://www.linkedin.com/company/123456/">
+        CTO Entreprise Exemple juil. 2019 - aujourd’hui · 5 ans</a></section></main>`);
+    const carteAplatie = await lireEntetePage(page);
+    assert.deepEqual(carteAplatie?.experiences, [{ poste: "CTO", employeur: "Entreprise Exemple", periode: "juil. 2019 - aujourd’hui" }]);
+    assert.equal(carteAplatie?.urlEmployeurActuel, "https://www.linkedin.com/company/123456/");
   }),
 );
 

@@ -1,9 +1,9 @@
-import type { Browser } from "puppeteer-core";
+import type { Browser, Page } from "puppeteer-core";
 import { Incident, urlProfilCanonique } from "./contrat.ts";
-import type { Etat } from "./contrat.ts";
+import type { Etape, Etat } from "./contrat.ts";
 import type { EntreeSociete, EtatSocietes } from "./contrat-societes.ts";
 import { attendre, navigation, surveiller429 } from "./navigation-commune.ts";
-import { lireRenduSociete } from "./societes-extraction.ts";
+import { fusionnerRendusSociete, lireRenduSociete } from "./societes-extraction.ts";
 import { urlSocieteCanonique } from "./url-societe.ts";
 
 export { urlSocieteCanonique } from "./url-societe.ts";
@@ -57,6 +57,14 @@ export function reconcilierSocietes(etat: Etat, entreprises: EtatSocietes): bool
   return modifie;
 }
 
+export async function verifierAvis(page: Page, etape: Etape) {
+  const avis = await page.evaluate(() => {
+    const texte = document.body?.innerText.replace(/\s+/gu, " ") ?? "";
+    return /avis important (?:de )?linkedin|important notice from linkedin/iu.test(texte);
+  });
+  if (avis) throw new Incident("access_restricted", etape);
+}
+
 export async function lireSociete(browser: Browser, url: string) {
   const urlSource = urlSocieteCanonique(url);
   if (!urlSource) throw new Incident("redirect_unexpected", "profil");
@@ -67,6 +75,9 @@ export async function lireSociete(browser: Browser, url: string) {
     verifier();
     const urlFinale = urlSocieteCanonique(page.url());
     if (!urlFinale) throw new Incident("redirect_unexpected", "profil");
+    await verifierAvis(page, "profil");
+    const accueil = await page.evaluate(lireRenduSociete);
+    verifier();
     await navigation(page, `${urlFinale}about/`, "profil");
     verifier();
     const destination = page.url();
@@ -74,10 +85,15 @@ export async function lireSociete(browser: Browser, url: string) {
       || urlSocieteCanonique(destination) !== urlFinale) {
       throw new Incident("redirect_unexpected", "profil");
     }
-    const profil = await attendre(page, "profil", () => page.evaluate(lireRenduSociete), (rendu) => rendu !== null);
+    const profil = await attendre(page, "profil", async () => {
+      if (page.url() !== destination) throw new Incident("redirect_unexpected", "profil");
+      await verifierAvis(page, "profil");
+      return page.evaluate(lireRenduSociete, accueil?.nom);
+    }, (rendu) => rendu !== null);
     verifier();
+    if (page.url() !== destination) throw new Incident("redirect_unexpected", "profil");
     if (!profil) throw new Incident("selector_mismatch", "profil");
-    return { urlFinale, profil };
+    return { urlFinale, profil: fusionnerRendusSociete(profil, accueil) };
   } finally {
     await page.close().catch(() => undefined);
     verifier();
@@ -116,22 +132,7 @@ export async function executerSocietes(
       etat.societes.splice(etat.societes.indexOf(societe), 1);
     } else {
       societe.urlFinale = resultat.urlFinale;
-      const ancien = societe.profil;
-      societe.profil = ancien ? {
-        ...resultat.profil,
-        slogan: resultat.profil.slogan ?? ancien.slogan,
-        secteur: resultat.profil.secteur ?? ancien.secteur,
-        description: resultat.profil.description ?? ancien.description,
-        site: resultat.profil.site ?? ancien.site,
-        taille: resultat.profil.taille ?? ancien.taille,
-        membres: resultat.profil.membres ?? ancien.membres,
-        siege: resultat.profil.siege ?? ancien.siege,
-        type: resultat.profil.type ?? ancien.type,
-        fondation: resultat.profil.fondation ?? ancien.fondation,
-        specialites: resultat.profil.specialites ?? ancien.specialites,
-        abonnes: resultat.profil.abonnes ?? ancien.abonnes,
-        lieux: resultat.profil.lieux.length ? resultat.profil.lieux : ancien.lieux,
-      } : resultat.profil;
+      societe.profil = fusionnerRendusSociete(resultat.profil, societe.profil);
       societe.statut = "lue";
       delete societe.aReenrichir;
     }
