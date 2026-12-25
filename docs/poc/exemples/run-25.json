@@ -1,0 +1,70 @@
+{
+  "run": 25,
+  "type": "extrait_expurge",
+  "perimetre": "lecture de profils CTO déjà sélectionnés et de leurs organisations liées",
+  "statutSource": "partiel",
+  "exportSourceFinal": true,
+  "mesures": {
+    "pagesRechercheConsultees": 0,
+    "profilsDemandes": 3,
+    "profilsLus": 3,
+    "organisationsLues": 3,
+    "tentativesOrganisations": 3,
+    "relances": 0,
+    "incidentsConsignes": 0,
+    "dureeEssaiMs": 13505
+  },
+  "organisations": [
+    {
+      "nom": "Visuary",
+      "slogan": null,
+      "secteur": "Développement de logiciels",
+      "taille": "11 - 50 employés",
+      "membres": null,
+      "siege": "Paris",
+      "type": "Société civile/Société commerciale/Autres types de sociétés",
+      "fondation": "2019",
+      "specialites": null,
+      "abonnes": null,
+      "lieux": [],
+      "descriptionRenseignee": true,
+      "siteWebRenseigne": true,
+      "champsRenseignes": 8,
+      "champsMesures": 13
+    },
+    {
+      "nom": "Uni-médias",
+      "slogan": null,
+      "secteur": "Médias audio et vidéo en ligne",
+      "taille": "51 - 200 employés",
+      "membres": null,
+      "siege": "Paris, Île-de-France",
+      "type": "Société cotée en bourse",
+      "fondation": null,
+      "specialites": null,
+      "abonnes": null,
+      "lieux": [],
+      "descriptionRenseignee": true,
+      "siteWebRenseigne": true,
+      "champsRenseignes": 7,
+      "champsMesures": 13
+    },
+    {
+      "nom": "iAdvize",
+      "slogan": null,
+      "secteur": "Technologie, information et Internet",
+      "taille": "51 - 200 employés",
+      "membres": null,
+      "siege": "Nantes, France",
+      "type": "Société civile/Société commerciale/Autres types de sociétés",
+      "fondation": "2010",
+      "specialites": "Conversational Commerce, Commerce Conversationnel, Conversational Commerce Platform, customer engagement, retail, conversational marketing, AI shopping, AI ecommerce",
+      "abonnes": null,
+      "lieux": [],
+      "descriptionRenseignee": true,
+      "siteWebRenseigne": true,
+      "champsRenseignes": 9,
+      "champsMesures": 13
+    }
+  ]
+}

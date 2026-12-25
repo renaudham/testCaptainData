@@ -1,0 +1,38 @@
+{
+  "run": 27,
+  "type": "extrait_expurge",
+  "perimetre": "lecture de profils CTO déjà sélectionnés et de leurs organisations liées",
+  "statutSource": "partiel",
+  "exportSourceFinal": true,
+  "mesures": {
+    "pagesRechercheConsultees": 0,
+    "profilsDemandes": 1,
+    "profilsLus": 1,
+    "organisationsLues": 1,
+    "tentativesOrganisations": 1,
+    "relances": 0,
+    "incidentsConsignes": 0,
+    "dureeEssaiMs": 4769
+  },
+  "organisations": [
+    {
+      "nom": "Visuary",
+      "slogan": "Plans intelligents pour la personnalisation et la rénovation des logements.",
+      "secteur": "Développement de logiciels",
+      "taille": "11 - 50 employés",
+      "membres": "19",
+      "siege": "Paris",
+      "type": "Société civile/Société commerciale/Autres types de sociétés",
+      "fondation": "2019",
+      "specialites": null,
+      "abonnes": "7,1 k",
+      "lieux": [
+        "Paris, France"
+      ],
+      "descriptionRenseignee": true,
+      "siteWebRenseigne": true,
+      "champsRenseignes": 12,
+      "champsMesures": 13
+    }
+  ]
+}
